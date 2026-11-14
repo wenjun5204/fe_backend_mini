@@ -20,9 +20,10 @@
 
 // ===== 通道配置(发版前按部署形态检查这 3 行) =====
 /** 'auto'(按 envVersion 自动) | 'local' | 'cloud' | 'selfdeploy' */
-const API_MODE = 'auto'
+// 注意:备案通过前若需发体验/正式版,请临时改回 'auto'(走云托管通道)
+const API_MODE = 'selfdeploy'
 /** 自部署服务器域名(备案+HTTPS 证书就绪后填入;体验版调试模式可临时用 http://IP:8080) */
-const SELFDEPLOY_BASE_URL = 'https://api.example.com'
+const SELFDEPLOY_BASE_URL = 'https://nianjiashi.chaofa.fun'
 const CLOUD_ENV = 'prod-d5g1qs6gjdabafaf6'
 const SERVICE_NAME = 'reganmini'
 
