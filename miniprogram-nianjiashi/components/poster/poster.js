@@ -122,6 +122,8 @@ Component({
   data: {
     visible: false,
     drawing: false,
+    shareReady: false,
+    scanReady: false,
     footText: '',
   },
 
@@ -143,7 +145,10 @@ Component({
       const view = viewOf(card || {})
       this._card = card || {}
       this._scene = sceneInfo || {}
-      this.setData({ visible: true, drawing: true, footText: view.foot })
+      this._canvas = null
+      this._tempPath = ''
+      const scanReady = QR_LINK_MODE === 'url' && !!QR_HOST && !!(sceneInfo && sceneInfo.scene)
+      this.setData({ visible: true, drawing: true, shareReady: false, scanReady, footText: view.foot })
       wx.nextTick(() => {
         this.render(view)
       })
@@ -156,6 +161,7 @@ Component({
         const hit = res && res[0]
         if (!hit || !hit.node) {
           this.setData({ drawing: false })
+          this.emitShareCfg()
           return
         }
         const canvas = hit.node
@@ -311,18 +317,10 @@ Component({
       this.paintQr(ctx)
     },
 
-    /** 二维码区:内容两态见 utils/cards-data.js QR_LINK_MODE */
+    /** 只有已配置普通链接时才绘制可扫码 QR；否则明确保留品牌落版，不画伪二维码。 */
     paintQr(ctx) {
       const scene = this._scene || {}
-      let text = ''
-      if (QR_LINK_MODE === 'url' && QR_HOST && scene.scene) {
-        text = 'https://' + QR_HOST + '/p/' + scene.scene
-      } else if (scene.pagePath) {
-        text = scene.pagePath
-      } else {
-        text = 'pages/days/days'
-      }
-
+      const canScan = QR_LINK_MODE === 'url' && !!QR_HOST && !!scene.scene
       const boxX = 490
       const boxY = 980
       const boxSize = 200
@@ -330,6 +328,18 @@ Component({
       this.roundRect(ctx, boxX, boxY, boxSize, boxSize, 16)
       ctx.fill()
 
+      if (!canScan) {
+        ctx.textAlign = 'center'
+        ctx.fillStyle = '#1c1c28'
+        ctx.font = 'bold 30px sans-serif'
+        ctx.fillText('念家时', boxX + boxSize / 2, boxY + 88)
+        ctx.fillStyle = '#777780'
+        ctx.font = '21px sans-serif'
+        ctx.fillText('微信转发查看', boxX + boxSize / 2, boxY + 126)
+        return
+      }
+
+      const text = 'https://' + QR_HOST + '/p/' + scene.scene
       try {
         qrcode.stringToBytes = qrcode.stringToBytesFuncs['UTF-8']
         const qr = qrcode(0, 'M')
@@ -347,7 +357,11 @@ Component({
           }
         }
       } catch (e) {
-        // 矩阵生成异常不阻断海报(白框保留,主链路走好友转发)
+        // 矩阵异常时保留品牌框；微信好友转发链路不受影响
+        ctx.textAlign = 'center'
+        ctx.fillStyle = '#1c1c28'
+        ctx.font = 'bold 26px sans-serif'
+        ctx.fillText('微信转发查看', boxX + boxSize / 2, boxY + 108)
       }
     },
 
@@ -372,6 +386,7 @@ Component({
       }
       const canvas = this._canvas
       if (!canvas) {
+        this.setData({ shareReady: true })
         this.triggerEvent('sharecfg', payload)
         return
       }
@@ -379,9 +394,11 @@ Component({
         canvas,
         success: (res) => {
           this._tempPath = res.tempFilePath || ''
+          this.setData({ shareReady: true })
           this.triggerEvent('sharecfg', Object.assign({}, payload, { imageUrl: this._tempPath }))
         },
         fail: () => {
+          this.setData({ shareReady: true })
           this.triggerEvent('sharecfg', payload)
         },
       })
@@ -389,6 +406,10 @@ Component({
 
     /** 保存成品图到相册(质量门要求:canvasToTempFilePath + saveImageToPhotosAlbum) */
     saveToAlbum() {
+      if (this.data.drawing || !this.data.shareReady) {
+        wx.showToast({ title: '海报还没生成好，请稍等', icon: 'none' })
+        return
+      }
       const canvas = this._canvas
       if (!canvas) {
         wx.showToast({ title: '海报还没画好，稍等一下', icon: 'none' })
@@ -432,8 +453,12 @@ Component({
       this.saveToAlbum()
     },
 
-    /** 面对面:出示本机海报,对面扫码即达(访客页免登录) */
+    /** 面对面仅在真实普通链接配置完成后开放。 */
     faceToFace() {
+      if (!this.data.scanReady) {
+        wx.showToast({ title: '当前请用微信转发或保存图片', icon: 'none' })
+        return
+      }
       wx.showToast({ title: '把这张海报给对面，扫码就能看', icon: 'none', duration: 2400 })
     },
   },

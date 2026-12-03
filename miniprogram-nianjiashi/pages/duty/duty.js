@@ -121,12 +121,25 @@ function shiftMonth(month, delta) {
   return fmtMonth(d)
 }
 
-/** 下月 1 号/月末(批量排班默认值) */
-function nextMonthBounds() {
+/**
+ * 批量排班默认区间,以用户正在浏览的月份为准:
+ * - 本月:今天 → 月末(剩余不足 7 天时改为下月整月,避免只排三四天);
+ * - 未来月:1 号 → 月末;过去月:回落到下月整月。
+ */
+function defaultBatchBounds(month) {
   const now = new Date()
-  const start = new Date(now.getFullYear(), now.getMonth() + 1, 1)
-  const end = new Date(now.getFullYear(), now.getMonth() + 2, 0)
-  return { start: fmtDate(start), end: fmtDate(end) }
+  const today = fmtDate(now)
+  const current = fmtMonth(now)
+  const next = shiftMonth(current, 1)
+  let target = month && month >= current ? month : next
+  if (target === current) {
+    const monthEnd = fmtDate(new Date(now.getFullYear(), now.getMonth() + 1, 0))
+    if (dateSpanDays(today, monthEnd) < 7) target = next
+  }
+  const parts = target.split('-').map(Number)
+  const end = fmtDate(new Date(parts[0], parts[1], 0))
+  const start = target === current ? today : target + '-01'
+  return { start, end }
 }
 
 Page({
@@ -137,9 +150,11 @@ Page({
     todaySub: '',
     nextDutyText: '',
     remindOn: false,
+    sharePreparing: true,
     // —— 月历 ——
     month: '',
     monthTitle: '',
+    today: fmtDate(new Date()),
     weekHeads: WEEK_HEADS,
     cells: [],
     stats: { early: 0, mid: 0, night: 0, rest: 0 },
@@ -165,38 +180,51 @@ Page({
     // 兜底文案呈现,绝不让全屏遮罩把页面点击永久挡死
     ensureLogin()
       .catch(() => null)
-      .then(() => this.refreshAll())
+      .then(() => {
+        this.prepareShare()
+        return this.refreshAll()
+      })
   },
 
   onShow() {
     // 从其他页回来时轻刷新状态卡(月历缓存继续用,落库操作在页面内自会失效缓存)
     if (!this.data.loading) {
       this.loadToday()
+      if (!this.sharePath) this.prepareShare()
     }
   },
 
-  /**
-   * 转发分享(PRD 5.7 P1):标题带当前月,path 用服务端签发的只读落地页
-   * (scene 幂等,冷启动缓存;后端不可达时降级落首页,分享不失败)。
-   */
+  /** 进页预取只读 scene；同步分享回调只读缓存，不再临时发异步请求。 */
+  prepareShare() {
+    if (this.sharePath || this._sharePromise) return this._sharePromise || Promise.resolve()
+    this.setData({ sharePreparing: true })
+    this._sharePromise = dutyApi
+      .getDutyShareScene()
+      .then((r) => {
+        this.sharePath = r && r.pagePath ? r.pagePath : ''
+      })
+      .catch(() => {
+        this.sharePath = ''
+      })
+      .then(() => {
+        this._sharePromise = null
+        this.setData({ sharePreparing: false })
+      })
+    return this._sharePromise
+  },
+
+  /** 标题与只读落地页使用同一浏览月份；未取到 scene 时明确降级到值班 Tab。 */
   onShareAppMessage() {
-    const m = this.data.month ? Number(this.data.month.split('-')[1]) : new Date().getMonth() + 1
-    const share = {
+    const month = this.data.month || fmtMonth(new Date())
+    const m = Number(month.split('-')[1])
+    let path = '/pages/duty/duty'
+    if (this.sharePath) {
+      path = this.sharePath + (this.sharePath.indexOf('?') >= 0 ? '&' : '?') + 'month=' + month
+    }
+    return {
       title: '我' + m + '月的值班表',
-      path: '/pages/days/days',
+      path,
     }
-    const cached = this.sharePath
-    if (cached) {
-      share.path = cached
-    } else {
-      dutyApi
-        .getDutyShareScene()
-        .then((r) => {
-          this.sharePath = r.pagePath
-        })
-        .catch(() => null)
-    }
-    return share
   },
 
   /** 首屏:状态卡 + 当月/前月/后月 3 并发;任一失败不卡死 loading(遮罩会挡住整页点击) */
@@ -218,8 +246,8 @@ Page({
       const meta = t.todayShift ? SHIFT_META[t.todayShift] : null
       const todayText = meta ? '今日' + meta.name : '今日无排班'
       const todaySub = meta
-        ? (t.todayShift === 'rest' ? '😴 ' : '') + meta.range
-        : '点下面的日历,先记一天班试试'
+        ? meta.range
+        : '点日历记一天班'
       let nextDutyText = '近期暂无值班安排'
       if (t.nextDuty) {
         const nextMeta = SHIFT_META[t.nextDuty.shift] || {}
@@ -372,7 +400,7 @@ Page({
   // ================= 批量排班弹层 =================
 
   openBatchSheet() {
-    const bounds = nextMonthBounds()
+    const bounds = defaultBatchBounds(this.data.month)
     this.setData({
       batchSheet: {
         startDate: bounds.start,

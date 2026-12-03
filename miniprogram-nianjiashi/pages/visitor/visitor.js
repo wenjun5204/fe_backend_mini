@@ -29,8 +29,10 @@ function sceneFromQ(q) {
   } catch (e) {
     url = q || ''
   }
-  const hit = url.match(/[?&]scene=([0-9a-zA-Z]{8,12})/)
-  return hit ? hit[1] : ''
+  const queryHit = url.match(/[?&]scene=([0-9a-zA-Z]{8,12})/)
+  if (queryHit) return queryHit[1]
+  const pathHit = url.match(/\/p\/([0-9a-zA-Z]{8,12})(?:[/?#]|$)/)
+  return pathHit ? pathHit[1] : ''
 }
 
 /** VisitorCardView → 渐变封面视图(公开部分;渐变 class 与模板馆同表) */
@@ -63,7 +65,7 @@ function posterViewOf(view) {
   if (view.templateKind === 'BIRTHDAY_CARD') {
     // 体面内容=关系+收藏的瞬间照片;祝福语点亮 3 心解锁(契约 v1.8.0)
     return {
-      bg: p.styleKey === 'NIGHT' ? 'bg-night' : p.styleKey === 'MINT' ? 'bg-mint' : 'bg-sunset',
+      bg: p.styleKey === 'NIGHT' ? 'bg-night' : p.styleKey === 'MINT' ? 'bg-mint' : p.styleKey === 'WARM' ? 'bg-warm' : 'bg-sunset',
       kicker: p.kicker || '生日快乐',
       emoji: '🎂',
       big: '',
@@ -96,6 +98,7 @@ Page({
     emptySub: '',
     // 卡片态
     scene: '',
+    templateKind: '',
     teaser: '',
     pv: null,
     hearts: [
@@ -145,6 +148,7 @@ Page({
         this.setData({
           empty: false,
           teaser,
+          templateKind: view.templateKind || '',
           pv: posterViewOf(view),
         })
         if (view.unlocked) {
@@ -236,9 +240,15 @@ Page({
       })
   },
 
-  /** 深色转化 CTA:「打开念家时」→ 回首页(reLaunch 后首页自行拉起登录) */
-  openApp() {
-    wx.reLaunch({ url: '/pages/days/days' })
+  /** 转化不再只回首页：按刚看过的卡片类型直达制作，生日福卡先记生日。 */
+  createSimilar() {
+    const routes = {
+      LETTER: '/pages/letter-edit/letter-edit',
+      DAYS_CARD: '/pages/days-card-edit/days-card-edit',
+      CAPSULE: '/pages/capsule-edit/capsule-edit',
+      BIRTHDAY_CARD: '/pages/day-edit/day-edit?kind=BIRTHDAY&from=visitor',
+    }
+    wx.navigateTo({ url: routes[this.data.templateKind] || '/pages/tpl/tpl' })
   },
 
   /** 空态 → 模板馆 */

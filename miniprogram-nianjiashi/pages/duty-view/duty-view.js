@@ -85,7 +85,8 @@ Page({
       this.setData({ loading: false, invalid: true })
       return
     }
-    const month = fmtMonth(new Date())
+    const sharedMonth = options && /^\d{4}-(0[1-9]|1[0-2])$/.test(options.month || '') ? options.month : ''
+    const month = sharedMonth || fmtMonth(new Date())
     this.setData({ scene, month, monthTitle: monthTitle(month) })
     this.loadMonth(month).finally(() => this.setData({ loading: false }))
   },
@@ -140,7 +141,7 @@ Page({
   onShareAppMessage() {
     return {
       title: this.data.ownerName ? this.data.ownerName + '的值班表' : '一份值班表',
-      path: '/pages/duty-view/duty-view?scene=' + this.data.scene,
+      path: '/pages/duty-view/duty-view?scene=' + this.data.scene + '&month=' + this.data.month,
     }
   },
 })

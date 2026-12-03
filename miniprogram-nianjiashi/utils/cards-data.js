@@ -5,11 +5,10 @@
  */
 
 /**
- * 二维码内容两态(设计裁定④):
- * - 'path'(当前,未发布态):QR 内容=后端下发的 pagePath 字符串,海报服务保存图片/面对面场景,
- *   病毒主链路走微信好友转发卡片(onShareAppMessage path=pagePath);
- * - 'url'(已发布态,运营切换):公众平台「扫普通二维码进入小程序」配置 https://{QR_HOST}/p/ 前缀
- *   → pages/visitor/visitor,QR 内容切为 https://{QR_HOST}/p/{scene},options.q 带参进入。
+ * 海报扫码配置：
+ * - 'path'(默认)：不把 pagePath 文本伪装成二维码，海报保留品牌落版，主链路走微信好友转发；
+ * - 'url'(运营配置完成后切换)：公众平台「扫普通二维码进入小程序」配置 https://{QR_HOST}/p/ 前缀
+ *   → pages/visitor/visitor，QR 内容为 https://{QR_HOST}/p/{scene}，options.q 带参进入。
  */
 const QR_LINK_MODE = 'path'
 const QR_HOST = ''

@@ -16,6 +16,13 @@ Page({
     heartsReceived: 0,
   },
 
+  onShareAppMessage() {
+    return {
+      title: '重要的日子，值得一起记在心上',
+      path: '/pages/days/days?from=profile_invite',
+    }
+  },
+
   onShow() {
     const user = getUser()
     const nickname = user && user.nickname ? user.nickname : ''
@@ -83,15 +90,30 @@ Page({
   },
 
   toastReminder() {
-    wx.showToast({ title: '每人每天最多 3 条，可单独关闭', icon: 'none' })
+    wx.showModal({
+      title: '提醒说明',
+      content: '日子提醒只发给您，每个日子可单独选择提前 7 天、3 天或当天，每人每天最多 3 条。',
+      showCancel: false,
+      confirmText: '知道了',
+    })
   },
 
   toastPrivacy() {
-    wx.showToast({ title: '隐私：卡片只对家人可见，海报不露手机号', icon: 'none' })
+    wx.showModal({
+      title: '隐私说明',
+      content: '私人日子不会进入分享链接。卡片海报不展示手机号；被分享者只能看到您主动分享的卡片内容。',
+      showCancel: false,
+      confirmText: '知道了',
+    })
   },
 
   toastAbout() {
-    wx.showToast({ title: '念家时 · 把重要的日子，记在心上', icon: 'none' })
+    wx.showModal({
+      title: '关于念家时',
+      content: '念家时 · 把重要的日子，记在心上。记录家庭日子与排班，也把说不出口的惦记做成一张卡片。',
+      showCancel: false,
+      confirmText: '知道了',
+    })
   },
 })
 

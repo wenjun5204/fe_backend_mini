@@ -7,17 +7,21 @@ page {
   --card: #ffffff;
   --ink: #1c1c28;
   --ink-2: #55555f;
-  --ink-3: #9a9aa4;
-  --line: #eceae4;
+  --ink-3: #85858f;
+  --line: #ece8e2;
   --coral: #ff7a59;
   --rose: #ff4d6d;
+  --rose-soft: #fff1f3;
   --violet: #6c5ce7;
   --teal: #12b2a3;
   --grad-sunset: linear-gradient(135deg, #ff7a59, #ff4d6d);
   --grad-violet: linear-gradient(135deg, #8e7cf0, #6c5ce7);
   --grad-teal: linear-gradient(135deg, #2bc4b4, #0f9d8e);
   --grad-night: linear-gradient(160deg, #23233a 0%, #12121f 100%);
-  --radius: 20rpx;
+  --radius: 28rpx;
+  --radius-sm: 18rpx;
+  --space-page: 32rpx;
+  --space-section: 48rpx;
   background: var(--bg);
   color: var(--ink);
   font-size: 34rpx;
@@ -136,13 +140,13 @@ button {
   min-height: 96rpx;
   line-height: 96rpx;
   border: none;
-  border-radius: 34rpx;
+  border-radius: 28rpx;
   background: var(--grad-sunset);
   color: #fff;
-  font-size: 36rpx;
-  font-weight: 900;
-  letter-spacing: 2rpx;
-  box-shadow: 0 20rpx 48rpx rgba(255, 77, 109, 0.35);
+  font-size: 34rpx;
+  font-weight: 800;
+  letter-spacing: 0;
+  box-shadow: 0 12rpx 32rpx rgba(255, 77, 109, 0.22);
 }
 
 /* 提醒三选 */

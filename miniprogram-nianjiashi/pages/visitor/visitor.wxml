@@ -64,11 +64,11 @@
       </view>
     </view>
 
-    <!-- 解锁后深色转化 CTA -->
-    <view class="v-bottom-cta {{unlocked ? 'show' : ''}}">
-      <view class="vbc-title">{{cta.title}}</view>
-      <view class="vbc-sub">{{cta.sub}}</view>
-      <button class="vbc-btn" bindtap="openApp">{{cta.buttonText}} →</button>
+    <!-- 转化全程可见：不必先解锁，直接延续刚才看过的创作类型 -->
+    <view class="v-bottom-cta show">
+      <view class="vbc-title">{{unlocked && cta ? '这份心意，您也做得出来' : '看完别人的心意，也做一张自己的'}}</view>
+      <view class="vbc-sub">选关系、选一句话，就能生成自己的卡片</view>
+      <button class="vbc-btn" bindtap="createSimilar">我也做一个 →</button>
     </view>
 
     <view class="v-foot">念家时 · 把重要的日子，记在心上</view>

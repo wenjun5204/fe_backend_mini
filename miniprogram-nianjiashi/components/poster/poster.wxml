@@ -2,24 +2,24 @@
 <view class="poster-stage {{visible ? 'show' : ''}}">
   <view class="stage-mask" bindtap="close"></view>
   <view class="stage-scroll" catchtap="noop">
-    <view class="stage-tip">长按识别二维码 · {{footText}}</view>
+    <view class="stage-tip">{{scanReady ? '长按识别二维码' : '微信转发给家人'}} · {{footText}}</view>
     <canvas type="2d" id="posterCanvas" class="poster-canvas"></canvas>
     <view wx:if="{{drawing}}" class="drawing-tip">海报绘制中…</view>
   </view>
 
   <view class="share-panel {{visible ? 'show' : ''}}">
     <view class="sp-title">分享这张卡片</view>
-    <view class="sp-hint">好友点开就能看，无需注册</view>
+    <view class="sp-hint">{{shareReady ? '好友点开就能看，无需注册' : '海报和分享链接生成后可转发'}}</view>
     <view class="sp-actions">
-      <button class="sp-item" open-type="share">
+      <button class="sp-item" open-type="share" disabled="{{!shareReady}}">
         <view class="ico ico-chat">💬</view>
-        <view class="sp-name">微信好友</view>
+        <view class="sp-name">{{shareReady ? '微信好友' : '生成中'}}</view>
       </button>
-      <button class="sp-item" bindtap="saveAlbum">
+      <button class="sp-item" bindtap="saveAlbum" disabled="{{!shareReady}}">
         <view class="ico ico-save">⬇️</view>
         <view class="sp-name">保存图片</view>
       </button>
-      <button class="sp-item" bindtap="faceToFace">
+      <button wx:if="{{scanReady}}" class="sp-item" bindtap="faceToFace" disabled="{{!shareReady}}">
         <view class="ico ico-face">📱</view>
         <view class="sp-name">面对面</view>
       </button>

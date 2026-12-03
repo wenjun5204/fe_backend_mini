@@ -1,162 +1,201 @@
 .page-detail {
-  padding-bottom: 64rpx;
+  padding: 28rpx 32rpx 64rpx;
 }
 
-/* 详情主卡 */
+/* 日子主体：左对齐、大数字和真实日期，不再用 emoji 头像占据首屏 */
 .detail-card {
-  margin: 28rpx 32rpx 0;
+  padding: 40rpx;
+  border-radius: 32rpx;
   background: var(--card);
-  border-radius: var(--radius);
-  padding: 48rpx 40rpx;
-  box-shadow: 0 8rpx 40rpx rgba(28, 28, 40, 0.07);
-  border: 1px solid var(--line);
-  text-align: center;
+  border: 1rpx solid var(--line);
 }
-.dt-ava {
-  width: 136rpx;
-  height: 136rpx;
-  border-radius: 44rpx;
-  margin: 0 auto;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 68rpx;
-  color: #fff;
+.dt-eyebrow {
+  font-size: 25rpx;
+  font-weight: 700;
+  color: var(--rose);
+  letter-spacing: 1rpx;
 }
-.grad-hot { background: var(--grad-sunset); }
-.grad-teal { background: var(--grad-teal); }
-.grad-violet { background: var(--grad-violet); }
-
 .dt-title {
-  font-size: 42rpx;
-  font-weight: 900;
+  font-size: 46rpx;
+  line-height: 1.35;
+  font-weight: 800;
   color: var(--ink);
-  margin-top: 24rpx;
+  margin-top: 20rpx;
 }
 .dt-date {
-  font-size: 26rpx;
-  color: var(--ink-3);
-  margin-top: 10rpx;
+  font-size: 28rpx;
+  color: var(--ink-2);
+  line-height: 1.6;
+  margin-top: 12rpx;
+}
+.dt-countdown {
+  margin-top: 36rpx;
+  padding: 34rpx 0 30rpx;
+  border-top: 1rpx solid var(--line);
+  border-bottom: 1rpx solid var(--line);
 }
 .dt-days {
-  margin-top: 32rpx;
-  color: var(--ink-3);
-  font-weight: 700;
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
 }
 .dt-num {
-  font-size: 92rpx;
-  font-weight: 900;
+  font-size: 104rpx;
+  font-weight: 700;
   color: var(--rose);
-  line-height: 1.1;
+  line-height: 1;
 }
 .dt-today {
   font-size: 60rpx;
-  font-weight: 900;
-  color: var(--teal);
+  font-weight: 800;
+  color: var(--rose);
   line-height: 1.2;
 }
 .dt-unit {
+  margin-left: 14rpx;
   font-size: 30rpx;
-  color: var(--ink-3);
-}
-.dt-tags {
-  display: flex;
-  gap: 16rpx;
-  justify-content: center;
-  margin-top: 28rpx;
-  flex-wrap: wrap;
-}
-.dt-tag {
-  font-size: 23rpx;
-  font-weight: 800;
-  padding: 10rpx 24rpx;
-  border-radius: 999rpx;
-  background: #f1efe9;
   color: var(--ink-2);
 }
-.dt-tag.hot {
-  background: #ffe9ee;
-  color: var(--rose);
+.dt-note {
+  width: 100%;
+  margin-top: 18rpx;
+  font-size: 27rpx;
+  line-height: 1.6;
+  color: var(--ink-3);
+}
+.dt-meta {
+  display: flex;
+  gap: 12rpx 24rpx;
+  flex-wrap: wrap;
+  margin-top: 26rpx;
+}
+.dt-meta text {
+  position: relative;
+  font-size: 25rpx;
+  color: var(--ink-2);
+}
+.dt-meta text + text::before {
+  content: '·';
+  position: absolute;
+  left: -16rpx;
+  color: var(--ink-3);
 }
 
-/* 操作按钮 */
+/* 一屏一个主动作：做卡片；分享与编辑是同级次动作 */
+.dt-primary-action {
+  margin-top: 28rpx;
+}
 .dt-actions {
   display: flex;
-  gap: 20rpx;
-  margin: 32rpx 32rpx 0;
+  gap: 18rpx;
+  margin-top: 18rpx;
 }
 .dt-btn {
   flex: 1;
-  min-height: 104rpx;
-  line-height: 104rpx;
-  border-radius: 30rpx;
-  font-size: 31rpx;
-  font-weight: 800;
-  border: 3rpx solid var(--line);
+  min-height: 88rpx;
+  line-height: 88rpx;
+  border-radius: 24rpx;
+  font-size: 28rpx;
+  font-weight: 700;
+  border: 1rpx solid var(--line);
   background: var(--card);
-  color: var(--ink);
-  box-shadow: 0 8rpx 40rpx rgba(28, 28, 40, 0.07);
+  color: var(--ink-2);
 }
-.dt-btn.primary {
-  border: none;
-  background: var(--grad-sunset);
-  color: #fff;
-  box-shadow: 0 16rpx 40rpx rgba(255, 77, 109, 0.3);
+.dt-btn:active {
+  background: #f7f4ef;
 }
 
-/* 祝福语点选复制 */
-/* 祝福语:整块一张卡 + 行间分隔线(分隔线列表代替卡片堆叠,行铺满卡宽)
-   view 承载(纯点击复制,无 open-type/表单需求,不背原生 button 默认样式) */
+/* 祝福语：内容本身是主角，编号改成明确的复制动作 */
+.page-detail .section-head {
+  padding: 48rpx 8rpx 22rpx;
+}
 .dt-wishes {
-  margin: 0 32rpx;
   background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: 30rpx;
-  box-shadow: 0 8rpx 40rpx rgba(28, 28, 40, 0.07);
+  border: 1rpx solid var(--line);
+  border-radius: 28rpx;
   overflow: hidden;
 }
 .wish-row {
   display: flex;
   align-items: center;
-  gap: 20rpx;
-  min-height: 108rpx;
-  padding: 26rpx 36rpx;
+  gap: 24rpx;
+  min-height: 112rpx;
+  padding: 28rpx 30rpx;
   color: var(--ink-2);
   text-align: left;
   font-size: 30rpx;
-  line-height: 1.5;
+  line-height: 1.65;
+  box-sizing: border-box;
 }
 .wish-row:active {
   background: var(--bg);
 }
 .wish-row + .wish-row {
-  border-top: 2rpx solid var(--line);
-}
-.wish-idx {
-  color: var(--rose);
-  font-size: 30rpx;
-  font-weight: 800;
-  flex-shrink: 0;
+  border-top: 1rpx solid var(--line);
 }
 .wish-text {
   flex: 1;
   min-width: 0;
 }
-
-/* 提醒块 */
-.remind-block {
-  padding: 0 32rpx;
+.wish-copy {
+  flex-shrink: 0;
+  padding: 8rpx 16rpx;
+  border-radius: 999rpx;
+  background: #fff1f3;
+  color: var(--rose);
+  font-size: 23rpx;
+  font-weight: 700;
 }
 
-/* 删除 */
+/* 提醒：与内容同一层级，不再散落一组孤立控件 */
+.remind-block {
+  margin-top: 40rpx;
+  padding: 32rpx 30rpx;
+  background: var(--card);
+  border: 1rpx solid var(--line);
+  border-radius: 28rpx;
+}
+.remind-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20rpx;
+  margin-bottom: 26rpx;
+}
+.remind-title {
+  font-size: 32rpx;
+  font-weight: 800;
+  color: var(--ink);
+}
+.remind-sub {
+  margin-top: 6rpx;
+  font-size: 24rpx;
+  color: var(--ink-3);
+}
+.remind-state {
+  flex-shrink: 0;
+  font-size: 24rpx;
+  color: var(--rose);
+}
+.remind-block .reminder-option {
+  min-height: 84rpx;
+  line-height: 84rpx;
+  border-width: 1rpx;
+  font-size: 26rpx;
+}
+.remind-block .reminder-option.on {
+  border-color: #ffc2cb;
+  background: #fff1f3;
+  color: var(--rose);
+}
+
 .dt-danger {
   display: block;
-  text-align: center;
-  padding: 36rpx;
-  margin-top: 8rpx;
-  font-size: 28rpx;
-  color: #c0564a;
-  font-weight: 700;
-  background: transparent;
   width: 100%;
+  margin-top: 20rpx;
+  padding: 28rpx;
+  text-align: center;
+  font-size: 27rpx;
+  color: #b45a50;
+  background: transparent;
 }

@@ -4,91 +4,112 @@
  * 可读性基准:正文≥34rpx,核心信息(状态卡/统计数字)≥44rpx,主按钮高≥88rpx
  */
 .page {
-  padding: 24rpx 32rpx 200rpx;
+  padding: 16rpx 32rpx 200rpx;
 }
 
-/* ---------- ① 今日状态卡 ---------- */
+/* ---------- ① 今日状态条(紧凑版,月历优先进首屏) ---------- */
 .today-card {
-  background: var(--card);
-  border-radius: var(--radius);
-  padding: 40rpx 36rpx;
+  background: #fff1ed;
+  border-radius: 24rpx;
+  padding: 22rpx 28rpx 20rpx;
+}
+.today-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  box-shadow: 0 6rpx 30rpx rgba(28, 28, 40, 0.05);
+  gap: 20rpx;
+}
+.today-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 12rpx;
+  white-space: nowrap;
+  overflow: hidden;
 }
 .today-date {
-  font-size: 44rpx;
+  flex-shrink: 0;
+  font-size: 34rpx;
   font-weight: 800;
   color: var(--ink);
 }
 .today-sub {
-  font-size: 30rpx;
+  min-width: 0;
+  font-size: 24rpx;
   color: var(--ink-2);
-  margin-top: 10rpx;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .next-duty {
-  margin-top: 22rpx;
-  font-size: 30rpx;
+  margin-top: 14rpx;
+  font-size: 25rpx;
+  line-height: 1.5;
   font-weight: 600;
   color: var(--rose);
-  background: rgba(255, 77, 109, 0.08);
-  border-radius: 14rpx;
-  padding: 12rpx 20rpx;
-  display: inline-block;
-}
-.today-side {
-  text-align: center;
-  flex-shrink: 0;
-  margin-left: 24rpx;
 }
 .remind-entry {
-  text-align: center;
+  flex-shrink: 0;
+  min-height: 48rpx;
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
 }
-.remind-bell {
-  font-size: 56rpx;
+.remind-status-dot {
+  width: 14rpx;
+  height: 14rpx;
+  border-radius: 50%;
+  background: #b9b6b0;
 }
-.remind-bell.off {
-  filter: grayscale(1);
-  opacity: 0.45;
+.remind-status-dot.on {
+  background: var(--teal);
+  box-shadow: 0 0 0 6rpx rgba(18, 178, 163, 0.1);
 }
 .remind-text {
   font-size: 24rpx;
-  color: var(--ink-3);
-  margin-top: 6rpx;
+  color: var(--ink-2);
   font-weight: 600;
 }
-/* 分享值班表(PRD 5.7):share 面板只能由 button 唤起,样式压成弱文字链 */
-.share-entry {
-  margin: 16rpx auto 0;
-  padding: 6rpx 20rpx;
+/* 分享入口放在月历图例行右端;必须覆盖原生 button 默认固定宽,否则会把图例挤到折行 */
+.legend-share {
+  margin: 0 0 0 auto;
+  padding: 0;
+  width: auto;
+  min-width: 0;
+  min-height: 0;
+  height: auto;
+  display: inline-flex;
+  align-items: center;
   border: none;
   background: transparent;
   font-size: 24rpx;
-  font-weight: 600;
-  color: var(--ink-3);
+  font-weight: 700;
   line-height: 1.5;
-  width: auto;
+  color: var(--rose);
+}
+.legend-share[disabled] {
+  color: var(--ink-3);
 }
 
-/* ---------- ② 班次图例 ---------- */
+/* ---------- ② 班次图例(月历卡内单行) ---------- */
 .legend {
   display: flex;
-  flex-wrap: wrap;
-  gap: 16rpx 28rpx;
-  padding: 28rpx 12rpx 8rpx;
+  align-items: center;
+  gap: 22rpx;
+  padding: 0 8rpx 14rpx;
 }
 .legend-item {
-  font-size: 26rpx;
+  font-size: 23rpx;
   color: var(--ink-2);
   display: flex;
   align-items: center;
-  gap: 10rpx;
+  gap: 8rpx;
+  flex-shrink: 0;
 }
 .dot {
-  width: 22rpx;
-  height: 22rpx;
-  border-radius: 8rpx;
+  width: 18rpx;
+  height: 18rpx;
+  border-radius: 6rpx;
 }
 .dot-early { background: #ff4d6d; }
 .dot-mid { background: #e8943a; }
@@ -97,27 +118,27 @@
 
 /* ---------- ③ 月历视图 ---------- */
 .calendar-card {
-  margin-top: 24rpx;
+  margin-top: 16rpx;
   background: var(--card);
-  border-radius: var(--radius);
-  padding: 28rpx 24rpx 32rpx;
-  box-shadow: 0 6rpx 30rpx rgba(28, 28, 40, 0.05);
+  border: 1rpx solid var(--line);
+  border-radius: 28rpx;
+  padding: 20rpx 20rpx 24rpx;
 }
 .cal-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 12rpx 20rpx;
+  padding: 0 12rpx 8rpx;
 }
 .cal-title {
-  font-size: 38rpx;
+  font-size: 34rpx;
   font-weight: 800;
   color: var(--ink);
 }
 .cal-arrow {
   width: 88rpx;
-  height: 88rpx;
-  line-height: 84rpx;
+  height: 72rpx;
+  line-height: 72rpx;
   text-align: center;
   font-size: 52rpx;
   color: var(--ink-2);
@@ -144,7 +165,7 @@
 }
 .cell {
   width: 14.28%;
-  height: 128rpx;
+  height: 112rpx;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -208,10 +229,10 @@
 .stats-bar {
   margin-top: 24rpx;
   background: var(--card);
-  border-radius: var(--radius);
+  border: 1rpx solid var(--line);
+  border-radius: 28rpx;
   display: flex;
   padding: 28rpx 0;
-  box-shadow: 0 6rpx 30rpx rgba(28, 28, 40, 0.05);
 }
 .stat {
   flex: 1;

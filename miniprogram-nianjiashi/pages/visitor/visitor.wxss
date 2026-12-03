@@ -10,6 +10,9 @@
 .bg-mint {
   background: var(--grad-teal);
 }
+.bg-warm {
+  background: linear-gradient(135deg, #ff9a56, #ff5e3a);
+}
 
 .page-visitor {
   padding-bottom: 60rpx;

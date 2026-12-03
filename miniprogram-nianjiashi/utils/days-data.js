@@ -68,6 +68,7 @@ function viewOf(r) {
   } else {
     dateText = r.month + '月' + r.day + '日 · ' + (r.nextDateLunarText || '')
   }
+  const dateParts = !isTogether && r.nextDate ? r.nextDate.split('-') : []
   return {
     id: r.id,
     userId: r.userId,
@@ -79,9 +80,15 @@ function viewOf(r) {
     togetherDays: r.togetherDays,
     emoji: r.emoji || '😊',
     name: isTogether ? '在一起的第 ' + r.togetherDays + ' 天' : r.relation + '的' + KIND_LABEL[r.kind],
+    shortName: isTogether ? '我们在一起' : r.relation + '的' + KIND_LABEL[r.kind],
     tagText: isTogether ? '相伴中' : KIND_LABEL[r.kind],
     calText: CAL_LABEL[r.calendarType] || '',
     visText: VIS_LABEL[r.visibility] || '',
+    month: r.month,
+    day: r.day,
+    nextDate: r.nextDate || '',
+    shortDate: dateParts.length === 3 ? Number(dateParts[1]) + '月' + Number(dateParts[2]) + '日' : '',
+    nextYear: dateParts.length === 3 ? dateParts[0] : '',
     dateText,
     // 周年称谓:服务端 ANNIVERSARY 且补录年份时输出(如「红宝石婚·40 周年」)
     anniversaryText: r.anniversaryLabel || r.anniversaryTitle || '',

@@ -21,6 +21,14 @@ Page({
     this.load()
   },
 
+  /** 邀请家人使用产品；私人日子 ID 不进入分享路径，接收者不会落到无权详情页。 */
+  onShareAppMessage() {
+    return {
+      title: '重要的日子，值得一起记在心上',
+      path: '/pages/days/days?from=day_invite',
+    }
+  },
+
   load() {
     ensureLogin()
       .catch(() => {})

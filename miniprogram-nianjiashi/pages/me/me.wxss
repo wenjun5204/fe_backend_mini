@@ -1,102 +1,158 @@
 .page-me {
-  padding: 20rpx 32rpx 48rpx;
+  padding: 40rpx 32rpx 64rpx;
 }
 
-/* 资料卡 */
+/* 资料区不另起一张卡，减少“我的”页无意义的容器层级 */
 .me-hero {
-  margin-top: 20rpx;
-  border-radius: var(--radius);
-  background: var(--card);
-  border: 1px solid var(--line);
-  box-shadow: 0 8rpx 40rpx rgba(28, 28, 40, 0.07);
-  padding: 36rpx;
+  padding: 0 8rpx 36rpx;
   display: flex;
   align-items: center;
-  gap: 28rpx;
+  gap: 26rpx;
 }
 .mh-ava {
-  width: 112rpx;
-  height: 112rpx;
-  border-radius: 50%;
-  background: var(--grad-violet);
+  width: 104rpx;
+  height: 104rpx;
+  border-radius: 32rpx;
+  background: #fff0f2;
+  border: 1rpx solid #ffd0d7;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 48rpx;
-  color: #fff;
-  font-weight: 900;
+  font-size: 44rpx;
+  color: var(--rose);
+  font-weight: 800;
+}
+.mh-info {
+  min-width: 0;
 }
 .mh-name {
-  font-size: 36rpx;
+  font-size: 42rpx;
+  line-height: 1.35;
   font-weight: 800;
   color: var(--ink);
 }
 .mh-sub {
-  font-size: 25rpx;
+  font-size: 26rpx;
   color: var(--ink-3);
-  margin-top: 6rpx;
+  line-height: 1.5;
+  margin-top: 8rpx;
 }
 
-/* 数据格 */
+/* 统计共用一条底线与分隔线，不再拆成三张浮卡 */
 .me-stats {
   display: flex;
-  gap: 20rpx;
-  margin: 28rpx 0;
+  padding: 30rpx 0;
+  background: var(--card);
+  border-top: 1rpx solid var(--line);
+  border-bottom: 1rpx solid var(--line);
 }
 .ms-cell {
   flex: 1;
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: 32rpx;
-  padding: 28rpx 16rpx;
+  min-width: 0;
+  padding: 0 8rpx;
   text-align: center;
-  box-shadow: 0 8rpx 40rpx rgba(28, 28, 40, 0.07);
+}
+.ms-cell + .ms-cell {
+  border-left: 1rpx solid var(--line);
+}
+.ms-cell:active {
+  opacity: 0.55;
 }
 .ms-num {
   display: block;
-  font-size: 44rpx;
-  font-weight: 900;
+  font-size: 50rpx;
+  line-height: 1.1;
+  font-weight: 700;
   color: var(--ink);
 }
 .ms-label {
   display: block;
-  font-size: 22rpx;
-  color: var(--ink-3);
-  font-weight: 600;
-  margin-top: 6rpx;
+  font-size: 24rpx;
+  color: var(--ink-2);
+  margin-top: 10rpx;
 }
 
-/* 行式入口 */
+/* 分享增长入口：说清楚分享对象与价值 */
+.me-invite {
+  margin-top: 32rpx;
+  padding: 32rpx;
+  border-radius: 28rpx;
+  background: #fff1ed;
+}
+.mi-title {
+  font-size: 32rpx;
+  line-height: 1.5;
+  font-weight: 800;
+  color: var(--ink);
+}
+.mi-sub {
+  margin-top: 8rpx;
+  font-size: 26rpx;
+  color: var(--ink-2);
+}
+.mi-button {
+  width: auto;
+  min-height: 72rpx;
+  margin-top: 24rpx;
+  padding: 0 26rpx;
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999rpx;
+  background: var(--card);
+  color: var(--rose);
+  font-size: 27rpx;
+  font-weight: 700;
+}
+.mi-button text {
+  margin-left: 12rpx;
+}
+
+.me-section-title {
+  padding: 44rpx 8rpx 18rpx;
+  color: var(--ink-3);
+  font-size: 25rpx;
+  font-weight: 700;
+  letter-spacing: 1rpx;
+}
 .me-rows {
-  border-radius: 32rpx;
+  padding: 0 28rpx;
+  border: 1rpx solid var(--line);
+  border-radius: 28rpx;
+  background: var(--card);
   overflow: hidden;
-  border: 1px solid var(--line);
-  box-shadow: 0 8rpx 40rpx rgba(28, 28, 40, 0.07);
 }
 .mr {
-  background: var(--card);
-  min-height: 112rpx;
+  min-height: 108rpx;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 32rpx;
+  gap: 20rpx;
   font-size: 30rpx;
   color: var(--ink);
-  border-bottom: 1px solid var(--line);
 }
-.mr:last-child {
-  border-bottom: none;
+.mr + .mr {
+  border-top: 1rpx solid var(--line);
+}
+.mr:active {
+  background: var(--bg);
 }
 .mr-left {
-  display: flex;
-  align-items: center;
-  gap: 22rpx;
+  flex-shrink: 0;
   font-weight: 700;
 }
-.ic {
-  font-size: 38rpx;
-}
 .mr-right {
+  min-width: 0;
   color: var(--ink-3);
-  font-size: 26rpx;
+  font-size: 25rpx;
+  text-align: right;
+}
+.mr-right text {
+  margin-left: 10rpx;
+  color: var(--rose);
+}
+.me-foot {
+  padding-top: 52rpx;
+  text-align: center;
+  color: var(--ink-3);
+  font-size: 23rpx;
 }

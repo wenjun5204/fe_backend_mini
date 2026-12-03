@@ -1,52 +1,64 @@
 <view class="page-days">
-  <view class="greeting">{{greeting}}，<text class="greet-name">{{nickname}}</text> · 再过几天，就有值得庆祝的事</view>
+  <view class="days-masthead">
+    <view class="days-date">{{todayText}}</view>
+    <button class="days-share" open-type="share">邀请家人 <text>↗</text></button>
+  </view>
+  <view class="days-title">把重要的日子，记在心上</view>
+  <view class="days-subtitle">
+    {{greeting}}，{{nickname}}。{{isEmpty ? '从第一个值得记住的日子开始' : '家里已有 ' + totalCount + ' 个被记住的日子'}}
+  </view>
 
-  <!-- 家人们入口(家人页降级二级页后的顶部横幅) -->
+  <!-- 唯一视觉焦点：下一个重要日子 -->
+  <view wx:if="{{hero}}" class="hero-day">
+    <view class="hd-top">
+      <text class="hd-kicker">下一个重要日子</text>
+      <text class="hd-kind">{{hero.tagText}}</text>
+    </view>
+    <view class="hd-title">{{hero.shortName}}</view>
+    <view class="hd-date">{{hero.nextYear}} 年 {{hero.shortDate}}</view>
+    <view class="hd-bottom">
+      <view class="hd-days">
+        <block wx:if="{{hero.isToday}}">
+          <text class="hd-num hd-today">就是今天</text>
+        </block>
+        <block wx:else>
+          <text class="hd-num num-font">{{hero.daysUntil}}</text>
+          <text class="hd-unit">天后</text>
+        </block>
+      </view>
+      <view class="hd-open" bindtap="openDetail" data-id="{{hero.id}}">看看这个日子 <text>→</text></view>
+    </view>
+  </view>
+
+  <!-- 新用户：只保留一个主动作 -->
+  <view wx:if="{{isEmpty && !loading}}" class="empty-state">
+    <view class="empty-mark"><text>＋</text></view>
+    <view class="es-title">先记下一个重要的日子</view>
+    <view class="es-sub">家人的生日、相遇的那天、结婚纪念日</view>
+    <view class="es-sub">点一点就能记好，到了时间会提醒您</view>
+    <button class="btn-main es-primary" bindtap="goAdd">记第一个日子</button>
+    <button class="es-secondary" bindtap="goTpl">先去做一张心意卡片</button>
+  </view>
+
+  <!-- 家人空间收敛为一条轻量入口 -->
   <view class="family-entry" bindtap="goFamily">
     <view class="fe-avatars">
       <view wx:for="{{familyAvatars}}" wx:key="*this" class="fe-ava">{{item}}</view>
       <view wx:if="{{!familyJoined}}" class="fe-ava fe-ava-empty">＋</view>
     </view>
     <view class="fe-info">
-      <view class="fe-title">{{familyJoined ? '家人们' : '邀请家人一起记'}}</view>
-      <view class="fe-sub">{{familyJoined ? familySummary : '家人之间互相看得见重要的日子'}}</view>
+      <view class="fe-title">{{familyJoined ? '我们家的日子' : '和家人一起记'}}</view>
+      <view class="fe-sub">{{familyJoined ? familySummary : '重要的日子，不让任何一位家人错过'}}</view>
     </view>
-    <view class="fe-arrow">›</view>
+    <view class="fe-arrow">→</view>
   </view>
 
-  <!-- 最近的日子 -->
-  <view wx:if="{{hero}}" class="hero-day" bindtap="openDetail" data-id="{{hero.id}}">
-    <view class="hd-ava {{hero.gradClass}}">{{hero.emoji}}</view>
-    <view class="hd-info">
-      <view class="hd-kicker">最近的日子</view>
-      <view class="hd-title">{{hero.name}}</view>
-      <view class="hd-date">{{hero.dateText}} · {{hero.visText}}</view>
-    </view>
-    <view class="hd-days">
-      <text class="hd-num num-font">{{hero.isToday ? '今天' : hero.daysUntil}}</text>
-      <text class="hd-unit">{{hero.isToday ? '' : '天后'}}</text>
-    </view>
+  <!-- 其余日子使用同一条时间线，不重复展示 hero -->
+  <view wx:if="{{rows.length}}" class="section-head">
+    <text class="section-title">往后的日子</text>
+    <text class="section-more link" bindtap="goAllDays">全部日子 →</text>
   </view>
-
-  <!-- 新用户空状态(FR-12 引导卡) -->
-  <view wx:if="{{isEmpty && !loading}}" class="empty-state">
-    <view class="es-art">🗓️</view>
-    <view class="es-title">记下第一个重要的日子</view>
-    <view class="es-sub">家人的生日、在一起的那天、结婚纪念日…</view>
-    <view class="es-sub">记下来，日子到了会提前提醒您</view>
-    <view class="es-chips">
-      <button class="es-chip primary" bindtap="goAdd">＋ 记一个日子</button>
-      <button class="es-chip" bindtap="goTpl">💌 先去模板馆逛逛</button>
-    </view>
-    <view class="es-note">💚 不用打字，点一点就能记好</view>
-  </view>
-
-  <!-- 所有日子 -->
-  <view wx:if="{{!isEmpty}}" class="section-head">
-    <text class="section-title">所有日子</text>
-    <text class="section-more link" bindtap="goAllDays">查看全部 ›</text>
-  </view>
-  <view class="day-feed">
+  <view wx:if="{{rows.length}}" class="day-feed">
     <view
       wx:for="{{rows}}"
       wx:key="id"
@@ -54,20 +66,24 @@
       bindtap="openDetail"
       data-id="{{item.id}}"
     >
-      <view class="dr-ava {{item.gradClass}}">{{item.emoji}}</view>
+      <view class="dr-date-block {{item.tagClass}}">
+        <text class="dr-month">{{item.isTogether ? '每天' : item.month + '月'}}</text>
+        <text class="dr-day num-font">{{item.isTogether ? '相伴' : item.day}}</text>
+      </view>
       <view class="dr-info">
-        <view class="dr-name">{{item.name}}<text class="tag {{item.tagClass}}">{{item.tagText}}</text></view>
-        <view class="dr-date">{{item.dateText}}</view>
+        <view class="dr-name">{{item.shortName}}</view>
+        <view class="dr-date">{{item.isTogether ? '每一个普通日子，都值得记下来' : item.dateText}}</view>
       </view>
       <view class="dr-right">
-        <view wx:if="{{item.isTogether}}" class="dr-count tog">{{item.togetherDays}}<text class="dr-unit"> 天</text></view>
+        <view wx:if="{{item.isTogether}}" class="dr-count tog num-font">{{item.togetherDays}}<text class="dr-unit"> 天</text></view>
         <view wx:elif="{{item.isToday}}" class="dr-count today">今天</view>
-        <view wx:else class="dr-count">{{item.daysUntil}}<text class="dr-unit"> 天后</text></view>
+        <view wx:else class="dr-count num-font">{{item.daysUntil}}<text class="dr-unit"> 天后</text></view>
       </view>
     </view>
   </view>
 
-  <view class="add-fab-row">
-    <button class="btn-main add-fab" bindtap="goAdd">＋ 记一个日子</button>
+  <view wx:if="{{!isEmpty}}" class="add-fab-row">
+    <button class="add-fab" bindtap="goAdd">＋ 记一个日子</button>
+    <button class="card-fab" bindtap="goTpl">做张心意卡</button>
   </view>
 </view>
