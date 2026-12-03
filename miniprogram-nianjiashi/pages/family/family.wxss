@@ -178,9 +178,9 @@
   font-weight: 700;
 }
 .mc-act.on {
-  border-color: #f3c2cd;
+  border-color: var(--rose-line);
   color: var(--rose);
-  background: #fceef1;
+  background: var(--rose-soft);
 }
 .mc-ico {
   font-size: 32rpx;

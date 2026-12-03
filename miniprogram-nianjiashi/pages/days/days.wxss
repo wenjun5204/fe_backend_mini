@@ -19,7 +19,7 @@
   width: auto;
   min-height: 64rpx;
   padding: 0 26rpx;
-  border: 1rpx solid #f3c2cd;
+  border: 1rpx solid var(--rose-line);
   border-radius: 999rpx;
   background: var(--card);
   color: var(--rose-deep);
@@ -233,7 +233,7 @@
   border-radius: 999rpx;
   background: #f5f2ed;
 }
-.dr-date-block.tag-hot { background: #fceef1; color: var(--rose); }
+.dr-date-block.tag-hot { background: var(--rose-soft); color: var(--rose); }
 .dr-date-block.tag-teal { background: #eaf7f4; color: #0c897d; }
 .dr-date-block.tag-violet { background: #f0eefb; color: var(--violet); }
 .dr-month {
@@ -361,5 +361,5 @@
 }
 .add-fab:active,
 .card-fab:active {
-  background: #fceef1;
+  background: var(--rose-soft);
 }

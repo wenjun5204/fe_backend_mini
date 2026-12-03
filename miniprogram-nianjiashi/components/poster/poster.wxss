@@ -129,7 +129,7 @@
   border: 3rpx solid var(--line);
   border-radius: 30rpx;
   color: var(--ink-2);
-  background: #faf8f4;
+  background: var(--surface-2);
   font-size: 32rpx;
   font-weight: 700;
 }

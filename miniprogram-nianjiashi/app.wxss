@@ -1,23 +1,55 @@
 /**
- * 念家时 · 视觉令牌与公共样式 v3
+ * 念家时 · 视觉令牌与公共样式 v3.1
  * 参考「轻盈渐变」体系:柔和纵向背景 + 渐变细描边白卡 + 全胶囊按钮/标签 + 渐变标题字,几乎无阴影。
  * 品牌色:陶土橘 #e8815a → 覆盆子红 #d7365c;底色暖砂 #faf8f5,辅色降饱和的鸢尾紫/灰青。
+ * 层级规则:白底弹层内的控件一律用 --surface-2 底 + --line-strong 边;选中态只用 --rose-soft/--rose-line/--rose-deep 三件套;
+ * 分隔线用 --line,控件描边用 --line-strong;弱文字 --ink-3 满足 AA,--ink-4 仅作装饰。
  */
 page {
   /* 暖砂 + 覆盆子体系:底色带砂感衬托白卡,主色降饱和提质感,辅色一律压灰 */
   --bg: #faf8f5;
   --bg-grad: linear-gradient(180deg, #faf8f5 0%, #f6efe9 100%);
   --card: #ffffff;
+  /* 二级面:白底弹层里的输入框 / 次按钮 / 选项底色,比页面底色深一档,避免「白上画白」 */
+  --surface-2: #f4eee8;
   --ink: #1f1b24;
   --ink-2: #5c5560;
-  --ink-3: #8a828c;
+  /* 弱文字:白底对比度 ≥ 4.5:1(AA),承载说明 / 次要标签 / 「至」这类连接词 */
+  --ink-3: #756d79;
+  /* 装饰性文字:禁用态、纯点缀,不承载必读信息 */
+  --ink-4: #a69ea9;
   --line: #ebe5df;
+  /* 控件描边:白底上清晰可辨,用于输入框 / 次按钮 / 选项卡边框(--line 只做分隔线) */
+  --line-strong: #cfc5bb;
   --coral: #e8815a;
   --rose: #d7365c;
   --rose-deep: #b8244a;
-  --rose-soft: #fceef1;
+  /* 选中态三件套:浅玫红底 + 玫红描边 + 深玫红字;底色约 8% 着色,白底上肉眼可辨 */
+  --rose-soft: #fbe9ee;
+  --rose-line: #f0b6c2;
   --violet: #6f63b8;
   --teal: #2a9d8f;
+  /* 语义色:危险(清空 / 删除)与提醒(夜班建议),各配浅底 */
+  --danger: #c2413a;
+  --danger-soft: #fdecea;
+  --warn: #b4690e;
+  --warn-soft: #fdf1e3;
+  /* 班次语义色:图例 / 月历标签 / 规则预览 / 单日弹层共用一源 */
+  --shift-early: #d7365c;
+  --shift-mid: #e8943a;
+  --shift-night: #3d4a5c;
+  --shift-rest: #c8cdd3;
+  --shift-rest-ink: #55555f;
+  /* 班次浅底 / 同色系描边:白底弹层里的班次卡、图例底色用;文字一律配深色版(--shift-*-deep) */
+  --shift-early-soft: #fbe9ee;
+  --shift-early-line: #f0b6c2;
+  --shift-mid-soft: #fdf0df;
+  --shift-mid-line: #f2cf9f;
+  --shift-mid-deep: #a35d0c;
+  --shift-night-soft: #edf0f4;
+  --shift-night-line: #c9d2dc;
+  --shift-rest-soft: #f2f1f4;
+  --shift-rest-line: #dddbe2;
   --grad-sunset: linear-gradient(90deg, #ee7a52, #d7365c);
   --grad-violet: linear-gradient(135deg, #8f84c9, #6f63b8);
   --grad-teal: linear-gradient(135deg, #4fb3a5, #2a9d8f);
@@ -105,7 +137,7 @@ button {
   font-size: 24rpx;
 }
 
-/* 点选标签(关系/可见性):胶囊,选中=浅玫红底+细描边 */
+/* 点选标签(关系/可见性):胶囊,选中=浅玫红底+玫红描边 */
 .pick-chips {
   display: flex;
   flex-wrap: wrap;
@@ -126,7 +158,7 @@ button {
   line-height: 76rpx;
 }
 .chip.on {
-  border-color: #f3c2cd;
+  border-color: var(--rose-line);
   color: var(--rose-deep);
   background: var(--rose-soft);
   font-weight: 700;
@@ -189,11 +221,18 @@ button {
 }
 .reminder-option.on {
   color: var(--rose-deep);
-  border-color: #f3c2cd;
-  background: #fceef1;
+  border-color: var(--rose-line);
+  background: var(--rose-soft);
 }
 
-/* 底部弹层(当日事件清单等) */
+/* 底部弹层(当日事件清单等):统一顶部拖拽指示条,暗示可下滑关闭 */
+.sheet-grabber {
+  width: 72rpx;
+  height: 8rpx;
+  border-radius: 999rpx;
+  background: var(--line-strong);
+  margin: 0 auto 22rpx;
+}
 .sheet-mask {
   position: fixed;
   top: 0;
@@ -237,10 +276,10 @@ button {
   margin-top: 24rpx;
   min-height: 96rpx;
   line-height: 96rpx;
-  border: 1rpx solid var(--line);
+  border: 2rpx solid var(--line-strong);
   border-radius: 999rpx;
   color: var(--ink-2);
-  background: #faf8f4;
+  background: var(--surface-2);
   font-size: 32rpx;
   font-weight: 700;
 }

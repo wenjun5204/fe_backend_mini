@@ -516,7 +516,7 @@ Page({
       title: '清空这段排班?',
       content: '从 ' + sheet.startDate + ' 到 ' + sheet.endDate + ' 已记的班会全部清掉。',
       confirmText: '清空',
-      confirmColor: '#c0564a',
+      confirmColor: '#c2413a',
       cancelText: '再想想',
       success: (res) => {
         if (!res.confirm) return

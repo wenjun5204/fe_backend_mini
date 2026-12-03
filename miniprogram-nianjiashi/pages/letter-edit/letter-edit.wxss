@@ -53,7 +53,7 @@
 }
 .tone-card.on {
   border: 2rpx solid transparent;
-  background: linear-gradient(#fceef1, #fceef1) padding-box, var(--grad-line) border-box;
+  background: linear-gradient(var(--rose-soft), var(--rose-soft)) padding-box, var(--grad-line) border-box;
 }
 .tone-emoji {
   font-size: 42rpx;

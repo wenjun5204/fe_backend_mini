@@ -57,13 +57,13 @@
 
   <!-- ④ 本月统计条 -->
   <view class="stats-bar">
-    <view class="stat"><text class="stat-num num-font" style="color:#d7365c">{{stats.early}}</text><text class="stat-label">早班</text></view>
-    <view class="stat"><text class="stat-num num-font" style="color:#e8943a">{{stats.mid}}</text><text class="stat-label">中班</text></view>
-    <view class="stat"><text class="stat-num num-font" style="color:#3d4a5c">{{stats.night}}</text><text class="stat-label">夜班</text></view>
-    <view class="stat"><text class="stat-num num-font" style="color:#8a828c">{{stats.rest}}</text><text class="stat-label">休班</text></view>
+    <view class="stat stat-early"><text class="stat-num num-font">{{stats.early}}</text><text class="stat-label">早班</text></view>
+    <view class="stat stat-mid"><text class="stat-num num-font">{{stats.mid}}</text><text class="stat-label">中班</text></view>
+    <view class="stat stat-night"><text class="stat-num num-font">{{stats.night}}</text><text class="stat-label">夜班</text></view>
+    <view class="stat stat-rest"><text class="stat-num num-font">{{stats.rest}}</text><text class="stat-label">休班</text></view>
     <!-- 工时估算极简版(PRD 5.5 P1):只说「约」,不碰核算/薪资(合规红线) -->
-    <view class="stat" wx:if="{{monthHours > 0}}">
-      <text class="stat-num num-font" style="color:#6f63b8">{{monthHours}}</text>
+    <view class="stat stat-hours" wx:if="{{monthHours > 0}}">
+      <text class="stat-num num-font">{{monthHours}}</text>
       <text class="stat-label">约小时</text>
     </view>
   </view>
@@ -79,6 +79,7 @@
   <!-- ============ 单日编辑弹层 ============ -->
   <view class="duty-mask" wx:if="{{daySheet}}" bindtap="closeDaySheet"></view>
   <view class="duty-sheet" wx:if="{{daySheet}}">
+    <view class="sheet-grabber"></view>
     <view class="duty-title">{{daySheet.label}} · 记个班</view>
     <view class="sheet-sub" wx:if="{{!daySheet.hasShift}}">这一天还没记班</view>
     <view class="duty-scroll">
@@ -106,19 +107,20 @@
   <!-- ============ 批量排班弹层 ============ -->
   <view class="duty-mask" wx:if="{{batchSheet}}" bindtap="closeBatchSheet"></view>
   <view class="duty-sheet" wx:if="{{batchSheet}}">
+    <view class="sheet-grabber"></view>
     <view class="duty-title">批量排班</view>
     <view class="duty-scroll">
+    <view class="sheet-sec">日期范围</view>
     <view class="range-row">
       <picker mode="date" value="{{batchSheet.startDate}}" start="{{today}}" bindchange="onStartDateChange">
         <view class="picker-value">{{batchSheet.startDate}}</view>
       </picker>
       <text class="range-to">至</text>
       <picker mode="date" value="{{batchSheet.endDate}}" start="{{batchSheet.startDate}}" bindchange="onEndDateChange">
-        <view class="picker-value picker-end">{{batchSheet.endDate}}</view>
+        <view class="picker-value">{{batchSheet.endDate}}</view>
       </picker>
     </view>
     <view class="span-row">
-      <text class="span-hint">常用时长:</text>
       <view
         wx:for="{{spanChips}}"
         wx:key="days"
@@ -127,6 +129,7 @@
         bindtap="onSpanPick"
       >{{item.label}}</view>
     </view>
+    <view class="sheet-sec">排班规则</view>
     <view class="rule-list">
         <view
           wx:for="{{rules}}"
@@ -136,22 +139,25 @@
           bindtap="onRulePick"
         >
           <view class="rule-name">{{item.name}}</view>
-          <view class="rule-seq" wx:if="{{item.seq.length}}">
-            <view
-              wx:for="{{item.seq}}"
-              wx:for-item="s"
-              wx:for-index="si"
-              wx:key="si"
-              class="seq-dot seq-{{s}}"
-            >{{shiftLabel[s]}}</view>
-            <view class="seq-more">…循环</view>
+          <view class="rule-side">
+            <view class="rule-seq" wx:if="{{item.seq.length}}">
+              <view
+                wx:for="{{item.seq}}"
+                wx:for-item="s"
+                wx:for-index="si"
+                wx:key="si"
+                class="seq-dot seq-{{s}}"
+              >{{shiftLabel[s]}}</view>
+              <view class="seq-more">…循环</view>
+            </view>
+            <view class="rule-check"></view>
           </view>
         </view>
     </view>
     </view>
     <view class="sheet-foot">
       <text>已记的班会被替换</text>
-      <text class="range-clear" bindtap="onClearRange">清空这段</text>
+      <view class="range-clear" bindtap="onClearRange">清空这段</view>
     </view>
     <view class="sheet-actions">
       <button class="primary-btn sheet-btn" bindtap="onApplyRule">这么排班</button>
@@ -162,6 +168,7 @@
   <!-- ============ 提醒设置弹层 ============ -->
   <view class="duty-mask" wx:if="{{remindSheet}}" bindtap="closeRemindSheet"></view>
   <view class="duty-sheet" wx:if="{{remindSheet}}">
+    <view class="sheet-grabber"></view>
     <view class="duty-title">值班提醒</view>
     <view class="sheet-sub">上班前提醒您,不忘带东西不迟到</view>
     <view class="duty-scroll">

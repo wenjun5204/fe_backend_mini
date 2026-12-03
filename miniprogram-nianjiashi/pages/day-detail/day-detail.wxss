@@ -140,7 +140,7 @@
   flex-shrink: 0;
   padding: 8rpx 18rpx;
   border-radius: 999rpx;
-  background: #fceef1;
+  background: var(--rose-soft);
   color: var(--rose-deep);
   font-size: 23rpx;
   font-weight: 700;

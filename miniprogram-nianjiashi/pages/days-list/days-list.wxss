@@ -63,7 +63,7 @@
   border-radius: 999rpx;
   background: #f5f2ed;
 }
-.dr-date-block.tag-hot { background: #fceef1; color: var(--rose); }
+.dr-date-block.tag-hot { background: var(--rose-soft); color: var(--rose); }
 .dr-date-block.tag-teal { background: #eaf7f4; color: #0c897d; }
 .dr-date-block.tag-violet { background: #f0eefb; color: var(--violet); }
 .dr-month {
@@ -198,7 +198,7 @@
 }
 /* 有日子的格子=浅粉底(细彩线+浅底规范) */
 .cal-cell.has {
-  background: rgba(215, 54, 92, 0.06);
+  background: var(--rose-soft);
 }
 .dots {
   display: flex;
