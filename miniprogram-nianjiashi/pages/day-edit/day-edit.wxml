@@ -59,7 +59,7 @@
 
       <view class="conv-card">
         <view class="conv-kicker">{{conv.kicker}}</view>
-        <view class="conv-main">{{conv.main}}</view>
+        <view class="conv-main grad-text">{{conv.main}}</view>
         <view class="conv-sub">{{conv.sub}}</view>
       </view>
     </view>

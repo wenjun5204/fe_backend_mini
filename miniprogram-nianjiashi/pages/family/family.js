@@ -371,7 +371,7 @@ Page({
       title: '删掉这条瞬间？',
       content: '删掉后家人也看不见了',
       confirmText: '删掉',
-      confirmColor: '#ff4d6d',
+      confirmColor: '#d7365c',
       success: (res) => {
         if (!res.confirm) {
           return

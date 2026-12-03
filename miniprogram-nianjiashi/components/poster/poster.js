@@ -330,7 +330,7 @@ Component({
 
       if (!canScan) {
         ctx.textAlign = 'center'
-        ctx.fillStyle = '#1c1c28'
+        ctx.fillStyle = '#1f1b24'
         ctx.font = 'bold 30px sans-serif'
         ctx.fillText('念家时', boxX + boxSize / 2, boxY + 88)
         ctx.fillStyle = '#777780'
@@ -348,7 +348,7 @@ Component({
         const n = qr.getModuleCount()
         const margin = 16
         const cell = (boxSize - margin * 2) / n
-        ctx.fillStyle = '#1c1c28'
+        ctx.fillStyle = '#1f1b24'
         for (let r = 0; r < n; r++) {
           for (let c = 0; c < n; c++) {
             if (qr.isDark(r, c)) {
@@ -359,7 +359,7 @@ Component({
       } catch (e) {
         // 矩阵异常时保留品牌框；微信好友转发链路不受影响
         ctx.textAlign = 'center'
-        ctx.fillStyle = '#1c1c28'
+        ctx.fillStyle = '#1f1b24'
         ctx.font = 'bold 26px sans-serif'
         ctx.fillText('微信转发查看', boxX + boxSize / 2, boxY + 108)
       }

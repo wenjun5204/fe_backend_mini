@@ -1,6 +1,6 @@
 /**
  * 值班 Tab 样式(设计 v2.3 §2.2,视觉令牌沿用 app.wxss v2 暖白体系)
- * 班次配色对齐 PRD §5.1:早=玫红#ff4d6d 中=橙#e8943a 夜=藏蓝#3d4a5c 休=灰#c8cdd3
+ * 班次配色对齐 PRD §5.1:早=玫红#d7365c 中=橙#e8943a 夜=藏蓝#3d4a5c 休=灰#c8cdd3
  * 可读性基准:正文≥34rpx,核心信息(状态卡/统计数字)≥44rpx,主按钮高≥88rpx
  */
 .page {
@@ -9,8 +9,9 @@
 
 /* ---------- ① 今日状态条(紧凑版,月历优先进首屏) ---------- */
 .today-card {
-  background: #fff1ed;
-  border-radius: 24rpx;
+  border: 2rpx solid transparent;
+  background: linear-gradient(var(--card), var(--card)) padding-box, var(--grad-line) border-box;
+  border-radius: 32rpx;
   padding: 22rpx 28rpx 20rpx;
 }
 .today-top {
@@ -46,7 +47,7 @@
   font-size: 25rpx;
   line-height: 1.5;
   font-weight: 600;
-  color: var(--rose);
+  color: var(--rose-deep);
 }
 .remind-entry {
   flex-shrink: 0;
@@ -85,7 +86,7 @@
   font-size: 24rpx;
   font-weight: 700;
   line-height: 1.5;
-  color: var(--rose);
+  color: var(--rose-deep);
 }
 .legend-share[disabled] {
   color: var(--ink-3);
@@ -111,7 +112,7 @@
   height: 18rpx;
   border-radius: 6rpx;
 }
-.dot-early { background: #ff4d6d; }
+.dot-early { background: #d7365c; }
 .dot-mid { background: #e8943a; }
 .dot-night { background: #3d4a5c; }
 .dot-rest { background: #c8cdd3; }
@@ -119,9 +120,9 @@
 /* ---------- ③ 月历视图 ---------- */
 .calendar-card {
   margin-top: 16rpx;
-  background: var(--card);
-  border: 1rpx solid var(--line);
-  border-radius: 28rpx;
+  background: linear-gradient(var(--card), var(--card)) padding-box, var(--grad-line) border-box;
+  border: 2rpx solid transparent;
+  border-radius: 32rpx;
   padding: 20rpx 20rpx 24rpx;
 }
 .cal-head {
@@ -190,7 +191,7 @@
   box-sizing: border-box;
 }
 .cell-today .cell-day {
-  color: var(--rose);
+  color: var(--rose-deep);
   font-weight: 800;
 }
 /* 班次色块标签:横向单字,颜色即语义 */
@@ -203,7 +204,7 @@
   color: #ffffff;
   text-align: center;
 }
-.tag-early { background: #ff4d6d; }
+.tag-early { background: #d7365c; }
 .tag-mid { background: #e8943a; }
 .tag-night { background: #3d4a5c; }
 .tag-rest { background: #c8cdd3; color: #55555f; }
@@ -219,7 +220,7 @@
   display: inline-block;
   padding: 10rpx 40rpx;
   font-size: 28rpx;
-  color: var(--rose);
+  color: var(--rose-deep);
   border: 2rpx solid var(--rose);
   border-radius: 999rpx;
   line-height: 1.6;
@@ -228,9 +229,9 @@
 /* ---------- ④ 本月统计条 ---------- */
 .stats-bar {
   margin-top: 24rpx;
-  background: var(--card);
-  border: 1rpx solid var(--line);
-  border-radius: 28rpx;
+  background: linear-gradient(var(--card), var(--card)) padding-box, var(--grad-line) border-box;
+  border: 2rpx solid transparent;
+  border-radius: 32rpx;
   display: flex;
   padding: 28rpx 0;
 }
@@ -270,7 +271,7 @@
   background: var(--grad-sunset);
   color: #ffffff;
   font-size: 34rpx;
-  font-weight: 800;
+  font-weight: 700;
   text-align: center;
 }
 .primary-btn:active {
@@ -330,7 +331,7 @@
 .sheet-btn {
   margin-top: 32rpx;
   width: 100%;
-  box-shadow: 0 12rpx 32rpx rgba(255, 77, 109, 0.24);
+  box-shadow: 0 12rpx 32rpx rgba(215, 54, 92, 0.24);
 }
 .sheet-btn:active {
   transform: scale(0.98);
@@ -413,17 +414,17 @@
 }
 .shift-option.active {
   border-color: var(--rose);
-  background: rgba(255, 77, 109, 0.05);
+  background: rgba(215, 54, 92, 0.05);
 }
 .shift-name {
   font-size: 36rpx;
   font-weight: 800;
   color: var(--ink-2);
 }
-.shift-option.tag-early .shift-name { color: #ff4d6d; }
+.shift-option.tag-early .shift-name { color: #d7365c; }
 .shift-option.tag-mid .shift-name { color: #e8943a; }
 .shift-option.tag-night .shift-name { color: #3d4a5c; }
-.shift-option.tag-rest .shift-name { color: #9a9aa4; }
+.shift-option.tag-rest .shift-name { color: #8a828c; }
 .shift-range {
   font-size: 24rpx;
   color: var(--ink-3);
@@ -484,7 +485,7 @@
   padding: 6rpx 0;
 }
 .span-link.active {
-  color: var(--rose);
+  color: var(--rose-deep);
   border-bottom: 4rpx solid var(--rose);
 }
 /* 规则单行选项:左侧名称+说明,右侧循环序列色块点预览(选中前即知排出来什么样) */
@@ -504,7 +505,7 @@
   border-bottom: none;
 }
 .rule-chip.active {
-  background: rgba(255, 77, 109, 0.05);
+  background: rgba(215, 54, 92, 0.05);
   border-radius: 14rpx;
   border-bottom-color: transparent;
   margin: 0 -8rpx;
@@ -516,7 +517,7 @@
   color: var(--ink);
 }
 .rule-chip.active .rule-name {
-  color: var(--rose);
+  color: var(--rose-deep);
   font-weight: 700;
 }
 /* 序列预览:色块点与月历标签同色系,一眼对应 */
@@ -537,7 +538,7 @@
   color: #ffffff;
   text-align: center;
 }
-.seq-dot.seq-early { background: #ff4d6d; }
+.seq-dot.seq-early { background: #d7365c; }
 .seq-dot.seq-mid { background: #e8943a; }
 .seq-dot.seq-night { background: #3d4a5c; }
 .seq-dot.seq-rest { background: #c8cdd3; color: #55555f; }
@@ -567,7 +568,7 @@
 }
 .timing-option.active {
   border-color: var(--rose);
-  background: rgba(255, 77, 109, 0.06);
+  background: rgba(215, 54, 92, 0.06);
 }
 .timing-name {
   font-size: 30rpx;

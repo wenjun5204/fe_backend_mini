@@ -21,7 +21,7 @@ Page({
     kinds: [
       { key: 'BIRTHDAY', label: '生日' },
       { key: 'ANNIVERSARY', label: '纪念日' },
-      { key: 'TOGETHER', label: '在一起 💕' },
+      { key: 'TOGETHER', label: '在一起' },
     ],
     kind: 'BIRTHDAY',
     // 日历与月日

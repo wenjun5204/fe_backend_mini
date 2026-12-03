@@ -160,7 +160,7 @@
   height: 148rpx;
   border-radius: 50%;
   position: relative;
-  background: linear-gradient(135deg, #ff7a59, #ff4d6d, #6c5ce7, #ff7a59);
+  background: linear-gradient(135deg, #ee7a52, #d7365c, #6f63b8, #ee7a52);
   animation: spin 1.1s linear infinite;
   display: flex;
   align-items: center;

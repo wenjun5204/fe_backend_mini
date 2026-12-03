@@ -5,11 +5,10 @@
 /* 家人横幅卡(霞橘渐变令牌体系,同日子页 hero 卡量级) */
 .family-banner {
   margin: 24rpx 32rpx 0;
-  background: var(--card);
-  border-radius: var(--radius);
-  padding: 40rpx;
-  box-shadow: 0 8rpx 40rpx rgba(28, 28, 40, 0.07);
-  border: 1px solid var(--line);
+  padding: 36rpx;
+  border: 2rpx solid transparent;
+  background: linear-gradient(var(--card), var(--card)) padding-box, var(--grad-line) border-box;
+  border-radius: 32rpx;
   display: flex;
   align-items: center;
   gap: 32rpx;
@@ -100,11 +99,10 @@
   gap: 24rpx;
 }
 .moment-card {
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: 32rpx;
   padding: 28rpx 30rpx 24rpx;
-  box-shadow: 0 8rpx 40rpx rgba(28, 28, 40, 0.07);
+  border: 2rpx solid transparent;
+  background: linear-gradient(var(--card), var(--card)) padding-box, var(--grad-line) border-box;
+  border-radius: 32rpx;
 }
 .mc-head {
   display: flex;
@@ -167,22 +165,22 @@
 }
 .mc-act {
   flex: 1;
-  min-height: 88rpx;
+  min-height: 80rpx;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 10rpx;
-  border: 3rpx solid var(--line);
-  border-radius: 26rpx;
-  background: var(--bg);
+  border: 1rpx solid var(--line);
+  border-radius: 999rpx;
+  background: var(--card);
   color: var(--ink-2);
-  font-size: 28rpx;
-  font-weight: 800;
+  font-size: 27rpx;
+  font-weight: 700;
 }
 .mc-act.on {
-  border-color: var(--rose);
+  border-color: #f3c2cd;
   color: var(--rose);
-  background: #fff3f5;
+  background: #fceef1;
 }
 .mc-ico {
   font-size: 32rpx;
@@ -190,12 +188,12 @@
 
 /* 时间线空状态/加载态 */
 .moment-empty {
-  margin: 20rpx 48rpx 16rpx;
+  margin: 20rpx 32rpx 16rpx;
   text-align: center;
-  padding: 56rpx 32rpx 48rpx;
-  background: var(--card);
-  border: 3rpx dashed #e3ddce;
-  border-radius: 52rpx;
+  padding: 52rpx 32rpx 48rpx;
+  border: 2rpx solid transparent;
+  background: linear-gradient(var(--card), var(--card)) padding-box, var(--grad-line) border-box;
+  border-radius: 32rpx;
 }
 .es-art {
   font-size: 110rpx;
@@ -226,21 +224,14 @@
 }
 
 /* 引导卡(未加入家族)与重试卡复用日子页空状态形态 */
-.empty-state {
-  margin: 40rpx 48rpx 16rpx;
-  text-align: center;
-  padding: 68rpx 32rpx 60rpx;
-  background: var(--card);
-  border: 3rpx dashed #e3ddce;
-  border-radius: 52rpx;
-}
+.empty-state,
 .retry-card {
-  margin: 40rpx 48rpx 16rpx;
+  margin: 40rpx 32rpx 16rpx;
   text-align: center;
-  padding: 56rpx 32rpx 52rpx;
-  background: var(--card);
-  border: 3rpx dashed #e3ddce;
-  border-radius: 52rpx;
+  padding: 60rpx 32rpx 52rpx;
+  border: 2rpx solid transparent;
+  background: linear-gradient(var(--card), var(--card)) padding-box, var(--grad-line) border-box;
+  border-radius: 36rpx;
 }
 /* retry 单按钮不在 es-chips flex 容器内,需显式宽度(否则原生 button 184px 默认宽) */
 .retry-card .es-chip {
@@ -258,13 +249,13 @@
 }
 .es-chip {
   flex: 1;
-  min-height: 104rpx;
-  line-height: 104rpx;
-  border: 3rpx solid var(--line);
-  border-radius: 30rpx;
-  background: var(--bg);
-  font-size: 30rpx;
-  font-weight: 800;
+  min-height: 92rpx;
+  line-height: 92rpx;
+  border: 1rpx solid var(--line);
+  border-radius: 999rpx;
+  background: var(--card);
+  font-size: 29rpx;
+  font-weight: 700;
   color: var(--ink);
   box-sizing: border-box;
   padding: 0 8rpx;
@@ -273,7 +264,6 @@
   border: none;
   background: var(--grad-sunset);
   color: #fff;
-  box-shadow: 0 20rpx 44rpx rgba(255, 77, 109, 0.3);
 }
 .es-note {
   margin-top: 28rpx;
@@ -329,7 +319,7 @@
   min-height: 150rpx;
   padding: 24rpx 28rpx;
   background: var(--bg);
-  border: 3rpx solid var(--line);
+  border: 1rpx solid var(--line);
   border-radius: 24rpx;
   font-size: 31rpx;
   color: var(--ink);
@@ -350,11 +340,10 @@
 /* ===== 邀请卡:邀请码 + 复制 + 转发(成员未满时显示) ===== */
 .invite-card {
   margin: 20rpx 32rpx 0;
-  background: var(--card);
-  border-radius: var(--radius);
   padding: 30rpx 36rpx;
-  border: 1px solid var(--line);
-  box-shadow: 0 8rpx 40rpx rgba(28, 28, 40, 0.07);
+  border: 2rpx solid transparent;
+  background: linear-gradient(var(--card), var(--card)) padding-box, var(--grad-line) border-box;
+  border-radius: 32rpx;
   display: flex;
   align-items: center;
   gap: 24rpx;
@@ -393,7 +382,7 @@
   padding: 0 32rpx;
   border: none;
   border-radius: 24rpx;
-  background: linear-gradient(135deg, #ff7a59, #ff4d6d) !important;
+  background: linear-gradient(135deg, #ee7a52, #d7365c) !important;
   color: #fff;
   font-size: 28rpx;
   font-weight: 900;

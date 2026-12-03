@@ -2,7 +2,7 @@
   padding: 40rpx 32rpx 64rpx;
 }
 
-/* 资料区不另起一张卡，减少“我的”页无意义的容器层级 */
+/* 资料区 */
 .me-hero {
   padding: 0 8rpx 36rpx;
   display: flex;
@@ -12,14 +12,13 @@
 .mh-ava {
   width: 104rpx;
   height: 104rpx;
-  border-radius: 32rpx;
-  background: #fff0f2;
-  border: 1rpx solid #ffd0d7;
+  border-radius: 50%;
+  background: var(--rose-soft);
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 44rpx;
-  color: var(--rose);
+  color: var(--rose-deep);
   font-weight: 800;
 }
 .mh-info {
@@ -38,13 +37,13 @@
   margin-top: 8rpx;
 }
 
-/* 统计共用一条底线与分隔线，不再拆成三张浮卡 */
+/* 统计:渐变描边白卡单行 */
 .me-stats {
   display: flex;
   padding: 30rpx 0;
-  background: var(--card);
-  border-top: 1rpx solid var(--line);
-  border-bottom: 1rpx solid var(--line);
+  border: 2rpx solid transparent;
+  background: linear-gradient(var(--card), var(--card)) padding-box, var(--grad-line) border-box;
+  border-radius: 32rpx;
 }
 .ms-cell {
   flex: 1;
@@ -72,12 +71,12 @@
   margin-top: 10rpx;
 }
 
-/* 分享增长入口：说清楚分享对象与价值 */
+/* 分享增长入口 */
 .me-invite {
-  margin-top: 32rpx;
+  margin-top: 28rpx;
   padding: 32rpx;
-  border-radius: 28rpx;
-  background: #fff1ed;
+  border-radius: 32rpx;
+  background: #fdeee6;
 }
 .mi-title {
   font-size: 32rpx;
@@ -99,7 +98,7 @@
   align-items: center;
   border-radius: 999rpx;
   background: var(--card);
-  color: var(--rose);
+  color: var(--rose-deep);
   font-size: 27rpx;
   font-weight: 700;
 }
@@ -116,9 +115,9 @@
 }
 .me-rows {
   padding: 0 28rpx;
-  border: 1rpx solid var(--line);
-  border-radius: 28rpx;
-  background: var(--card);
+  border: 2rpx solid transparent;
+  background: linear-gradient(var(--card), var(--card)) padding-box, var(--grad-line) border-box;
+  border-radius: 32rpx;
   overflow: hidden;
 }
 .mr {
@@ -148,7 +147,7 @@
 }
 .mr-right text {
   margin-left: 10rpx;
-  color: var(--rose);
+  color: var(--rose-deep);
 }
 .me-foot {
   padding-top: 52rpx;

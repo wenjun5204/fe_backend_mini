@@ -2,7 +2,7 @@
   padding: 24rpx 32rpx 64rpx;
 }
 
-/* 页头：日期与品牌主张，不再额外堆一张问候卡 */
+/* 页头:日期与品牌主张 */
 .days-masthead {
   min-height: 64rpx;
   display: flex;
@@ -18,10 +18,11 @@
 .days-share {
   width: auto;
   min-height: 64rpx;
-  padding: 0 24rpx;
+  padding: 0 26rpx;
+  border: 1rpx solid #f3c2cd;
   border-radius: 999rpx;
-  background: #fff0f2;
-  color: var(--rose);
+  background: var(--card);
+  color: var(--rose-deep);
   font-size: 27rpx;
   font-weight: 700;
   line-height: 64rpx;
@@ -29,6 +30,7 @@
 .days-share text {
   margin-left: 8rpx;
 }
+/* 页面主张用渐变填充字,对应参考图的品牌字 */
 .days-title {
   margin-top: 30rpx;
   max-width: 650rpx;
@@ -36,7 +38,6 @@
   line-height: 1.35;
   font-weight: 800;
   letter-spacing: -1rpx;
-  color: var(--ink);
 }
 .days-subtitle {
   margin-top: 16rpx;
@@ -45,69 +46,50 @@
   line-height: 1.7;
 }
 
-/* 下一个日子：整张页面唯一的强视觉焦点 */
+/* 下一个日子:渐变细描边白卡,整页唯一强焦点 */
 .hero-day {
   position: relative;
   margin-top: 40rpx;
   padding: 40rpx;
   overflow: hidden;
-  border-radius: 32rpx;
-  background: var(--grad-night);
-  color: #ffffff;
-}
-.hero-day::after {
-  content: '';
-  position: absolute;
-  right: -72rpx;
-  top: -88rpx;
-  width: 260rpx;
-  height: 260rpx;
-  border: 2rpx solid rgba(255, 255, 255, 0.1);
-  border-radius: 50%;
-  box-shadow: 0 0 0 36rpx rgba(255, 255, 255, 0.025), 0 0 0 72rpx rgba(255, 255, 255, 0.02);
-  pointer-events: none;
+  border: 2rpx solid transparent;
+  background: linear-gradient(var(--card), var(--card)) padding-box, var(--grad-line) border-box;
+  border-radius: 36rpx;
 }
 .hd-top {
-  position: relative;
-  z-index: 1;
   display: flex;
   align-items: center;
   justify-content: space-between;
 }
 .hd-kicker {
   font-size: 26rpx;
-  color: rgba(255, 255, 255, 0.64);
+  color: var(--ink-3);
   font-weight: 600;
   letter-spacing: 2rpx;
 }
 .hd-kind {
   padding: 6rpx 18rpx;
-  border: 1rpx solid rgba(255, 255, 255, 0.24);
+  background: #f4f2ec;
   border-radius: 999rpx;
-  color: rgba(255, 255, 255, 0.86);
+  color: var(--ink-2);
   font-size: 24rpx;
 }
 .hd-title {
-  position: relative;
-  z-index: 1;
   margin-top: 28rpx;
   font-size: 44rpx;
   line-height: 1.35;
   font-weight: 800;
+  color: var(--ink);
 }
 .hd-date {
-  position: relative;
-  z-index: 1;
   margin-top: 10rpx;
   font-size: 28rpx;
-  color: rgba(255, 255, 255, 0.65);
+  color: var(--ink-3);
 }
 .hd-bottom {
-  position: relative;
-  z-index: 1;
-  margin-top: 38rpx;
+  margin-top: 36rpx;
   padding-top: 30rpx;
-  border-top: 1rpx solid rgba(255, 255, 255, 0.14);
+  border-top: 1rpx solid var(--line);
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
@@ -117,46 +99,47 @@
   align-items: baseline;
 }
 .hd-num {
-  font-size: 88rpx;
+  font-size: 92rpx;
   font-weight: 700;
   line-height: 1;
-  color: #ff9a9f;
 }
 .hd-num.hd-today {
-  font-size: 48rpx;
+  font-size: 52rpx;
   font-family: -apple-system, "PingFang SC", sans-serif;
   font-weight: 800;
 }
 .hd-unit {
   margin-left: 12rpx;
   font-size: 28rpx;
-  color: rgba(255, 255, 255, 0.7);
+  color: var(--ink-3);
 }
 .hd-open {
   min-height: 72rpx;
+  padding: 0 24rpx;
   display: flex;
   align-items: center;
-  font-size: 28rpx;
+  border-radius: 999rpx;
+  background: var(--rose-soft);
+  font-size: 27rpx;
   font-weight: 700;
-  color: #ffffff;
+  color: var(--rose-deep);
 }
 .hd-open text {
-  margin-left: 12rpx;
-  color: #ff9a9f;
+  margin-left: 10rpx;
 }
 .hd-open:active {
   opacity: 0.65;
 }
 
-/* 家人入口：浅底横条，不与主卡争层级 */
+/* 家人入口:浅底横条 */
 .family-entry {
   margin-top: 24rpx;
   padding: 26rpx 28rpx;
   display: flex;
   align-items: center;
   gap: 20rpx;
-  border-radius: 24rpx;
-  background: #fff1ed;
+  border-radius: 28rpx;
+  background: #fdeee6;
 }
 .family-entry:active {
   opacity: 0.72;
@@ -175,7 +158,7 @@
   font-weight: 700;
   color: #ffffff;
   background: var(--rose);
-  border: 2rpx solid #fff1ed;
+  border: 2rpx solid #fdeee6;
   box-sizing: border-box;
   margin-left: -12rpx;
 }
@@ -188,8 +171,8 @@
 .fe-ava:nth-child(5) { background: var(--teal); }
 .fe-ava-empty {
   background: transparent;
-  color: var(--rose);
-  border: 2rpx dashed rgba(255, 77, 109, 0.45);
+  color: var(--rose-deep);
+  border: 2rpx dashed rgba(215, 54, 92, 0.45);
 }
 .fe-info {
   flex: 1;
@@ -210,19 +193,19 @@
 }
 .fe-arrow {
   font-size: 32rpx;
-  color: var(--rose);
+  color: var(--rose-deep);
   flex-shrink: 0;
 }
 
-/* 日子时间线：一个容器、行间分隔，不再每行一张浮卡 */
+/* 日子时间线:渐变描边白卡,行间细线 */
 .page-days .section-head {
   padding: 48rpx 8rpx 22rpx;
 }
 .day-feed {
   padding: 0 28rpx;
-  background: var(--card);
-  border: 1rpx solid var(--line);
-  border-radius: 28rpx;
+  border: 2rpx solid transparent;
+  background: linear-gradient(var(--card), var(--card)) padding-box, var(--grad-line) border-box;
+  border-radius: 32rpx;
   overflow: hidden;
 }
 .day-row {
@@ -247,10 +230,10 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  border-radius: 18rpx;
+  border-radius: 999rpx;
   background: #f5f2ed;
 }
-.dr-date-block.tag-hot { background: #fff0f2; color: var(--rose); }
+.dr-date-block.tag-hot { background: #fceef1; color: var(--rose); }
 .dr-date-block.tag-teal { background: #eaf7f4; color: #0c897d; }
 .dr-date-block.tag-violet { background: #f0eefb; color: var(--violet); }
 .dr-month {
@@ -303,14 +286,14 @@
   font-weight: 500;
 }
 
-/* 空状态：不用 emoji 插画，保留明确的第一个动作 */
+/* 空状态 */
 .empty-state {
   margin-top: 40rpx;
   padding: 52rpx 40rpx 32rpx;
   text-align: center;
-  background: var(--card);
-  border: 1rpx solid var(--line);
-  border-radius: 32rpx;
+  border: 2rpx solid transparent;
+  background: linear-gradient(var(--card), var(--card)) padding-box, var(--grad-line) border-box;
+  border-radius: 36rpx;
 }
 .empty-mark {
   width: 112rpx;
@@ -319,10 +302,9 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 2rpx solid #ffc7ce;
-  border-radius: 28rpx;
-  background: #fff4f5;
-  color: var(--rose);
+  border-radius: 50%;
+  background: var(--rose-soft);
+  color: var(--rose-deep);
   font-size: 58rpx;
   font-weight: 300;
 }
@@ -352,7 +334,7 @@
   line-height: 88rpx;
 }
 
-/* 有 hero 时，新增入口降为清晰的次动作，避免两个焦点互抢 */
+/* 底部双次动作:胶囊 */
 .add-fab-row {
   padding-top: 28rpx;
   display: flex;
@@ -361,22 +343,23 @@
 .add-fab,
 .card-fab {
   flex: 1;
-  min-height: 96rpx;
-  line-height: 96rpx;
-  border-radius: 28rpx;
-  background: var(--card);
+  min-height: 92rpx;
+  line-height: 92rpx;
+  border-radius: 999rpx;
   font-size: 30rpx;
-  font-weight: 800;
+  font-weight: 700;
 }
 .add-fab {
-  border: 2rpx solid #ffc3cc;
-  color: var(--rose);
+  border: 2rpx solid transparent;
+  background: linear-gradient(var(--card), var(--card)) padding-box, var(--grad-line) border-box;
+  color: var(--rose-deep);
 }
 .card-fab {
   border: 1rpx solid var(--line);
+  background: var(--card);
   color: var(--ink-2);
 }
 .add-fab:active,
 .card-fab:active {
-  background: #fff3f5;
+  background: #fceef1;
 }

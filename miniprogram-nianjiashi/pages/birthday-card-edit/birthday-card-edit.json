@@ -1,6 +1,6 @@
 {
   "navigationBarTitleText": "生日福卡",
-  "backgroundColor": "#fbfaf7",
+  "backgroundColor": "#faf8f5",
   "usingComponents": {
     "poster": "/components/poster/poster"
   }

@@ -36,11 +36,10 @@
   width: 330rpx;
   margin-bottom: 24rpx;
   box-sizing: border-box;
-  border-radius: 36rpx;
+  border-radius: 32rpx;
   overflow: hidden;
-  background: var(--card);
-  border: 1px solid var(--line);
-  box-shadow: 0 8rpx 40rpx rgba(28, 28, 40, 0.07);
+  border: 2rpx solid transparent;
+  background: linear-gradient(var(--card), var(--card)) padding-box, var(--grad-line) border-box;
 }
 .mc-cover {
   height: 240rpx;
@@ -92,9 +91,9 @@
   min-height: 72rpx;
   line-height: 72rpx;
   border: none;
-  border-radius: 20rpx;
+  border-radius: 999rpx;
   font-size: 25rpx;
-  font-weight: 800;
+  font-weight: 700;
   padding: 0;
 }
 .mc-view {

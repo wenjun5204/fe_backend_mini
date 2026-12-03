@@ -126,7 +126,7 @@
   color: #ffffff;
   text-align: center;
 }
-.tag-early { background: #ff4d6d; }
+.tag-early { background: #d7365c; }
 .tag-mid { background: #e8943a; }
 .tag-night { background: #3d4a5c; }
 .tag-rest { background: #c8cdd3; color: #55555f; }
@@ -157,7 +157,7 @@
   height: 22rpx;
   border-radius: 8rpx;
 }
-.dot-early { background: #ff4d6d; }
+.dot-early { background: #d7365c; }
 .dot-mid { background: #e8943a; }
 .dot-night { background: #3d4a5c; }
 .dot-rest { background: #c8cdd3; }

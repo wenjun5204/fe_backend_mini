@@ -3,7 +3,7 @@
     <view class="days-date">{{todayText}}</view>
     <button class="days-share" open-type="share">邀请家人 <text>↗</text></button>
   </view>
-  <view class="days-title">把重要的日子，记在心上</view>
+  <view class="days-title grad-text">把重要的日子，记在心上</view>
   <view class="days-subtitle">
     {{greeting}}，{{nickname}}。{{isEmpty ? '从第一个值得记住的日子开始' : '家里已有 ' + totalCount + ' 个被记住的日子'}}
   </view>
@@ -22,7 +22,7 @@
           <text class="hd-num hd-today">就是今天</text>
         </block>
         <block wx:else>
-          <text class="hd-num num-font">{{hero.daysUntil}}</text>
+          <text class="hd-num num-font grad-text">{{hero.daysUntil}}</text>
           <text class="hd-unit">天后</text>
         </block>
       </view>

@@ -87,9 +87,9 @@ const BG_CLASS = {
 
 /** canvas 海报渐变起止色(与 app.wxss 令牌同表;750×1200 画布;WARM=福卡暖橘,v1.8.0) */
 const POSTER_GRADS = {
-  SUNSET: ['#ff7a59', '#ff4d6d'],
+  SUNSET: ['#ee7a52', '#d7365c'],
   NIGHT: ['#23233a', '#12121f'],
-  MINT: ['#2bc4b4', '#0f9d8e'],
+  MINT: ['#4fb3a5', '#2a9d8f'],
   WARM: ['#ff9a56', '#ff5e3a'],
 }
 

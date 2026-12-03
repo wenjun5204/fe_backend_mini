@@ -29,57 +29,62 @@
   border-radius: 999rpx;
 }
 
-/* 日子行(与首页同款) */
+/* 日子行:与首页同一套“日期块 + 时间线”语言(渐变描边单容器,行间细线) */
 .day-feed {
-  padding: 0 32rpx 12rpx;
-  display: flex;
-  flex-direction: column;
-  gap: 20rpx;
+  margin: 0 32rpx;
+  padding: 0 28rpx;
+  border: 2rpx solid transparent;
+  background: linear-gradient(var(--card), var(--card)) padding-box, var(--grad-line) border-box;
+  border-radius: 32rpx;
+  overflow: hidden;
 }
 .day-row {
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: 32rpx;
-  padding: 26rpx 30rpx;
+  min-height: 136rpx;
+  padding: 24rpx 0;
   display: flex;
   align-items: center;
   gap: 24rpx;
-  box-shadow: 0 8rpx 40rpx rgba(28, 28, 40, 0.07);
+  box-sizing: border-box;
 }
-.dr-ava {
-  width: 92rpx;
-  height: 92rpx;
-  border-radius: 30rpx;
+.day-row + .day-row {
+  border-top: 1rpx solid var(--line);
+}
+.day-row:active {
+  background: var(--bg);
+}
+.dr-date-block {
+  width: 82rpx;
+  min-height: 88rpx;
+  flex-shrink: 0;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  font-size: 46rpx;
-  flex-shrink: 0;
-  color: #fff;
+  border-radius: 999rpx;
+  background: #f5f2ed;
 }
-.grad-hot { background: var(--grad-sunset); }
-.grad-teal { background: var(--grad-teal); }
-.grad-violet { background: var(--grad-violet); }
+.dr-date-block.tag-hot { background: #fceef1; color: var(--rose); }
+.dr-date-block.tag-teal { background: #eaf7f4; color: #0c897d; }
+.dr-date-block.tag-violet { background: #f0eefb; color: var(--violet); }
+.dr-month {
+  font-size: 22rpx;
+  line-height: 1.2;
+}
+.dr-day {
+  margin-top: 5rpx;
+  font-size: 36rpx;
+  line-height: 1;
+  font-weight: 700;
+}
 .dr-info {
   flex: 1;
   min-width: 0;
 }
 .dr-name {
-  font-size: 34rpx;
+  font-size: 32rpx;
   font-weight: 700;
   color: var(--ink);
 }
-.tag {
-  font-size: 22rpx;
-  font-weight: 700;
-  padding: 4rpx 16rpx;
-  border-radius: 14rpx;
-  margin-left: 12rpx;
-  vertical-align: 2rpx;
-}
-.tag-hot { background: #ffe9ee; color: var(--rose); }
-.tag-teal { background: #e6f7f4; color: var(--teal); }
-.tag-violet { background: #efeefc; color: var(--violet); }
 .dr-date {
   font-size: 24rpx;
   color: var(--ink-3);
@@ -90,12 +95,13 @@
   flex-shrink: 0;
 }
 .dr-count {
-  font-size: 36rpx;
-  font-weight: 800;
+  font-size: 38rpx;
+  font-weight: 700;
   color: var(--ink);
+  white-space: nowrap;
 }
 .dr-count.tog { color: var(--rose); }
-.dr-count.today { color: var(--teal); }
+.dr-count.today { color: var(--teal); font-size: 30rpx; }
 .dr-unit {
   font-size: 22rpx;
   color: var(--ink-3);
@@ -118,10 +124,10 @@
 /* 白卡容器(对齐 duty 日历 .calendar-card) */
 .cal-card {
   margin: 24rpx 32rpx 0;
-  background: var(--card);
-  border-radius: var(--radius);
+  background: linear-gradient(var(--card), var(--card)) padding-box, var(--grad-line) border-box;
+  border: 2rpx solid transparent;
+  border-radius: 32rpx;
   padding: 28rpx 24rpx 32rpx;
-  box-shadow: 0 6rpx 30rpx rgba(28, 28, 40, 0.05);
 }
 /* 日历视图(视觉对齐 duty 值班日历:白卡容器/裸箭头/玫红细线今日态,与全局视觉规范一致) */
 .cal-nav {
@@ -192,7 +198,7 @@
 }
 /* 有日子的格子=浅粉底(细彩线+浅底规范) */
 .cal-cell.has {
-  background: rgba(255, 77, 109, 0.06);
+  background: rgba(215, 54, 92, 0.06);
 }
 .dots {
   display: flex;

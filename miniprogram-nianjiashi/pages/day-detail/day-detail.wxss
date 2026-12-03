@@ -2,17 +2,17 @@
   padding: 28rpx 32rpx 64rpx;
 }
 
-/* 日子主体：左对齐、大数字和真实日期，不再用 emoji 头像占据首屏 */
+/* 日子主体:渐变描边白卡,左对齐、大数字 */
 .detail-card {
   padding: 40rpx;
-  border-radius: 32rpx;
-  background: var(--card);
-  border: 1rpx solid var(--line);
+  border: 2rpx solid transparent;
+  background: linear-gradient(var(--card), var(--card)) padding-box, var(--grad-line) border-box;
+  border-radius: 36rpx;
 }
 .dt-eyebrow {
   font-size: 25rpx;
   font-weight: 700;
-  color: var(--rose);
+  color: var(--rose-deep);
   letter-spacing: 1rpx;
 }
 .dt-title {
@@ -42,13 +42,12 @@
 .dt-num {
   font-size: 104rpx;
   font-weight: 700;
-  color: var(--rose);
   line-height: 1;
 }
 .dt-today {
   font-size: 60rpx;
   font-weight: 800;
-  color: var(--rose);
+  color: var(--rose-deep);
   line-height: 1.2;
 }
 .dt-unit {
@@ -81,7 +80,7 @@
   color: var(--ink-3);
 }
 
-/* 一屏一个主动作：做卡片；分享与编辑是同级次动作 */
+/* 一屏一个主动作 */
 .dt-primary-action {
   margin-top: 28rpx;
 }
@@ -94,10 +93,10 @@
   flex: 1;
   min-height: 88rpx;
   line-height: 88rpx;
-  border-radius: 24rpx;
+  border: 1rpx solid var(--line);
+  border-radius: 999rpx;
   font-size: 28rpx;
   font-weight: 700;
-  border: 1rpx solid var(--line);
   background: var(--card);
   color: var(--ink-2);
 }
@@ -105,14 +104,14 @@
   background: #f7f4ef;
 }
 
-/* 祝福语：内容本身是主角，编号改成明确的复制动作 */
+/* 祝福语 */
 .page-detail .section-head {
   padding: 48rpx 8rpx 22rpx;
 }
 .dt-wishes {
-  background: var(--card);
-  border: 1rpx solid var(--line);
-  border-radius: 28rpx;
+  border: 2rpx solid transparent;
+  background: linear-gradient(var(--card), var(--card)) padding-box, var(--grad-line) border-box;
+  border-radius: 32rpx;
   overflow: hidden;
 }
 .wish-row {
@@ -139,21 +138,21 @@
 }
 .wish-copy {
   flex-shrink: 0;
-  padding: 8rpx 16rpx;
+  padding: 8rpx 18rpx;
   border-radius: 999rpx;
-  background: #fff1f3;
-  color: var(--rose);
+  background: #fceef1;
+  color: var(--rose-deep);
   font-size: 23rpx;
   font-weight: 700;
 }
 
-/* 提醒：与内容同一层级，不再散落一组孤立控件 */
+/* 提醒 */
 .remind-block {
   margin-top: 40rpx;
   padding: 32rpx 30rpx;
-  background: var(--card);
   border: 1rpx solid var(--line);
-  border-radius: 28rpx;
+  border-radius: 32rpx;
+  background: var(--card);
 }
 .remind-heading {
   display: flex;
@@ -175,18 +174,7 @@
 .remind-state {
   flex-shrink: 0;
   font-size: 24rpx;
-  color: var(--rose);
-}
-.remind-block .reminder-option {
-  min-height: 84rpx;
-  line-height: 84rpx;
-  border-width: 1rpx;
-  font-size: 26rpx;
-}
-.remind-block .reminder-option.on {
-  border-color: #ffc2cb;
-  background: #fff1f3;
-  color: var(--rose);
+  color: var(--rose-deep);
 }
 
 .dt-danger {

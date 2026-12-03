@@ -20,13 +20,13 @@
   ],
   "window": {
     "navigationBarTitleText": "念家时",
-    "navigationBarBackgroundColor": "#fbfaf7",
+    "navigationBarBackgroundColor": "#faf8f5",
     "navigationBarTextStyle": "black",
-    "backgroundColor": "#fbfaf7"
+    "backgroundColor": "#faf8f5"
   },
   "tabBar": {
     "color": "#85858f",
-    "selectedColor": "#ff4d6d",
+    "selectedColor": "#d7365c",
     "backgroundColor": "#ffffff",
     "borderStyle": "white",
     "list": [

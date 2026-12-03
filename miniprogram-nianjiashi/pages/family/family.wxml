@@ -23,7 +23,6 @@
   <block wx:else>
     <!-- 家人横幅卡:家族名 + 成员数 + 记的日子数 -->
     <view class="family-banner">
-      <view class="fb-ava">🏡</view>
       <view class="fb-info">
         <view class="fb-title">{{familyName}}</view>
         <view class="fb-sub">{{memberCount}} 位家人 · 记了 {{dayCount}} 个日子</view>

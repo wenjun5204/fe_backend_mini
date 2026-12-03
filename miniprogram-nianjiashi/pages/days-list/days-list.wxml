@@ -1,7 +1,7 @@
 <view class="page-alldays">
   <view class="seg view-seg">
-    <button class="seg-btn {{view === 'list' ? 'on' : ''}}" data-view="list" bindtap="switchView">📅 按时间线</button>
-    <button class="seg-btn {{view === 'calendar' ? 'on' : ''}}" data-view="calendar" bindtap="switchView">🗓 按日历看</button>
+    <button class="seg-btn {{view === 'list' ? 'on' : ''}}" data-view="list" bindtap="switchView">按时间线</button>
+    <button class="seg-btn {{view === 'calendar' ? 'on' : ''}}" data-view="calendar" bindtap="switchView">按日历看</button>
   </view>
 
   <!-- 时间线视图 -->
@@ -19,10 +19,13 @@
           bindtap="openDetail"
           data-id="{{item.id}}"
         >
-          <view class="dr-ava {{item.gradClass}}">{{item.emoji}}</view>
+          <view class="dr-date-block {{item.tagClass}}">
+            <text class="dr-month">{{item.isTogether ? '每天' : item.month + '月'}}</text>
+            <text class="dr-day num-font">{{item.isTogether ? '相伴' : item.day}}</text>
+          </view>
           <view class="dr-info">
-            <view class="dr-name">{{item.name}}<text class="tag {{item.tagClass}}">{{item.tagText}}</text></view>
-            <view class="dr-date">{{item.dateText}}</view>
+            <view class="dr-name">{{item.shortName}}</view>
+            <view class="dr-date">{{item.isTogether ? '每一个普通日子，都值得记下来' : item.dateText}}</view>
           </view>
           <view class="dr-right">
             <view wx:if="{{item.isTogether}}" class="dr-count tog">{{item.togetherDays}}<text class="dr-unit"> 天</text></view>
@@ -33,7 +36,6 @@
       </view>
     </view>
     <view wx:if="{{!groups.length}}" class="list-empty">
-      <view class="big">🗓️</view>
       还没有记着的日子
     </view>
   </view>
@@ -76,7 +78,6 @@
       bindtap="openDetail"
       data-id="{{item.id}}"
     >
-      <view class="ds-ava {{item.gradClass}}">{{item.emoji}}</view>
       <view class="ds-info">
         <view class="ds-name">{{item.name}}</view>
         <view class="ds-sub">{{item.dateText}}{{item.isToday ? ' · 就是今天' : ''}}</view>
