@@ -25,6 +25,8 @@
       bindtap="openBox"
       disabled="{{!dueNow || opening}}"
     >{{opening ? '开启中…' : (dueNow ? '开启胶囊' : '还有 ' + daysUntilOpen + ' 天开启')}}</button>
+    <!-- 未到期也能再埋一个:与揭示态「我也埋一个」呼应,避免手里只有一枚未到期胶囊时没有新建入口 -->
+    <view class="co-seal-link" bindtap="goSeal">⏳ 再埋一个</view>
   </view>
 
   <!-- 揭示态:信件 + 照片位 + 双 CTA -->

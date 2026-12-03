@@ -222,3 +222,20 @@
   background: var(--grad-teal);
   box-shadow: 0 16rpx 40rpx rgba(18, 178, 163, 0.35);
 }
+
+/* 倒计时态的「再埋一个」:弱于主按钮的文字入口,与品牌玫红链接同形 */
+.co-seal-link {
+  margin-top: 28rpx;
+  min-height: 56rpx;
+  line-height: 56rpx;
+  padding: 0 28rpx;
+  display: inline-block;
+  border-radius: 999rpx;
+  font-size: 28rpx;
+  font-weight: 700;
+  color: var(--rose-deep);
+  background: var(--rose-soft);
+}
+.co-seal-link:active {
+  opacity: 0.6;
+}

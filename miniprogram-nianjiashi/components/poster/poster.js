@@ -421,6 +421,8 @@ Component({
           wx.saveImageToPhotosAlbum({
             filePath: res.tempFilePath,
             success: () => {
+              // 保存即结束:关闭舞台并提示,避免弹窗留在原地让用户以为没保存成功
+              this.close()
               wx.showToast({ title: '已保存到相册', icon: 'success' })
             },
             fail: (err) => {

@@ -58,7 +58,8 @@ Page({
     wx.navigateTo({ url: '/pages/mycards/mycards' })
   },
 
-  /** 我的时光胶囊:0 个引导去封存;1 个直接进开箱页;多个弹选择(微信上限 6 项) */
+  /** 我的时光胶囊:0 个引导去封存;有胶囊则弹选择列表(胶囊 + 末尾固定「再埋一个」,微信上限 6 项),
+   *  保证手里有未到期胶囊时也始终能新建 */
   goCapsules() {
     cardsApi
       .listMyCapsules()
@@ -71,15 +72,16 @@ Page({
           }, 600)
           return
         }
-        if (items.length === 1) {
-          wx.navigateTo({ url: '/pages/capsule-open/capsule-open?capsuleId=' + items[0].id })
-          return
-        }
-        const labels = items.slice(0, 6).map(capsuleLabel)
+        const shown = items.slice(0, 5)
+        const labels = shown.map(capsuleLabel).concat(['⏳ 再埋一个'])
         wx.showActionSheet({
           itemList: labels,
           success: (r) => {
-            const picked = items[r.tapIndex]
+            if (r.tapIndex >= shown.length) {
+              wx.navigateTo({ url: '/pages/capsule-edit/capsule-edit' })
+              return
+            }
+            const picked = shown[r.tapIndex]
             if (picked) {
               wx.navigateTo({ url: '/pages/capsule-open/capsule-open?capsuleId=' + picked.id })
             }
