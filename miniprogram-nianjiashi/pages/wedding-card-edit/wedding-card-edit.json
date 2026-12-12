@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "结婚纪念日卡",
+  "backgroundColor": "#f5f6f2",
+  "usingComponents": {
+    "poster": "/components/poster/poster"
+  }
+}

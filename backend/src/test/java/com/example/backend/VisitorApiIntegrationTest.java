@@ -165,6 +165,72 @@ class VisitorApiIntegrationTest {
         assertTrue(view.get("lockedTeaser").asText().length() > 0, "打码钩子有值");
     }
 
+    // ---- 用例 21b:两类新卡片的体面内容与解锁内容 ----
+
+    @Test
+    void 硬话卡_体面为前两句_点亮三心后解锁全部_落款随体面下发() {
+        List<String> sentences = List.of("孩子，爸嘴笨，有些话一直没说出口。",
+                "爸只会问钱够不够，别的话翻来覆去想，也没说出口。", "问钱，是爸唯一学会的关心人的办法。");
+        Map<String, Object> payload = new HashMap<>();
+        payload.put("tone", "TEAR");
+        payload.put("paragraphs", sentences);
+        payload.put("signText", "—— 爸爸");
+        payload.put("styleKey", "DAD");
+        String[] shared = shareCard("HARD_FOR_DAD", payload);
+        String device = deviceId();
+        JsonNode view = vget("/api/visitor/cards/" + shared[0] + "?deviceId=" + device, null);
+        assertEquals("HARD_FOR_DAD", view.get("templateKind").asText());
+        JsonNode publicPayload = view.get("publicPayload");
+        assertEquals(2, publicPayload.get("paragraphs").size(), "体面内容=前 2 句");
+        assertEquals("—— 爸爸", publicPayload.get("signText").asText());
+        assertEquals("DAD", publicPayload.get("styleKey").asText());
+        assertFalse(serialize(publicPayload).contains(sentences.get(2)), "第 3 句不进体面内容");
+        assertTrue(view.get("lockedTeaser").asText().length() > 0);
+
+        String path = "/api/visitor/cards/" + shared[0] + "/hearts";
+        for (int i = 0; i < 3; i++) {
+            vpost(path, Map.of("deviceId", device), null);
+        }
+        JsonNode content = vget("/api/visitor/cards/" + shared[0] + "/content?deviceId=" + device, null);
+        JsonNode hidden = content.get("hiddenContent");
+        assertEquals(3, hidden.get("paragraphs").size(), "解锁后下发全部句子");
+        assertEquals("—— 爸爸", hidden.get("signText").asText());
+    }
+
+    @Test
+    void 纪念日卡_体面为周年数与称谓_祝福语仅解锁后下发() {
+        String token = login();
+        java.time.LocalDate tomorrow = java.time.LocalDate.now().plusDays(1);
+        long dayId = apost("/api/days", token, Map.of(
+                "relation", "老伴", "kind", "ANNIVERSARY", "calendarType", "SOLAR",
+                "month", tomorrow.getMonthValue(), "day", tomorrow.getDayOfMonth(),
+                "visibility", "PRIVATE", "year", tomorrow.getYear() - 25)).get("id").asLong();
+        Map<String, Object> payload = new HashMap<>();
+        payload.put("dayId", dayId);
+        payload.put("blessingText", "柴米油盐这么多年，还好身边是你。");
+        Map<String, Object> request = new HashMap<>();
+        request.put("templateKind", "WEDDING_CARD");
+        request.put("payload", payload);
+        long cardId = apost("/api/cards", token, request).get("id").asLong();
+        String scene = apost("/api/cards/" + cardId + "/share", token, null).get("scene").asText();
+        String device = deviceId();
+
+        JsonNode view = vget("/api/visitor/cards/" + scene + "?deviceId=" + device, null);
+        JsonNode publicPayload = view.get("publicPayload");
+        assertEquals(25, publicPayload.get("anniversaryYears").asInt());
+        assertEquals("银婚", publicPayload.get("anniversaryTitle").asText());
+        assertEquals("老伴", publicPayload.get("relation").asText());
+        assertFalse(serialize(view).contains("柴米油盐"), "祝福语不进落地页响应");
+
+        String path = "/api/visitor/cards/" + scene + "/hearts";
+        for (int i = 0; i < 3; i++) {
+            vpost(path, Map.of("deviceId", device), null);
+        }
+        JsonNode content = vget("/api/visitor/cards/" + scene + "/content?deviceId=" + device, null);
+        assertEquals("柴米油盐这么多年，还好身边是你。",
+                content.get("hiddenContent").get("blessingText").asText());
+    }
+
     // ---- 用例 22:点亮心与幂等 ----
 
     @Test

@@ -11,6 +11,8 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Index;
 import jakarta.persistence.Table;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 import java.time.LocalDateTime;
 
 /** 卡片定稿存档;payload 为按 kind 异构的定稿内容 JSON 字符串;totalHearts 不落库(访客端实时聚合)。 */
@@ -25,6 +27,11 @@ public class MadeCardEntity {
     @Column(nullable = false)
     private Long userId;
 
+    /**
+     * 显式按 VARCHAR 存储:当前框架在 MySQL 方言下会把枚举列建成数据库 ENUM 类型,
+     * 新增卡片类型后老库的 ENUM 取值不会随代码扩展(自动建表不改已有列),落库即 50000。
+     */
+    @JdbcTypeCode(SqlTypes.VARCHAR)
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 16)
     private CardKind templateKind;

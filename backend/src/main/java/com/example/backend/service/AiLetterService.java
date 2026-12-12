@@ -220,6 +220,89 @@ public class AiLetterService {
         return response;
     }
 
+    // ---- 给爸爸的一句硬话:同一网关与清洗链路,换提示词与降级文案库 ----
+
+    /** AI 优先,任何异常静默降级 DadTextLib;永不向上抛 AI 相关异常 */
+    public LetterGenerateResponse generateDad(List<String> stories, String tone) {
+        if (apiKey == null || apiKey.isBlank()) {
+            return DadTextLib.assemble(stories, tone);
+        }
+        try {
+            long start = System.currentTimeMillis();
+            String content = callGateway(buildDadRequestBody(stories, tone));
+            LetterGenerateResponse response = parseDadContent(content, stories, tone);
+            log.info("爸爸的话 AI 生成成功: 耗时={}ms, 段数={}",
+                    System.currentTimeMillis() - start, response.getParagraphs().size());
+            return response;
+        } catch (Exception e) {
+            log.warn("爸爸的话 AI 生成失败,降级 FALLBACK: {}", e.getMessage());
+            return DadTextLib.assemble(stories, tone);
+        }
+    }
+
+    /** 爸爸的第一人称;结构约束与感恩信一致,清洗/补位逻辑可复用 */
+    private String buildDadRequestBody(List<String> stories, String tone) throws Exception {
+        String negativeWords = String.join("、", DayTextLib.FORBIDDEN_WORDS);
+        String system = "你是一位中文家书代笔人，替一位不善于表达的父亲把没说出口的话写出来。请严格遵守："
+                + "1.只输出严格 JSON（不要 markdown 代码块包裹）；"
+                + "2.输出结构为 {\"opening\":[\"写法一\",\"写法二\"],"
+                + "\"stories\":[{\"key\":\"素材原文\",\"variants\":[\"写法一\",\"写法二\"]}],"
+                + "\"closing\":[\"写法一\",\"写法二\"]}；"
+                + "3.stories 数组必须与用户给出的素材一一对应（顺序一致、key 逐字相同、数量相同）；"
+                + "4.全部用父亲的第一人称「爸」对儿女说话（称呼用「你们」或「孩子」），朴实口语，不说教；"
+                + "5.每段每条写法不超过 60 字；"
+                + "6.每段恰好给出 2 条写法；"
+                + "7.不得出现以下词汇：" + negativeWords + "。";
+        String user = "爸爸的样子（保序）：" + String.join("；", stories)
+                + "。语气：" + toneLabel(tone) + "。请按系统要求的 JSON 结构代笔。";
+        Map<String, Object> body = Map.of(
+                "model", model,
+                "temperature", 0.8,
+                "messages", List.of(
+                        Map.of("role", "system", "content", system),
+                        Map.of("role", "user", "content", user)));
+        return mapper.writeValueAsString(body);
+    }
+
+    /** 解析模型 JSON:结构缺失/素材数不符即抛异常,由 generateDad 整封降级;存活不足的段用 DadTextLib 补位 */
+    LetterGenerateResponse parseDadContent(String raw, List<String> stories, String tone) throws Exception {
+        JsonNode root = mapper.readTree(raw);
+        List<String> opening = cleanVariants(readStringArray(root.get("opening"), "opening"));
+        JsonNode storiesNode = root.get("stories");
+        if (storiesNode == null || !storiesNode.isArray() || storiesNode.size() != stories.size()) {
+            throw new IllegalStateException("AI stories 数量不符");
+        }
+        List<List<String>> storyVariants = new ArrayList<>();
+        for (int i = 0; i < stories.size(); i++) {
+            JsonNode item = storiesNode.get(i);
+            if (item == null || !isSameText(item.path("key").asText(), stories.get(i))) {
+                throw new IllegalStateException("AI stories key 不匹配");
+            }
+            storyVariants.add(cleanVariants(readStringArray(item.get("variants"), "stories[" + i + "].variants")));
+        }
+        List<String> closing = cleanVariants(readStringArray(root.get("closing"), "closing"));
+
+        opening = supplement(opening, DadTextLib.openingVariants());
+        for (int i = 0; i < storyVariants.size(); i++) {
+            storyVariants.set(i, supplement(storyVariants.get(i), DadTextLib.storyVariants(stories.get(i))));
+        }
+        closing = supplement(closing, DadTextLib.closingVariants(tone));
+
+        List<LetterSegment> segments = new ArrayList<>();
+        int index = 0;
+        segments.add(segment(index++, LetterSegmentRole.OPENING, null, opening));
+        for (int i = 0; i < stories.size(); i++) {
+            segments.add(segment(index++, LetterSegmentRole.STORY, stories.get(i), storyVariants.get(i)));
+        }
+        segments.add(segment(index, LetterSegmentRole.CLOSING, null, closing));
+        LetterGenerateResponse response = new LetterGenerateResponse();
+        response.setGenerationId(java.util.UUID.randomUUID().toString());
+        response.setSource(LetterSource.AI);
+        response.setParagraphs(segments);
+        response.setSignText(DadTextLib.SIGN_TEXT);
+        return response;
+    }
+
     private List<String> readStringArray(JsonNode node, String label) {
         if (node == null || !node.isArray()) {
             throw new IllegalStateException("AI 输出缺少数组: " + label);

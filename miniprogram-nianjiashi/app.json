@@ -16,7 +16,9 @@
     "pages/mycards/mycards",
     "pages/visitor/visitor",
     "pages/family/family",
-    "pages/birthday-card-edit/birthday-card-edit"
+    "pages/birthday-card-edit/birthday-card-edit",
+    "pages/dad-card-edit/dad-card-edit",
+    "pages/wedding-card-edit/wedding-card-edit"
   ],
   "window": {
     "navigationBarTitleText": "念家时",

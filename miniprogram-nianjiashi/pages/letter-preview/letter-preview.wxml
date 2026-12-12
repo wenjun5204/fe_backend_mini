@@ -1,8 +1,8 @@
 <view class="page-letter-preview">
   <!-- 宣纸家书 -->
   <view class="letter-paper">
-    <view class="lp-kicker">一封家书</view>
-    <view class="lp-title display-font">写给{{req.recipient}}的信</view>
+    <view class="lp-kicker">{{isDad ? '替爸爸说的话' : '一封家书'}}</view>
+    <view class="lp-title display-font">{{isDad ? '爸爸没说出口的话' : '写给' + req.recipient + '的信'}}</view>
     <view class="lp-body">
       <view wx:for="{{paragraphs}}" wx:key="id" wx:for-index="idx" class="lp-para">
         <view class="lp-text">{{item.text}}</view>

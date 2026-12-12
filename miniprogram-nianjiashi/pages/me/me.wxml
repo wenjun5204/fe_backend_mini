@@ -47,6 +47,39 @@
     </view>
   </view>
 
+  <view class="me-section-head">
+    <view class="me-section-title">收藏的模板</view>
+    <view wx:if="{{favTemplates.length}}" class="me-section-count">{{favTemplates.length}} 个</view>
+  </view>
+  <view wx:if="{{favTemplates.length}}" class="me-rows fav-rows">
+    <view
+      wx:for="{{favTemplates}}"
+      wx:key="key"
+      class="mr fav-row"
+      bindtap="openFavTpl"
+      data-key="{{item.key}}"
+    >
+      <view class="fav-icon">{{item.emoji}}</view>
+      <view class="mr-left">
+        <view class="mr-title">{{item.name}}</view>
+        <view class="mr-desc fav-desc">{{item.sub || '点一下开始制作'}}</view>
+      </view>
+      <view class="fav-actions">
+        <view class="fav-remove" catchtap="removeFavTpl" data-key="{{item.key}}">移出</view>
+        <text class="fav-arrow">→</text>
+      </view>
+    </view>
+  </view>
+  <view wx:else class="me-rows fav-empty-rows">
+    <view class="mr" bindtap="goTpl">
+      <view class="mr-left">
+        <view class="mr-title">还没有收藏的模板</view>
+        <view class="mr-desc">在模板馆预览时点「先收藏」，会出现在这里</view>
+      </view>
+      <view class="mr-right fav-go-link">去逛逛 <text>→</text></view>
+    </view>
+  </view>
+
   <view class="me-invite">
     <view class="mi-stamp display-font">家</view>
     <view class="mi-title display-font">让家人也少错过一个重要日子</view>

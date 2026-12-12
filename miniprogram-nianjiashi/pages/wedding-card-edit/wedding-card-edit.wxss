@@ -1,0 +1,203 @@
+/* 结婚纪念日卡编辑页 · 时光手账风格 */
+.page-wedding-edit {
+  padding: 20rpx 0 calc(200rpx + env(safe-area-inset-bottom));
+}
+
+/* 扉页眉签 */
+.gen-head {
+  margin: 0 32rpx;
+  border: 1rpx solid rgba(199, 85, 78, 0.14);
+  border-radius: 30rpx;
+  padding: 30rpx 32rpx;
+  background: #f8ebe6;
+}
+.g-kicker {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  font-size: 24rpx;
+  font-weight: 700;
+  letter-spacing: 2rpx;
+  color: var(--rose-deep);
+}
+.g-seal {
+  width: 36rpx;
+  height: 36rpx;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9rpx;
+  background: var(--rose);
+  color: #fffaf2;
+  font-family: "Songti SC", "STSong", serif;
+  font-size: 22rpx;
+  line-height: 1;
+  transform: rotate(-4deg);
+}
+.g-title {
+  font-size: 44rpx;
+  font-weight: 700;
+  color: var(--ink);
+  margin-top: 14rpx;
+  line-height: 1.3;
+}
+.g-sub {
+  font-size: 26rpx;
+  margin-top: 10rpx;
+  color: var(--ink-2);
+  line-height: 1.6;
+}
+
+.form-block {
+  padding: 8rpx 32rpx 0;
+}
+
+/* 祝福语输入 */
+.w-input {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 140rpx;
+  margin-top: 20rpx;
+  padding: 24rpx 28rpx;
+  border: 2rpx solid var(--line-strong);
+  border-radius: 24rpx;
+  background: rgba(255, 255, 255, 0.92);
+  font-size: 31rpx;
+  color: var(--ink);
+  line-height: 1.65;
+}
+.w-count {
+  margin-top: 10rpx;
+  text-align: right;
+  font-size: 24rpx;
+  color: var(--ink-3);
+}
+
+/* 实时预览卡(砖红,与成品海报同款) */
+.w-preview {
+  position: relative;
+  overflow: hidden;
+  margin: 34rpx 32rpx 0;
+  padding: 40rpx 36rpx 38rpx;
+  border-radius: 34rpx;
+  text-align: center;
+  color: #ffffff;
+  background: linear-gradient(145deg, #b86759 0%, #8c443c 100%);
+  box-shadow: 0 20rpx 44rpx rgba(140, 68, 60, 0.24);
+}
+.wp-kicker {
+  display: inline-block;
+  padding: 6rpx 20rpx;
+  border-radius: 999rpx;
+  background: rgba(255, 255, 255, 0.16);
+  font-size: 22rpx;
+  letter-spacing: 4rpx;
+  color: #fff8e8;
+  font-weight: 700;
+}
+.wp-emoji {
+  font-size: 84rpx;
+  line-height: 1.2;
+  margin-top: 14rpx;
+}
+.wp-years {
+  font-size: 150rpx;
+  font-weight: 700;
+  line-height: 1.05;
+  color: #fff2c9;
+}
+.wp-unit {
+  font-family: -apple-system, "PingFang SC", sans-serif;
+  font-size: 38rpx;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.94);
+}
+.wp-title {
+  font-size: 58rpx;
+  font-weight: 700;
+  margin-top: 4rpx;
+  color: #ffffff;
+}
+.wp-sub {
+  font-size: 26rpx;
+  margin-top: 10rpx;
+  color: rgba(255, 255, 255, 0.9);
+}
+.wp-line {
+  font-size: 31rpx;
+  line-height: 1.65;
+  margin-top: 26rpx;
+  padding-top: 22rpx;
+  border-top: 1rpx solid rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+  word-break: break-all;
+}
+
+/* 加载 / 空态 / 重试 */
+.w-loading {
+  padding: 80rpx 0;
+  text-align: center;
+  color: var(--ink-3);
+  font-size: 29rpx;
+}
+.w-empty {
+  margin: 32rpx 32rpx 0;
+  padding: 56rpx 36rpx 48rpx;
+  border: 1rpx solid var(--line);
+  border-radius: 32rpx;
+  background: rgba(255, 255, 255, 0.92);
+  text-align: center;
+}
+.w-mark {
+  width: 104rpx;
+  height: 104rpx;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 28rpx;
+  background: #f8ebe6;
+  color: var(--rose-deep);
+  font-size: 48rpx;
+  transform: rotate(-4deg);
+}
+.w-title {
+  margin-top: 26rpx;
+  font-size: 38rpx;
+  font-weight: 700;
+  color: var(--ink);
+}
+.w-sub {
+  margin-top: 12rpx;
+  color: var(--ink-2);
+  font-size: 27rpx;
+  line-height: 1.7;
+}
+.w-go {
+  margin-top: 36rpx;
+  width: 100%;
+}
+.w-retry {
+  margin: 32rpx auto 0;
+  width: 280rpx;
+  min-height: 84rpx;
+  line-height: 84rpx;
+  border-radius: 999rpx;
+  background: var(--pine-soft);
+  color: var(--pine);
+  font-size: 28rpx;
+  font-weight: 700;
+}
+
+/* 底部主按钮(吸底) */
+.next-row {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 20rpx 32rpx calc(26rpx + env(safe-area-inset-bottom));
+  background: linear-gradient(180deg, rgba(245, 246, 242, 0) 0%, rgba(245, 246, 242, 0.96) 28%);
+}
+.next-row .btn-main {
+  width: 100%;
+}

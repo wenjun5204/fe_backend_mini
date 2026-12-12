@@ -14,6 +14,8 @@ const SHARE_TITLES = {
   DAYS_CARD: '我们在的第 N 天，想给你看看',
   CAPSULE: '给你埋了一个时光胶囊，到日子开箱',
   BIRTHDAY_CARD: '家人过生日，做了张福卡送祝福',
+  HARD_FOR_DAD: '爸爸没说出口的话，我替他说给你听',
+  WEDDING_CARD: '我们的周年纪念，想给你看看',
 }
 
 function posterPageShare() {

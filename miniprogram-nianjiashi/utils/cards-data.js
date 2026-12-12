@@ -64,7 +64,25 @@ const KIND_LABEL = {
   DAYS_CARD: '相伴天数卡',
   CAPSULE: '时光胶囊邀请函',
   BIRTHDAY_CARD: '生日福卡',
+  HARD_FOR_DAD: '给爸爸的一句硬话',
+  WEDDING_CARD: '结婚纪念日卡',
 }
+
+/** 给爸爸的一句硬话 · 爸爸的样子(契约 DadStoryKey 枚举,与服务端 DadTextLib 同源) */
+const DAD_STORIES = [
+  '他总说家里都好不用惦记',
+  '送我上车他一句话不说',
+  '好东西他从来舍不得用',
+  '我打电话他只问钱够不够',
+  '他偷偷学会用手机看我的动态',
+]
+
+/** 结婚纪念日卡 · 祝福语预选(1-40 字;也可自己写) */
+const WEDDING_BLESSINGS = [
+  '往后每一年，都一起慢慢走。',
+  '柴米油盐这么多年，还好身边是你。',
+  '下一个周年，还想和你一起过。',
+]
 
 /** 模板分类 Tab(契约 TemplateCategory) */
 const CATEGORY_TABS = [
@@ -91,6 +109,8 @@ const POSTER_GRADS = {
   NIGHT: ['#365f52', '#1d362f'],
   MINT: ['#5e9c8c', '#357466'],
   WARM: ['#e39652', '#c86043'],
+  DAD: ['#3c5458', '#24373b'],
+  WEDDING: ['#b86759', '#8c443c'],
 }
 
 // ===== 小工具 =====
@@ -162,6 +182,139 @@ function isMadeToday(kind) {
   }
 }
 
+// ===== 模板收藏(前端本地 storage,模板馆与「我的」共用一源) =====
+
+const TPL_FAV_KEY = 'njs_tpl_fav'
+const TPL_CACHE_KEY = 'njs_templates'
+
+/** 兜底元信息:兼容历史只存了 {name, t} 的本地收藏记录 */
+const TPL_FALLBACK_META = {
+  LETTER: {
+    name: '给妈妈的感恩信',
+    emoji: '💌',
+    sub: '根据你选的故事替你代笔，写完生成信纸海报',
+    makerPage: 'pages/letter-edit/letter-edit',
+    live: true,
+  },
+  DAYS_CARD: {
+    name: '相伴天数卡',
+    emoji: '💕',
+    sub: '在一起的第 N 天，每天自动 +1',
+    makerPage: 'pages/days-card-edit/days-card-edit',
+    live: true,
+  },
+  CAPSULE: {
+    name: '时光胶囊邀请函',
+    emoji: '⏳',
+    sub: '把今天的话封存到指定日子再开箱',
+    makerPage: 'pages/capsule-edit/capsule-edit',
+    live: true,
+  },
+  BIRTHDAY_CARD: {
+    name: '生日福卡',
+    emoji: '🎂',
+    sub: '选一个家人生日，生成专属福卡',
+    makerPage: '',
+    live: true,
+  },
+  HARD_FOR_DAD: {
+    name: '给爸爸的一句硬话',
+    emoji: '👔',
+    sub: '替爸爸说出他没说出口的话',
+    makerPage: 'pages/dad-card-edit/dad-card-edit',
+    live: true,
+  },
+  WEDDING_CARD: {
+    name: '结婚纪念日卡',
+    emoji: '💍',
+    sub: '自动匹配周年称呼，生成纪念海报',
+    makerPage: 'pages/wedding-card-edit/wedding-card-edit',
+    live: true,
+  },
+}
+
+/** 读取本地收藏表 { [templateKey]: { name, emoji, sub, makerPage, live, t } } */
+function readTplFavMap() {
+  try {
+    const raw = wx.getStorageSync(TPL_FAV_KEY)
+    return raw && typeof raw === 'object' ? raw : {}
+  } catch (e) {
+    return {}
+  }
+}
+
+function writeTplFavMap(map) {
+  try {
+    wx.setStorageSync(TPL_FAV_KEY, map)
+  } catch (e) {
+    // 收藏存储失败不阻断
+  }
+}
+
+/** 切换收藏状态:返回切换后是否处于已收藏态 */
+function toggleTplFav(pv) {
+  if (!pv || !pv.key) return false
+  const map = Object.assign({}, readTplFavMap())
+  if (map[pv.key]) {
+    delete map[pv.key]
+    writeTplFavMap(map)
+    return false
+  }
+  map[pv.key] = {
+    key: pv.key,
+    name: pv.name || '',
+    emoji: pv.emoji || '',
+    sub: pv.sub || '',
+    makerPage: pv.makerPage || '',
+    live: pv.live !== false,
+    t: Date.now(),
+  }
+  writeTplFavMap(map)
+  return true
+}
+
+/** 从收藏中移除指定模板 */
+function removeTplFav(key) {
+  if (!key) return
+  const map = Object.assign({}, readTplFavMap())
+  if (map[key]) {
+    delete map[key]
+    writeTplFavMap(map)
+  }
+}
+
+/** 收藏模板清单(按最近收藏倒序;优先合并模板缓存中的最新元信息,兼容旧格式记录) */
+function listTplFavs() {
+  const map = readTplFavMap()
+  const cachedByKey = {}
+  try {
+    const box = wx.getStorageSync(TPL_CACHE_KEY)
+    const items = (box && box.items) || []
+    items.forEach((t) => {
+      if (t && t.key) cachedByKey[t.key] = t
+    })
+  } catch (e) {
+    // 读缓存失败走本地记录与兜底
+  }
+  return Object.keys(map)
+    .map((key) => {
+      const saved = map[key] || {}
+      const cached = cachedByKey[key]
+      const cm = (cached && cached.previewMeta) || {}
+      const fb = TPL_FALLBACK_META[key] || {}
+      return {
+        key,
+        name: (cached && cached.name) || saved.name || fb.name || KIND_LABEL[key] || '收藏模板',
+        emoji: cm.emoji || saved.emoji || fb.emoji || '💌',
+        sub: cm.sub || saved.sub || fb.sub || '',
+        makerPage: cached ? cached.makerPage || '' : saved.makerPage !== undefined ? saved.makerPage : fb.makerPage || '',
+        live: cached ? !!cached.live : saved.live !== undefined ? !!saved.live : fb.live !== false,
+        t: Number(saved.t) || 0,
+      }
+    })
+    .sort((a, b) => b.t - a.t)
+}
+
 module.exports = {
   QR_LINK_MODE,
   QR_HOST,
@@ -173,10 +326,13 @@ module.exports = {
   CAPSULE_TYPES,
   CAPSULE_OPEN_RULES,
   COVER_HINTS,
+  DAD_STORIES,
+  WEDDING_BLESSINGS,
   KIND_LABEL,
   CATEGORY_TABS,
   BG_CLASS,
   POSTER_GRADS,
+  TPL_FAV_KEY,
   pad2,
   fmtDot,
   todayStr,
@@ -185,4 +341,8 @@ module.exports = {
   festivalCountdown,
   markMadeToday,
   isMadeToday,
+  readTplFavMap,
+  toggleTplFav,
+  removeTplFav,
+  listTplFavs,
 }

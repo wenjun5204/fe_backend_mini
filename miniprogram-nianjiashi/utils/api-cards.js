@@ -24,6 +24,14 @@ function generateLetter(data) {
   return request('/api/templates/letter/generate', { method: 'POST', data })
 }
 
+/**
+ * POST /api/templates/dad/generate body=DadGenerateRequest{stories,tone}
+ * → 结构同感恩信生成;与感恩信共用每日 5 次频控(40300)
+ */
+function generateDad(data) {
+  return request('/api/templates/dad/generate', { method: 'POST', data })
+}
+
 // ===== cards tag =====
 
 /** GET /api/cards → MadeCardListResponse{items,total,heartsReceived}(本人 ACTIVE,createdAt 降序) */
@@ -104,6 +112,7 @@ function getVisitorContent(scene, deviceId) {
 module.exports = {
   listTemplates,
   generateLetter,
+  generateDad,
   listMyCards,
   createCard,
   getMyCard,

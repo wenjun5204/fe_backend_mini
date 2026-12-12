@@ -42,6 +42,15 @@ function cardView(c) {
     bg = p.styleKey === 'MINT' ? 'bg-mint' : 'bg-warm'
     kicker = '生日福卡'
     emoji = '🎂'
+  } else if (kind === 'HARD_FOR_DAD') {
+    bg = 'bg-dad'
+    kicker = '给爸爸的一句硬话'
+    emoji = '👔'
+  } else if (kind === 'WEDDING_CARD') {
+    bg = 'bg-wedding'
+    kicker = '结婚纪念日'
+    big = String(p.anniversaryYears || '')
+    unit = ' 周年'
   } else {
     bg = 'bg-night'
     kicker = '一封家书'

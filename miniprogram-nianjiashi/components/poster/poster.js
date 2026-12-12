@@ -1,13 +1,14 @@
 /**
  * 海报舞台组件:canvas 2d 绘制 750×1200 成品图 + 底部分享面板
- * 四套样式对齐原型 POSTERS:LETTER 深夜星河 / DAYS_CARD 霞橘(按 styleKey) /
- * CAPSULE 青金 / BIRTHDAY_CARD 暖橘(v1.8.0,照片 1-3 张取第一张居中绘制)
+ * 六套样式:LETTER 深夜星河 / DAYS_CARD 霞橘(按 styleKey) / CAPSULE 青金 /
+ * BIRTHDAY_CARD 暖橘(v1.8.0,照片 1-3 张取第一张居中绘制) /
+ * HARD_FOR_DAD 硬青(HARD_FOR_DAD 爸爸的话,信纸同版式) / WEDDING_CARD 砖红(N 周年大字)
  *
  * 页面用法:
  *   <poster id="poster" bindsharecfg="onShareCfg" />
  *   const poster = this.selectComponent('#poster')
  *   poster.draw(card, sceneInfo)
- *     card      = { templateKind: 'LETTER'|'DAYS_CARD'|'CAPSULE'|'BIRTHDAY_CARD', payload: {...} } (POST /api/cards 的回显)
+ *     card      = { templateKind: 'LETTER'|'DAYS_CARD'|'CAPSULE'|'BIRTHDAY_CARD'|'HARD_FOR_DAD'|'WEDDING_CARD', payload: {...} } (POST /api/cards 的回显)
  *     sceneInfo = { scene, pagePath } (POST /api/cards/{id}/share 的回显;缺失时 QR 用兜底内容)
  *   poster.saveToAlbum()  // 保存图片(按钮与外部均可调)
  * BIRTHDAY_CARD 的照片:payload 只存 momentIds,组件经 GET /api/days/{id}/moments
@@ -84,6 +85,46 @@ function viewOf(card) {
       photoQuery: p.dayId && mids.length ? { dayId: p.dayId, momentIds: mids } : null,
     }
   }
+  if (kind === 'HARD_FOR_DAD') {
+    // 爸爸的话:取前 3 句加引号,落款右下(与信纸同版式)
+    const paras = p.paragraphs || []
+    const shown = paras.slice(0, 3)
+    const lines = shown.map((t, i) => {
+      let line = t
+      if (i === 0) line = '“' + line
+      if (i === shown.length - 1) line = line + '”' + (paras.length > 3 ? '…' : '')
+      return line
+    })
+    return {
+      grad: POSTER_GRADS.DAD,
+      kicker: 'FOR DAD',
+      title: '爸，这些话我替你说了',
+      titleFont: 'bold 50px sans-serif',
+      emoji: '👔',
+      bigNum: '',
+      bigUnit: '',
+      body: lines,
+      bodyY: 470,
+      sign: p.signText || '',
+      foot: '爸爸没说出口的话',
+    }
+  }
+  if (kind === 'WEDDING_CARD') {
+    return {
+      grad: POSTER_GRADS.WEDDING,
+      kicker: 'ANNIVERSARY',
+      title: p.anniversaryTitle || '结婚纪念日',
+      titleFont: 'bold 64px sans-serif',
+      sub: '和' + (p.relation || '老伴') + '的第 ' + p.anniversaryYears + ' 年',
+      // 不放表情:沿用天数卡的「标题 → 副标题 → 大字 → 祝福」版式,避免表情与文字抢位
+      emoji: '',
+      bigNum: String(p.anniversaryYears || ''),
+      bigUnit: ' 周年',
+      body: p.blessingText ? [p.blessingText] : [],
+      sign: '',
+      foot: '一起走过的每一年',
+    }
+  }
   // LETTER(深夜星河):信文居中,取前 3 段加引号,落款右下
   const paras = p.paragraphs || []
   const shown = paras.slice(0, 3)
@@ -110,9 +151,19 @@ function viewOf(card) {
 function wrapText(text, max) {
   const lines = []
   let rest = String(text || '')
+  // 两行能放下的文本均分成两行,避免末行只剩几个字的孤行
+  if (rest.length > max && rest.length <= max * 2) {
+    const half = Math.ceil(rest.length / 2)
+    return [rest.slice(0, half), rest.slice(half)]
+  }
   while (rest.length > max) {
-    lines.push(rest.slice(0, max))
-    rest = rest.slice(max)
+    // 更长的文本按上限切分;若切完只剩 1-2 个字,把切点前移,让最后一行至少 3 个字
+    let cut = max
+    if (rest.length - cut <= 2 && rest.length > 3) {
+      cut = rest.length - 3
+    }
+    lines.push(rest.slice(0, cut))
+    rest = rest.slice(cut)
   }
   if (rest) lines.push(rest)
   return lines
@@ -265,9 +316,9 @@ Component({
       if (view.bigNum) {
         ctx.fillStyle = '#ffffff'
         ctx.font = 'bold 170px Georgia, serif'
-        ctx.fillText(view.bigNum, DW / 2, view.emoji ? 470 : 430)
+        ctx.fillText(view.bigNum, DW / 2, view.bigNumY || (view.emoji ? 470 : 430))
         ctx.font = 'bold 44px sans-serif'
-        ctx.fillText(view.bigUnit, DW / 2, view.emoji ? 540 : 500)
+        ctx.fillText(view.bigUnit, DW / 2, view.bigUnitY || (view.emoji ? 540 : 500))
       }
 
       // ===== 信文/正文(每行 22 字折行,居中) =====
@@ -308,10 +359,11 @@ Component({
       ctx.font = '24px sans-serif'
       ctx.fillText('把重要的日子，记在心上', 60, 1110)
       // 感恩信:AI 辅助标识随成品图(深度合成合规,分享后仍可见)
-      if (this._card && this._card.templateKind === 'LETTER') {
-        ctx.fillStyle = 'rgba(255,255,255,0.4)'
-        ctx.font = '20px sans-serif'
-        ctx.fillText('信内容由 AI 辅助撰写', 60, 1148)
+      const cardKind = this._card && this._card.templateKind
+      if (cardKind === 'LETTER' || cardKind === 'HARD_FOR_DAD') {
+        ctx.fillStyle = 'rgba(255,255,255,0.6)'
+        ctx.font = '22px sans-serif'
+        ctx.fillText(cardKind === 'LETTER' ? '信内容由 AI 辅助撰写' : '话由 AI 辅助撰写', 60, 1148)
       }
 
       this.paintQr(ctx)

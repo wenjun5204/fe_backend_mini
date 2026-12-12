@@ -4,6 +4,8 @@
 .bg-sunset { background: var(--grad-sunset); }
 .bg-mint { background: var(--grad-teal); }
 .bg-warm { background: var(--grad-warm); }
+.bg-dad { background: linear-gradient(145deg, #3c5458 0%, #24373b 100%); }
+.bg-wedding { background: linear-gradient(145deg, #b86759 0%, #8c443c 100%); }
 
 .page-visitor {
   padding-bottom: calc(64rpx + env(safe-area-inset-bottom));

@@ -6,6 +6,10 @@
   right: 0;
   bottom: 0;
   z-index: 90;
+  /* 上下两段自动分配高度:画布区与分享面板不再靠写死的高度避让(面板含安全区时高度不固定) */
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
   visibility: hidden;
   opacity: 0;
   transition: opacity 0.25s ease;
@@ -23,11 +27,10 @@
   background: rgba(21, 36, 32, 0.76);
 }
 .stage-scroll {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 460rpx;
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -58,11 +61,9 @@
 
 /* 分享面板 */
 .share-panel {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  position: relative;
   z-index: 92;
+  flex-shrink: 0;
   padding: 24rpx 40rpx calc(44rpx + env(safe-area-inset-bottom));
   border-radius: 40rpx 40rpx 0 0;
   background: var(--card);

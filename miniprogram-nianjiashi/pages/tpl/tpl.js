@@ -11,12 +11,15 @@
 const { ensureLogin } = require('../../utils/request')
 const { listTemplates } = require('../../utils/api-cards')
 const fam = require('../../utils/api-family')
-const { CATEGORY_TABS, BG_CLASS } = require('../../utils/cards-data')
+const {
+  CATEGORY_TABS,
+  BG_CLASS,
+  readTplFavMap,
+  toggleTplFav,
+} = require('../../utils/cards-data')
 
 const CACHE_KEY = 'njs_templates'
 const CACHE_TTL = 10 * 60 * 1000
-/** 模板收藏(「先收藏」仍为前端本地,设计 §2.4;上线预约已切真实 API) */
-const FAV_KEY = 'njs_tpl_fav'
 
 /** 距节日天数(负数=已过;仅 due 拉取失败时的本地回落算法) */
 function daysTo(dateStr) {
@@ -69,9 +72,15 @@ Page({
     loading: true,
     /** templateKey → true(已预约上线提醒;GET /api/festivals/reservations 恢复) */
     reservedMap: {},
+    /** templateKey → 收藏记录(前端本地 storage,「我的」页同步展示) */
+    favMap: {},
     // 预览弹层
     sheetOpen: false,
     pv: null,
+  },
+
+  onLoad(options) {
+    this._pendingOpenKey = options && options.open ? String(options.open) : ''
   },
 
   onShow() {
@@ -148,13 +157,21 @@ Page({
     return reserved ? '🔔 已预约 · 再点一下取消' : '🔔 上线提醒我'
   },
 
-  /** 预约态 → 视图(角标/按钮文案随预约态翻转) */
-  withReserved(views, reservedMap) {
+  /** 预览弹层次按钮文案(未收藏/已收藏双态) */
+  btnLaterOf(fav) {
+    return fav ? '已收藏 · 再点取消' : '先收藏'
+  },
+
+  /** 预约态 + 收藏态 → 视图(角标/主次按钮文案同步翻转) */
+  withState(views, reservedMap, favMap) {
     return views.map((v) => {
       const reserved = !!reservedMap[v.key]
+      const fav = !!(favMap && favMap[v.key])
       return Object.assign({}, v, {
         badge: this.badgeOf(v, reserved),
         btnText: this.btnTextOf(v, reserved),
+        fav,
+        btnLater: this.btnLaterOf(fav),
       })
     })
   },
@@ -164,14 +181,28 @@ Page({
     ;((mine && mine.items) || []).forEach((r) => {
       reservedMap[r.templateKey] = true
     })
-    const views = this.withReserved(items.map(tplView), reservedMap)
-    this.setData({
+    const favMap = readTplFavMap()
+    const views = this.withState(items.map(tplView), reservedMap, favMap)
+    const patch = {
       reservedMap,
+      favMap,
       rail: this.railOf(views, due),
       allItems: views,
       grid: this.filterGrid(views, this.data.activeTab),
       loading: false,
-    })
+    }
+    if (this._pendingOpenKey) {
+      const target = views.find((v) => v.key === this._pendingOpenKey)
+      this._pendingOpenKey = ''
+      if (target) {
+        patch.sheetOpen = true
+        patch.pv = target
+      }
+    } else if (this.data.sheetOpen && this.data.pv) {
+      const cur = views.find((v) => v.key === this.data.pv.key)
+      if (cur) patch.pv = cur
+    }
+    this.setData(patch)
   },
 
   /**
@@ -305,7 +336,7 @@ Page({
     } else {
       delete reservedMap[key]
     }
-    const patch = (views) => this.withReserved(views, reservedMap)
+    const patch = (views) => this.withState(views, reservedMap, this.data.favMap)
     const pv =
       this.data.pv && this.data.pv.key === key ? patch([this.data.pv])[0] : this.data.pv
     this.setData({
@@ -316,22 +347,23 @@ Page({
     })
   },
 
-  /** 次按钮:先收藏(live 与预约态都可收藏) */
+  /** 次按钮:收藏/取消收藏(live 与预约态都可收藏,「我的」页同步展示) */
   pvLater() {
     const pv = this.data.pv
     if (!pv) return
-    this.markFav(pv)
-    this.closeSheet()
-    wx.showToast({ title: '已收藏，在「我的」里能找到', icon: 'none' })
-  },
-
-  markFav(pv) {
-    try {
-      const favs = wx.getStorageSync(FAV_KEY) || {}
-      favs[pv.key] = { name: pv.name, t: Date.now() }
-      wx.setStorageSync(FAV_KEY, favs)
-    } catch (e) {
-      // 收藏失败不阻断
-    }
+    const nowFav = toggleTplFav(pv)
+    const favMap = readTplFavMap()
+    const patch = (views) => this.withState(views, this.data.reservedMap, favMap)
+    this.setData({
+      favMap,
+      allItems: patch(this.data.allItems),
+      grid: patch(this.data.grid),
+      pv: patch([pv])[0],
+      sheetOpen: false,
+    })
+    wx.showToast({
+      title: nowFav ? '已收藏，去「我的」查看' : '已取消收藏',
+      icon: 'none',
+    })
   },
 })

@@ -277,3 +277,13 @@
 .pv-go {
   width: 100%;
 }
+.sheet-cancel.pv-fav {
+  border-color: rgba(41, 77, 67, 0.22);
+  background: var(--pine-soft);
+  color: var(--pine);
+}
+.sheet-cancel.pv-fav-on {
+  border-color: var(--rose-line);
+  background: var(--rose-soft);
+  color: var(--rose-deep);
+}

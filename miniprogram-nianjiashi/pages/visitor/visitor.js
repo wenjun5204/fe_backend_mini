@@ -76,6 +76,30 @@ function posterViewOf(view) {
       photos: p.photoUrls || [],
     }
   }
+  if (view.templateKind === 'HARD_FOR_DAD') {
+    return {
+      bg: 'bg-dad',
+      kicker: '替爸爸说的话',
+      emoji: '👔',
+      big: '',
+      unit: '',
+      title: '爸，这些话我替你说了',
+      sub: (p.paragraphs && p.paragraphs[0]) || '',
+      sub2: p.signText || '',
+    }
+  }
+  if (view.templateKind === 'WEDDING_CARD') {
+    return {
+      bg: 'bg-wedding',
+      kicker: '结婚纪念日',
+      emoji: '💍',
+      big: String(p.anniversaryYears || ''),
+      unit: ' 周年',
+      title: (p.anniversaryTitle ? p.anniversaryTitle + ' · ' : '') + '和' + (p.relation || '老伴') + '在一起',
+      sub: '',
+      sub2: '',
+    }
+  }
   // LETTER(深松烟夜色):标题+第一段即公开钩子,全文留作解锁
   return {
     bg: 'bg-night',

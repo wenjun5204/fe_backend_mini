@@ -31,6 +31,11 @@ public final class CardDtos {
     /** 信件语气:TEAR 戳泪点/FUN 幽默/CALM 平淡 */
     public enum LetterTone { TEAR, FUN, CALM }
 
+    /** 给爸爸的一句硬话 5 个固定素材键(「爸爸的样子」,值与服务端 DadTextLib.StoryKeys、小程序 DAD_STORIES 同源),值域=DadGenerateRequest.stories */
+    public enum DadStoryKey {
+        他总说家里都好不用惦记, 送我上车他一句话不说, 好东西他从来舍不得用, 我打电话他只问钱够不够, 他偷偷学会用手机看我的动态
+    }
+
     /** 生成来源:AI 优先;无 Key/异常静默降级本地文案库(FALLBACK),仅埋点用 */
     public enum LetterSource { AI, FALLBACK }
 
@@ -38,7 +43,7 @@ public final class CardDtos {
     public enum LetterSegmentRole { OPENING, STORY, CLOSING }
 
     /** 卡片类型(可制作的四类):BIRTHDAY_CARD 生日福卡(v1.8 新增,随时可生成,收藏瞬间照片做封面) */
-    public enum CardKind { LETTER, DAYS_CARD, CAPSULE, BIRTHDAY_CARD }
+    public enum CardKind { LETTER, DAYS_CARD, CAPSULE, BIRTHDAY_CARD, HARD_FOR_DAD, WEDDING_CARD }
 
     /** 卡片状态:ACTIVE 正常/DELETED 软删 */
     public enum CardStatus { ACTIVE, DELETED }
@@ -137,6 +142,21 @@ public final class CardDtos {
         public void setTone(String tone) { this.tone = tone; }
     }
 
+    /** 给爸爸的一句硬话生成入参(stories 值域=DadStoryKey 枚举 1-3 项;tone 同感恩信) */
+    public static class DadGenerateRequest {
+        @ArraySchema(schema = @Schema(implementation = DadStoryKey.class),
+                arraySchema = @Schema(description = "爸爸的样子多选,1-3 项;非法值由服务端校验回 40000"))
+        private List<String> stories;
+        @Schema(implementation = LetterTone.class,
+                description = "语气;非法值由服务端校验回 40000")
+        private String tone;
+
+        public List<String> getStories() { return stories; }
+        public void setStories(List<String> stories) { this.stories = stories; }
+        public String getTone() { return tone; }
+        public void setTone(String tone) { this.tone = tone; }
+    }
+
     public static class LetterSegment {
         private int index;
         private LetterSegmentRole role;
@@ -196,6 +216,10 @@ public final class CardDtos {
         private String blessingText;
         /** 仅 BIRTHDAY_CARD:选中的瞬间 id 1-3 项(须在该 dayId 收藏素材池中) */
         private List<Long> momentIds;
+        /** 仅 WEDDING_CARD:结婚周年数(服务端按纪念日年份计算,忽略请求值) */
+        private Integer anniversaryYears;
+        /** 仅 WEDDING_CARD:周年称谓(如「红宝石婚」);未收录的周年数为 null,序列化时省略键 */
+        private String anniversaryTitle;
 
         public String getRecipient() { return recipient; }
         public void setRecipient(String recipient) { this.recipient = recipient; }
@@ -225,6 +249,10 @@ public final class CardDtos {
         public void setBlessingText(String blessingText) { this.blessingText = blessingText; }
         public List<Long> getMomentIds() { return momentIds; }
         public void setMomentIds(List<Long> momentIds) { this.momentIds = momentIds; }
+        public Integer getAnniversaryYears() { return anniversaryYears; }
+        public void setAnniversaryYears(Integer anniversaryYears) { this.anniversaryYears = anniversaryYears; }
+        public String getAnniversaryTitle() { return anniversaryTitle; }
+        public void setAnniversaryTitle(String anniversaryTitle) { this.anniversaryTitle = anniversaryTitle; }
     }
 
     public static class CreateCardRequest {

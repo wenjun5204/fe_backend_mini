@@ -6,6 +6,7 @@ import com.example.backend.dto.CardDtos.CardKind;
 import com.example.backend.dto.CardDtos.CardPayload;
 import com.example.backend.dto.CardDtos.CardStatus;
 import com.example.backend.dto.CardDtos.CreateCardRequest;
+import com.example.backend.dto.CardDtos.DadGenerateRequest;
 import com.example.backend.dto.CardDtos.DeleteCardResponse;
 import com.example.backend.dto.CardDtos.LetterGenerateRequest;
 import com.example.backend.dto.CardDtos.LetterGenerateResponse;
@@ -119,6 +120,33 @@ public class CardService {
         return aiLetterService.generate(recipient, stories, tone);
     }
 
+    /** 给爸爸的一句硬话:校验(40000 优先,不耗额度)→ 与感恩信共用每日配额(REQUIRES_NEW)→ AI/降级生成 */
+    public LetterGenerateResponse generateDad(DadGenerateRequest request) {
+        Long userId = CurrentUser.get();
+        List<String> stories = validateDadStories(request == null ? null : request.getStories());
+        String tone = validateTone(request == null ? null : request.getTone());
+        aiLetterService.consumeQuota(userId);
+        return aiLetterService.generateDad(stories, tone);
+    }
+
+    private List<String> validateDadStories(List<String> stories) {
+        if (stories == null || stories.isEmpty()) {
+            throw ApiException.param("先点一个爸爸的样子");
+        }
+        if (stories.size() > 3) {
+            throw ApiException.param("爸爸的样子最多选 3 个");
+        }
+        for (String story : stories) {
+            if (story == null || !DadTextLib.StoryKeys.ALL.contains(story)) {
+                throw ApiException.param("请从给定的爸爸的样子里选");
+            }
+        }
+        if (stories.stream().distinct().count() != stories.size()) {
+            throw ApiException.param("同一条点一次就够啦");
+        }
+        return stories;
+    }
+
     private String validateRecipient(String recipient) {
         if (recipient == null || recipient.isBlank() || recipient.trim().length() > 12) {
             throw ApiException.param("请您把收信人称呼填写完整");
@@ -175,6 +203,8 @@ public class CardService {
             case DAYS_CARD -> applyDaysCard(card, payload, request, userId);
             case CAPSULE -> applyCapsule(card, payload, request, userId);
             case BIRTHDAY_CARD -> applyBirthdayCard(card, payload, request, userId);
+            case HARD_FOR_DAD -> applyHardForDad(card, payload, request);
+            case WEDDING_CARD -> applyWeddingCard(card, payload, request, userId);
         }
         cardRepository.save(card);
         return toDto(card, 0);
@@ -333,6 +363,82 @@ public class CardService {
         card.setPayload(serialize(payload));
     }
 
+    private static final int DAD_MIN_SENTENCES = 2;
+    private static final int DAD_MAX_SENTENCES = 5;
+
+    /**
+     * 给爸爸的一句硬话(HARD_FOR_DAD):爸爸没说出口的话,2-5 句;收信人与落款为服务端常量(防伪造);styleKey 忽略请求值强制 DAD。
+     */
+    private void applyHardForDad(MadeCardEntity card, CardPayload payload, CreateCardRequest request) {
+        if (payload.getTone() == null || !List.of("TEAR", "FUN", "CALM").contains(payload.getTone())) {
+            throw ApiException.param("请您选一下这些话的语气");
+        }
+        List<String> paragraphs = payload.getParagraphs();
+        if (paragraphs == null || paragraphs.size() < DAD_MIN_SENTENCES
+                || paragraphs.size() > DAD_MAX_SENTENCES) {
+            throw ApiException.param("这些话要在 " + DAD_MIN_SENTENCES + " 到 " + DAD_MAX_SENTENCES + " 句之间");
+        }
+        for (String paragraph : paragraphs) {
+            if (paragraph == null || paragraph.isBlank() || paragraph.trim().length() > MAX_PARAGRAPH_CHARS) {
+                throw ApiException.param("每句话不超过 " + MAX_PARAGRAPH_CHARS + " 字");
+            }
+            if (DayTextLib.FORBIDDEN_WORDS.stream().anyMatch(paragraph::contains)) {
+                throw ApiException.param("这句话里有不合适的词，麻烦换一句");
+            }
+        }
+        if (!DadTextLib.SIGN_TEXT.equals(payload.getSignText())) {
+            throw ApiException.param("落款保持默认就好");
+        }
+        rejectForeignFields(payload, request, "HARD_FOR_DAD",
+                List.of("relation", "startDate", "coverHint", "openDate", "type",
+                        "dayId", "blessingText", "momentIds"));
+        payload.setRecipient(DadTextLib.RECIPIENT);
+        for (int i = 0; i < paragraphs.size(); i++) {
+            paragraphs.set(i, paragraphs.get(i).trim());
+        }
+        payload.setStyleKey("DAD");
+        card.setPayload(serialize(payload));
+    }
+
+    /**
+     * 结婚纪念日卡(WEDDING_CARD):关联本人可见的 ANNIVERSARY 日子且须已补录年份;
+     * relation/周年数/周年称谓以 DayRecord 为权威(周年口径与日子详情一致:下一个落点公历年−起始年);祝福语 1-40 字过违禁词表。
+     */
+    private void applyWeddingCard(MadeCardEntity card, CardPayload payload, CreateCardRequest request,
+                                  Long userId) {
+        if (payload.getDayId() == null) {
+            throw ApiException.param("请先选一个结婚纪念日");
+        }
+        rejectForeignFields(payload, request, "WEDDING_CARD",
+                List.of("recipient", "tone", "paragraphs", "signText", "startDate",
+                        "coverHint", "openDate", "type", "momentIds"));
+        DayRecordEntity record = dayRecordRepository.findById(payload.getDayId()).orElse(null);
+        if (record == null || !canViewDay(record, userId)) {
+            throw ApiException.param("请先选一个结婚纪念日");
+        }
+        if (record.getKind() != DayKind.ANNIVERSARY) {
+            throw ApiException.param("结婚纪念日卡要选一个纪念日");
+        }
+        if (record.getYear() == null) {
+            throw ApiException.param("这个纪念日还没填年份，补上年份就能算出第几周年");
+        }
+        String blessing = payload.getBlessingText() == null ? "" : payload.getBlessingText().trim();
+        if (blessing.length() < 1 || blessing.length() > 40) {
+            throw ApiException.param("祝福语要在 1 到 40 字之间");
+        }
+        if (DayTextLib.FORBIDDEN_WORDS.stream().anyMatch(blessing::contains)) {
+            throw ApiException.param("这句祝福里有不合适的词，麻烦改一改");
+        }
+        int years = CalendarConvertCore.nextDate(record.getCalendarType(), record.getMonth(),
+                record.getDay(), false).getYear() - record.getYear();
+        payload.setRelation(record.getRelation());
+        payload.setBlessingText(blessing);
+        payload.setAnniversaryYears(years);
+        payload.setAnniversaryTitle(AnniversaryTitleLib.title(years));
+        payload.setStyleKey("WEDDING");
+        card.setPayload(serialize(payload));
+    }
+
     /** 本人可见口径与 days 同源:本人创建 OR 同家族 FAMILY(BIRTHDAY_CARD 统一 40000,不泄露存在性仍不回显任何数据) */
     private boolean canViewDay(DayRecordEntity record, Long userId) {
         if (record.getUserId().equals(userId)) {
@@ -347,6 +453,11 @@ public class CardService {
     /** 不适用字段出现(如 LETTER 带 capsuleId)→ 40000;top-level 关联字段按 kind 校验 */
     private void rejectForeignFields(CardPayload payload, CreateCardRequest request, String kind,
                                      List<String> payloadFields) {
+        // 周年字段只属于 WEDDING_CARD(该 kind 自身不走这段,其请求里带周年数也会被服务端覆盖)
+        if (!"WEDDING_CARD".equals(kind)
+                && (payload.getAnniversaryYears() != null || payload.getAnniversaryTitle() != null)) {
+            throw ApiException.param("这张卡片的填写内容与类型不匹配，请您检查");
+        }
         for (String field : payloadFields) {
             if (readField(payload, field) != null) {
                 throw ApiException.param("这张卡片的填写内容与类型不匹配，请您检查");

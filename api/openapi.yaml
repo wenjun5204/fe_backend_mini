@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: 全家福·接福气 API
-  version: 1.9.2
+  version: 1.10.0
   description: |
     家庭互动小程序「全家福·接福气」接口契约(唯一事实源)。
     v1.5.0 增量:八卦集福阵(只读进度)/转罗盘卦位(仅卡面主题)/解忧册文案下发(幂等)/订阅消息授权登记。
@@ -11,6 +11,7 @@ info:
     v1.9.0 增量(念家时 v2.3 值班日历):个人视角值班记录与提醒(/api/duty/*)——月历班次查询、今日状态卡(今日班次+60 天下次值班扫描)、单日设置/清除、周期规则批量排班(5 预设,>365 天截断,覆盖已有排班)、提醒时机配置(advance_1d/same_day_08/advance_2h);提醒只存配置+订阅授权登记(复用既有 /api/notify/subscribe),真实推送下发属部署联调阶段。
     v1.9.1 增量(值班分享 P1):值班表分享场景码签发(幂等,存 UserEntity.dutyShareScene)与免鉴权只读月历(/api/duty/shared/{scene}——8 位 base62 高熵不可枚举,不要求登录 token;仅返回月份+日期×班次映射+分享者昵称,不含 userId/openid 等敏感字段)。
     v1.9.2 增量(照片上传通道改造):/api/photos 上传主形态改为 multipart/form-data(image 二进制字段+scene 文本字段,消除 base64 ×4/3 传输放大);保留 application/json base64 兼容形态(云托管 callContainer 通道无文件直传能力,体验版/正式版走此通道);前端作主压缩入库 ≤200KB(减轻 MySQL blob 体积),服务端硬闸 512000 字节与日限 20 张不变;响应与回图形态不变。
+    v1.10.0 增量(模板馆两个预告模板上线):新增两类可制作卡片 HARD_FOR_DAD 给爸爸的一句硬话(独立生成端点 /api/templates/dad/generate,与感恩信共用每日频控)与 WEDDING_CARD 结婚纪念日卡(关联已补年份的纪念日,服务端自动计算周年数与称谓)。
     合规约束:文案禁用迷信词(见 .agents/docs/conventions.md,含 v1.5 追加:卦象/卦运/宜忌/生门/吉位/凶位/能成/不行/会有/注定/天意/预示/破财/有灾),错误 message 面向用户须过合规词表。
 tags:
   - name: days
@@ -684,6 +685,43 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+  /api/templates/dad/generate:
+    post:
+      tags: [cards]
+      operationId: generateDadLines
+      summary: 给爸爸的一句硬话生成(AI 优先,无 Key/异常静默降级本地文案库,用户无感;与感恩信共用每日 5 次频控);响应每段 ≥2 备选 variants 供前端逐句点换
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DadGenerateRequest'
+      responses:
+        '200':
+          description: 生成成功(3-5 句:开头 1+每个「爸爸的样子」1+收尾 1;落款为服务端常量「—— 爸爸」;AI 输出逐句过违禁词表,命中即丢弃并以降级写法补位)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LetterGenerateResponse'
+        '400':
+          description: 参数错误(40000:stories 空数组/越界/值域外/重复、tone 非法)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 未登录或身份失效(40100)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 当日生成次数已用完(40300,与感恩信共用额度)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
   /api/cards:
     get:
       tags: [cards]
@@ -705,7 +743,7 @@ paths:
     post:
       tags: [cards]
       operationId: createCard
-      summary: 卡片定稿存档(四类统一:LETTER 定稿/DAYS_CARD 生成/CAPSULE 邀请函/BIRTHDAY_CARD 生日福卡);payload 按 templateKind 异构校验;当日同 kind 去重由前端做,服务端不去重
+      summary: 卡片定稿存档(六类统一:LETTER 定稿/DAYS_CARD 生成/CAPSULE 邀请函/BIRTHDAY_CARD 生日福卡/HARD_FOR_DAD 硬话卡/WEDDING_CARD 结婚纪念日卡);payload 按 templateKind 异构校验;当日同 kind 去重由前端做,服务端不去重
       requestBody:
         required: true
         content:
@@ -2578,7 +2616,7 @@ components:
     TemplateKey:
       type: string
       enum: [LETTER, DAYS_CARD, CAPSULE, BIRTHDAY_CARD, HARD_FOR_DAD, WEDDING_CARD]
-      description: 模板键(服务端配置主键):感恩信/相伴天数卡/时光胶囊邀请函/生日福卡/给爸爸的一句硬话/结婚纪念日卡;生日福卡随时可经 POST /api/cards 生成(无独立制作页,生日当天由提醒/横幅自然触达);后两者为预告态(live=false,预约展示)
+      description: 模板键(服务端配置主键):感恩信/相伴天数卡/时光胶囊邀请函/生日福卡/给爸爸的一句硬话/结婚纪念日卡;生日福卡随时可经 POST /api/cards 生成(无独立制作页,生日当天由提醒/横幅自然触达);HARD_FOR_DAD 与 WEDDING_CARD 自 v1.10 起上线,各有独立制作页
     TemplateCategory:
       type: string
       enum: [FESTIVAL, FAMILY, COUPLE, FUN]
@@ -2663,6 +2701,23 @@ components:
       type: string
       enum: ["她总给我留饭", "送我上学那些年", "她爱唠叨但都是好意", "她一个人把我带大", "我离家后她学会视频"]
       description: 感恩信 5 个固定素材键(值与交互原型 STORY_PARAS 键一致);stories 值域即此枚举
+    DadStoryKey:
+      type: string
+      enum: ["他总说家里都好不用惦记", "送我上车他一句话不说", "好东西他从来舍不得用", "我打电话他只问钱够不够", "他偷偷学会用手机看我的动态"]
+      description: 给爸爸的一句硬话 5 个固定素材键(「爸爸的样子」,值与服务端 DadTextLib 同源);stories 值域即此枚举
+    DadGenerateRequest:
+      type: object
+      required: [stories, tone]
+      properties:
+        stories:
+          type: array
+          minItems: 1
+          maxItems: 3
+          uniqueItems: true
+          items:
+            $ref: '#/components/schemas/DadStoryKey'
+        tone:
+          $ref: '#/components/schemas/LetterTone'
     LetterTone:
       type: string
       enum: [TEAR, FUN, CALM]
@@ -2738,29 +2793,29 @@ components:
           description: 落款固定文案(如:—— 你的孩子),不可换
     CardKind:
       type: string
-      enum: [LETTER, DAYS_CARD, CAPSULE, BIRTHDAY_CARD]
-      description: 卡片类型(可制作的四类):LETTER 感恩信/DAYS_CARD 相伴天数卡/CAPSULE 时光胶囊邀请函/BIRTHDAY_CARD 生日福卡(v1.8 新增,随时可生成,收藏瞬间照片做封面)
+      enum: [LETTER, DAYS_CARD, CAPSULE, BIRTHDAY_CARD, HARD_FOR_DAD, WEDDING_CARD]
+      description: 卡片类型(可制作的六类):LETTER 感恩信/DAYS_CARD 相伴天数卡/CAPSULE 时光胶囊邀请函/BIRTHDAY_CARD 生日福卡(v1.8 新增,随时可生成,收藏瞬间照片做封面)/HARD_FOR_DAD 给爸爸的一句硬话(v1.10)/WEDDING_CARD 结婚纪念日卡(v1.10)
     CardStatus:
       type: string
       enum: [ACTIVE, DELETED]
       description: 卡片状态:ACTIVE 正常(默认)/DELETED 软删(列表/详情/访客端均不可见)
     CardPayload:
       type: object
-      description: 按 templateKind 异构的卡片定稿内容(服务端按 kind 校验结构与长度,非法 40000)。LETTER 必填 recipient/tone/paragraphs/signText/styleKey(恒 NIGHT);DAYS_CARD 必填 relation/startDate/styleKey(SUNSET|NIGHT|MINT);CAPSULE 必填 capsuleId/coverHint/openDate/type/styleKey(恒 MINT);BIRTHDAY_CARD 必填 dayId/relation/blessingText/momentIds/styleKey(WARM|MINT)。未适用的字段不出现
+      description: 按 templateKind 异构的卡片定稿内容(服务端按 kind 校验结构与长度,非法 40000)。LETTER 必填 recipient/tone/paragraphs/signText/styleKey(恒 NIGHT);DAYS_CARD 必填 relation/startDate/styleKey(SUNSET|NIGHT|MINT);CAPSULE 必填 capsuleId/coverHint/openDate/type/styleKey(恒 MINT);BIRTHDAY_CARD 必填 dayId/relation/blessingText/momentIds/styleKey(WARM|MINT);HARD_FOR_DAD 必填 tone/paragraphs(2-5 句)/signText(服务端常量「—— 爸爸」)/styleKey(恒 DAD),recipient 服务端恒置「爸爸」;WEDDING_CARD 必填 dayId(须 kind=ANNIVERSARY 且已补录年份)/blessingText,relation/anniversaryYears/anniversaryTitle/styleKey(恒 WEDDING)由服务端按纪念日填充。未适用的字段不出现
       properties:
         recipient:
           type: string
-          description: 仅 LETTER:收信人,1-12 字
+          description: LETTER:收信人,1-12 字;HARD_FOR_DAD:服务端恒置「爸爸」,忽略请求值
         tone:
           $ref: '#/components/schemas/LetterTone'
         paragraphs:
           type: array
           items:
             type: string
-          description: 仅 LETTER:定稿段落(每段为选定写法纯文本)
+          description: 仅 LETTER 与 HARD_FOR_DAD:定稿段落(每段为选定写法纯文本;LETTER 1-9 段,HARD_FOR_DAD 2-5 句)
         signText:
           type: string
-          description: 仅 LETTER:落款固定文案
+          description: 仅 LETTER 与 HARD_FOR_DAD:落款固定文案(须等于服务端常量,否则 40000)
         relation:
           type: string
           description: 仅 DAYS_CARD 与 BIRTHDAY_CARD:关系文本,1-12 字;BIRTHDAY_CARD 取自 dayId 对应 DayRecord
@@ -2769,8 +2824,14 @@ components:
           description: 仅 DAYS_CARD:起始日 yyyy-MM-dd(含年;独立输入或来自关联日子)
         styleKey:
           type: string
-          enum: [SUNSET, NIGHT, MINT, WARM]
-          description: 样式渲染键;LETTER 恒 NIGHT,DAYS_CARD 三选一,CAPSULE 恒 MINT,BIRTHDAY_CARD 二选一(WARM 霞橘|MINT 青金)
+          enum: [SUNSET, NIGHT, MINT, WARM, DAD, WEDDING]
+          description: 样式渲染键;LETTER 恒 NIGHT,DAYS_CARD 三选一,CAPSULE 恒 MINT,BIRTHDAY_CARD 二选一(WARM 霞橘|MINT 青金),HARD_FOR_DAD 恒 DAD,WEDDING_CARD 恒 WEDDING
+        anniversaryYears:
+          type: integer
+          description: 仅 WEDDING_CARD:结婚周年数(服务端按纪念日年份计算,与日子详情的周年口径一致;忽略请求值)
+        anniversaryTitle:
+          type: string
+          description: 仅 WEDDING_CARD:周年称谓(如「红宝石婚」);未收录的周年数不出现该键
         capsuleId:
           type: integer
           description: 仅 CAPSULE:关联 TimeCapsule id(引用非包含)
@@ -2786,7 +2847,7 @@ components:
           description: 仅 CAPSULE:给未来的自己/给未来的 TA
         dayId:
           type: integer
-          description: 仅 BIRTHDAY_CARD:关联 DayRecord id(须 kind=BIRTHDAY 且本人可见,否则 40000;随时可生成,生日当天由提醒自然触达)
+          description: 仅 BIRTHDAY_CARD 与 WEDDING_CARD:关联 DayRecord id。BIRTHDAY_CARD 须 kind=BIRTHDAY 且本人可见;WEDDING_CARD 须 kind=ANNIVERSARY、本人可见且已补录年份(否则 40000)
         blessingText:
           type: string
           minLength: 1
@@ -3044,23 +3105,23 @@ components:
           description: hearts≥3 即 true;true 时前端展示深色转化 CTA
     VisitorPublicPayload:
       type: object
-      description: 体面内容(按卡片可见策略脱敏,按 templateKind 异构)。LETTER=recipient+前 3 段+落款;DAYS_CARD=relation/startDate/daysTogether/styleKey;CAPSULE=type/coverHint/openDate/daysUntilOpen(不含信件本体);BIRTHDAY_CARD=relation/photoUrls(≤3,capability 路径)/kicker(恒「生日快乐」)。未适用的字段不出现
+      description: 体面内容(按卡片可见策略脱敏,按 templateKind 异构)。LETTER=recipient+前 3 段+落款;DAYS_CARD=relation/startDate/daysTogether/styleKey;CAPSULE=type/coverHint/openDate/daysUntilOpen(不含信件本体);BIRTHDAY_CARD=relation/photoUrls(≤3,capability 路径)/kicker(恒「生日快乐」);HARD_FOR_DAD=recipient+前 2 句+落款;WEDDING_CARD=relation/anniversaryYears/anniversaryTitle/styleKey(祝福语留作解锁内容)。未适用的字段不出现
       properties:
         recipient:
           type: string
-          description: 仅 LETTER:收信人
+          description: 仅 LETTER 与 HARD_FOR_DAD:收信人
         paragraphs:
           type: array
           maxItems: 3
           items:
             type: string
-          description: 仅 LETTER:前 3 段定稿文本
+          description: LETTER:前 3 段;HARD_FOR_DAD:前 2 句(其余留作解锁钩子)
         signText:
           type: string
-          description: 仅 LETTER:落款
+          description: 仅 LETTER 与 HARD_FOR_DAD:落款
         relation:
           type: string
-          description: 仅 DAYS_CARD 与 BIRTHDAY_CARD:关系文本
+          description: 仅 DAYS_CARD、BIRTHDAY_CARD 与 WEDDING_CARD:关系文本
         startDate:
           type: string
           description: 仅 DAYS_CARD:起始日 yyyy-MM-dd
@@ -3087,6 +3148,12 @@ components:
         openDate:
           type: string
           description: 仅 CAPSULE:开箱日 yyyy-MM-dd
+        anniversaryYears:
+          type: integer
+          description: 仅 WEDDING_CARD:结婚周年数
+        anniversaryTitle:
+          type: string
+          description: 仅 WEDDING_CARD:周年称谓(未收录的周年数不出现该键)
         daysUntilOpen:
           type: integer
           description: 仅 CAPSULE:距开箱天数(服务端实时计算)
@@ -3127,7 +3194,7 @@ components:
           description: 仅 LETTER:完整定稿段落
         signText:
           type: string
-          description: 仅 LETTER:落款
+          description: 仅 LETTER 与 HARD_FOR_DAD:落款
         hiddenLine:
           type: string
           description: 仅 DAYS_CARD:隐藏的一句话(服务端按 daysTogether 填充)

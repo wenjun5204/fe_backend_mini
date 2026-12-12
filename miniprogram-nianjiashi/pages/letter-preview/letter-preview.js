@@ -9,10 +9,12 @@
  * 页面混入 utils/share.js 的 posterPageShare():海报组件 sharecfg 事件落地转发配置
  */
 const api = require('../../utils/api-cards')
-const { markMadeToday, STORIES } = require('../../utils/cards-data')
+const { markMadeToday, STORIES, DAD_STORIES } = require('../../utils/cards-data')
 const { posterPageShare } = require('../../utils/share')
 
 const DRAFT_KEY = 'njs_letter_req'
+/** 给爸爸的一句硬话的素材缓存键(mode=dad) */
+const DAD_DRAFT_KEY = 'njs_dad_req'
 /** 动画最少展示 900ms(接口降级路径 <500ms 也要有「正在写」的心智) */
 const MIN_LOADING = 900
 /** 2.5s 预算:超时后动画转「还在写,可返回」态(设计 §4 风险对策) */
@@ -31,19 +33,26 @@ Page(
         signText: '',
         failed: false,
         submitting: false,
+        // mode=dad:给爸爸的一句硬话(同一套「生成→逐句换→出海报」流程,换文案与接口)
+        isDad: false,
       },
 
-      onLoad() {
+      onLoad(options) {
+        const isDad = !!(options && options.mode === 'dad')
+        this._isDad = isDad
         let req = null
         try {
-          req = wx.getStorageSync(DRAFT_KEY)
+          req = wx.getStorageSync(isDad ? DAD_DRAFT_KEY : DRAFT_KEY)
         } catch (e) {
           req = null
         }
-        if (!req || !req.recipient) {
-          req = { recipient: '妈妈', stories: [STORIES[0]], tone: 'TEAR' }
+        if (isDad ? !req || !req.stories : !req || !req.recipient) {
+          req = isDad
+            ? { stories: [DAD_STORIES[0]], tone: 'TEAR' }
+            : { recipient: '妈妈', stories: [STORIES[0]], tone: 'TEAR' }
         }
-        this.setData({ req })
+        wx.setNavigationBarTitle({ title: isDad ? '爸爸没说出口的话' : '看看这封信' })
+        this.setData({ req, isDad })
         this.generate()
       },
 
@@ -94,8 +103,9 @@ Page(
         const minWait = new Promise((resolve) => {
           setTimeout(resolve, MIN_LOADING)
         })
-        api
-          .generateLetter(this.data.req)
+        const draft = this.data.req
+        const request = this._isDad ? api.generateDad(draft) : api.generateLetter(draft)
+        request
           .then((res) => {
             Promise.all([Promise.resolve(res), minWait]).then(([r]) => {
               this.applyLetter(r)
@@ -150,21 +160,23 @@ Page(
         if (!this.data.paragraphs.length) return
         this.setData({ submitting: true })
         const req = this.data.req
+        const isDad = !!this._isDad
         const payload = {
-          recipient: req.recipient,
+          recipient: isDad ? '爸爸' : req.recipient,
           tone: req.tone,
           paragraphs: this.data.paragraphs.map((p) => p.text),
           signText: this.data.signText,
-          styleKey: 'NIGHT',
+          styleKey: isDad ? 'DAD' : 'NIGHT',
         }
         api
-          .createCard({ templateKind: 'LETTER', payload })
+          .createCard({ templateKind: isDad ? 'HARD_FOR_DAD' : 'LETTER', payload })
           .then((card) => {
-            const full = card && card.payload ? card : { templateKind: 'LETTER', payload }
+            const kind = this._isDad ? 'HARD_FOR_DAD' : 'LETTER'
+            const full = card && card.payload ? card : { templateKind: kind, payload }
             return Promise.all([full, api.shareCard(card.id)])
           })
           .then(([card, share]) => {
-            markMadeToday('LETTER')
+            markMadeToday(this._isDad ? 'HARD_FOR_DAD' : 'LETTER')
             this.setData({ submitting: false })
             const poster = this.selectComponent('#poster')
             if (poster) {

@@ -89,6 +89,18 @@ docker compose exec mysql mysql -u root -p$MYSQL_ROOT_PASSWORD quanjiafu \
 
 执行后新请求立即生效,无需重启后端。修复代码已把该列显式声明为 `LONGTEXT`,新建的库不会再出现此问题(`MadeCardSchemaMappingTest` 守住 MySQL 方言下的列类型)。
 
+- [ ] 新增卡片类型后制作报 50000(2026-12,模板馆「给爸爸的一句硬话」「结婚纪念日卡」上线):`made_card.template_kind` 原先被框架建成数据库枚举列,取值不会随代码新增的类型扩展。**在部署这两个模板的后端版本之前**执行一次,改成普通字符串列:
+
+```bash
+docker compose exec mysql mysql -u root -p$MYSQL_ROOT_PASSWORD quanjiafu \
+  -e "ALTER TABLE made_card MODIFY COLUMN template_kind VARCHAR(16) NOT NULL;"
+# 验证:期望 DATA_TYPE = varchar
+docker compose exec mysql mysql -u root -p$MYSQL_ROOT_PASSWORD quanjiafu \
+  -e "SELECT DATA_TYPE FROM information_schema.COLUMNS WHERE TABLE_SCHEMA='quanjiafu' AND TABLE_NAME='made_card' AND COLUMN_NAME='template_kind';"
+```
+
+新代码已把该列声明为字符串列(`MadeCardSchemaMappingTest` 守住),新建的库不需要这一步。
+
 ## 4. 运维要点
 
 - **AUTH_TOKEN_SECRET 轮换** = 全员 token 失效,前端 401 自动重登兜底(用户无感,仅 wx.login 一次)

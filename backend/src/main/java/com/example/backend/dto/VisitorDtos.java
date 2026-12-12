@@ -52,6 +52,10 @@ public final class VisitorDtos {
         private String coverHint;
         private String openDate;
         private Integer daysUntilOpen;
+        /** 仅 WEDDING_CARD:结婚周年数(定稿时由服务端按纪念日年份计算) */
+        private Integer anniversaryYears;
+        /** 仅 WEDDING_CARD:周年称谓(如「银婚」;未收录的周年数不出现该键) */
+        private String anniversaryTitle;
         /** 仅 BIRTHDAY_CARD:封面照片 capability 路径(≤3,素材瞬间已删则跳过) */
         private List<String> photoUrls;
         /** 仅 BIRTHDAY_CARD:眉题,恒「生日快乐」 */
@@ -79,6 +83,10 @@ public final class VisitorDtos {
         public void setOpenDate(String openDate) { this.openDate = openDate; }
         public Integer getDaysUntilOpen() { return daysUntilOpen; }
         public void setDaysUntilOpen(Integer daysUntilOpen) { this.daysUntilOpen = daysUntilOpen; }
+        public Integer getAnniversaryYears() { return anniversaryYears; }
+        public void setAnniversaryYears(Integer anniversaryYears) { this.anniversaryYears = anniversaryYears; }
+        public String getAnniversaryTitle() { return anniversaryTitle; }
+        public void setAnniversaryTitle(String anniversaryTitle) { this.anniversaryTitle = anniversaryTitle; }
         public List<String> getPhotoUrls() { return photoUrls; }
         public void setPhotoUrls(List<String> photoUrls) { this.photoUrls = photoUrls; }
         public String getKicker() { return kicker; }

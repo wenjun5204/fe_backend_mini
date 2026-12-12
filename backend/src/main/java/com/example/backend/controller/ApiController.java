@@ -7,6 +7,7 @@ import com.example.backend.dto.BaguaDtos.BaguaStatusResponse;
 import com.example.backend.dto.CardDtos.CreateCardRequest;
 import com.example.backend.dto.CardDtos.DeleteCardResponse;
 import com.example.backend.dto.CardDtos.LetterGenerateRequest;
+import com.example.backend.dto.CardDtos.DadGenerateRequest;
 import com.example.backend.dto.CardDtos.LetterGenerateResponse;
 import com.example.backend.dto.CardDtos.MadeCard;
 import com.example.backend.dto.CardDtos.MadeCardListResponse;
@@ -384,6 +385,13 @@ public class ApiController {
     @ApiResponses({@ApiResponse(responseCode = "200", content = @Content(schema = @Schema(implementation = LetterGenerateResponse.class))), @ApiResponse(responseCode = "400", content = @Content(schema = @Schema(implementation = ErrorDtos.ErrorResponse.class))), @ApiResponse(responseCode = "401", content = @Content(schema = @Schema(implementation = ErrorDtos.ErrorResponse.class))), @ApiResponse(responseCode = "403", content = @Content(schema = @Schema(implementation = ErrorDtos.ErrorResponse.class)))})
     public LetterGenerateResponse generateLetter(@RequestBody LetterGenerateRequest request) {
         return cardService.generateLetter(request);
+    }
+
+    /** 给爸爸的一句硬话生成(契约 v1.10:与感恩信共用每日频控;AI 优先,异常静默降级本地文案库) */
+    @PostMapping("/templates/dad/generate")
+    @ApiResponses({@ApiResponse(responseCode = "200", content = @Content(schema = @Schema(implementation = LetterGenerateResponse.class))), @ApiResponse(responseCode = "400", content = @Content(schema = @Schema(implementation = ErrorDtos.ErrorResponse.class))), @ApiResponse(responseCode = "401", content = @Content(schema = @Schema(implementation = ErrorDtos.ErrorResponse.class))), @ApiResponse(responseCode = "403", content = @Content(schema = @Schema(implementation = ErrorDtos.ErrorResponse.class)))})
+    public LetterGenerateResponse generateDadLines(@RequestBody DadGenerateRequest request) {
+        return cardService.generateDad(request);
     }
 
     @PostMapping("/cards")

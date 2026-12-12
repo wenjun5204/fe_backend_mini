@@ -6,6 +6,7 @@
  */
 const { ensureLogin, getUser } = require('../../utils/request')
 const cardsApi = require('../../utils/api-cards')
+const { listTplFavs, removeTplFav } = require('../../utils/cards-data')
 
 Page({
   data: {
@@ -14,6 +15,7 @@ Page({
     cardCount: 0,
     capsuleDue: 0,
     heartsReceived: 0,
+    favTemplates: [],
   },
 
   onShareAppMessage() {
@@ -29,6 +31,7 @@ Page({
     this.setData({
       nickname: nickname || '家里人',
       initial: nickname ? nickname.substring(0, 1) : '家',
+      favTemplates: listTplFavs(),
     })
     ensureLogin()
       .catch(() => {})
@@ -56,6 +59,37 @@ Page({
 
   goMyCards() {
     wx.navigateTo({ url: '/pages/mycards/mycards' })
+  },
+
+  /** 点收藏模板:有制作页直达制作,无制作页(生日福卡)回日子页,未上线开预览 */
+  openFavTpl(e) {
+    const key = e.currentTarget.dataset.key
+    const item = this.data.favTemplates.find((t) => t.key === key)
+    if (!item) return
+    if (item.live) {
+      if (item.makerPage) {
+        wx.navigateTo({
+          url: '/' + item.makerPage,
+          fail: () => {
+            wx.navigateTo({ url: '/pages/tpl/tpl?open=' + encodeURIComponent(item.key) })
+          },
+        })
+        return
+      }
+      wx.switchTab({ url: '/pages/days/days' })
+      wx.showToast({ title: '选一个生日日子，随时能做福卡', icon: 'none', duration: 2400 })
+      return
+    }
+    wx.navigateTo({ url: '/pages/tpl/tpl?open=' + encodeURIComponent(item.key) })
+  },
+
+  /** 从收藏清单移出单个模板 */
+  removeFavTpl(e) {
+    const key = e.currentTarget.dataset.key
+    if (!key) return
+    removeTplFav(key)
+    this.setData({ favTemplates: listTplFavs() })
+    wx.showToast({ title: '已移出收藏', icon: 'none' })
   },
 
   /** 我的时光胶囊:0 个引导去封存;有胶囊则弹选择列表(胶囊 + 末尾固定「再埋一个」,微信上限 6 项),

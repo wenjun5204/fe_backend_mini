@@ -116,6 +116,19 @@ public class VisitorService {
                 view.setDaysUntilOpen((int) Math.max(0, days));
                 view.setStyleKey(payload.getStyleKey());
             }
+            case HARD_FOR_DAD -> {
+                view.setRecipient(payload.getRecipient());
+                // 体面内容=前 2 句+落款(其余句子留作解锁钩子)
+                view.setParagraphs(payload.getParagraphs().stream().limit(2).toList());
+                view.setSignText(payload.getSignText());
+                view.setStyleKey(payload.getStyleKey());
+            }
+            case WEDDING_CARD -> {
+                view.setRelation(payload.getRelation());
+                view.setAnniversaryYears(payload.getAnniversaryYears());
+                view.setAnniversaryTitle(payload.getAnniversaryTitle());
+                view.setStyleKey(payload.getStyleKey());
+            }
             case BIRTHDAY_CARD -> {
                 view.setRelation(payload.getRelation());
                 // 契约:逐 momentId 取 ACTIVE 瞬间的 capability 路径,已删素材跳过(≤3)
@@ -217,6 +230,11 @@ public class VisitorService {
             }
             case DAYS_CARD -> hidden.setHiddenLine(
                     CardTextLib.hiddenLine(CardService.daysTogether(payload.getStartDate())));
+            case HARD_FOR_DAD -> {
+                hidden.setParagraphs(payload.getParagraphs());
+                hidden.setSignText(payload.getSignText());
+            }
+            case WEDDING_CARD -> hidden.setBlessingText(payload.getBlessingText());
             case BIRTHDAY_CARD -> hidden.setBlessingText(payload.getBlessingText());
             case CAPSULE -> {
                 TimeCapsuleEntity capsule = capsuleRepository.findById(card.getCapsuleId())

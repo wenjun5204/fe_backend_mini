@@ -17,7 +17,9 @@ public final class CardTextLib {
             CardKind.LETTER, "还有一段 TA 没发出来的话",
             CardKind.DAYS_CARD, "数字背后还藏着一句 TA 没说出口的话",
             CardKind.CAPSULE, "胶囊里还有一句话和一张照片在等你",
-            CardKind.BIRTHDAY_CARD, "还有一句没说出口的生日祝福");
+            CardKind.BIRTHDAY_CARD, "还有一句没说出口的生日祝福",
+            CardKind.HARD_FOR_DAD, "还有一句爸爸没说出口的话",
+            CardKind.WEDDING_CARD, "还有一句藏在纪念日里的话");
 
     /** BIRTHDAY_CARD 访客端眉题(契约:恒「生日快乐」) */
     public static final String BIRTHDAY_KICKER = "生日快乐";

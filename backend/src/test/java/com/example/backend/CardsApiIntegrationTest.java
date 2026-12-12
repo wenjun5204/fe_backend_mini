@@ -12,6 +12,7 @@ import com.example.backend.entity.VisitorUnlockEntity;
 import com.example.backend.repository.TimeCapsuleRepository;
 import com.example.backend.repository.VisitorUnlockRepository;
 import com.example.backend.service.DayTextLib;
+import com.example.backend.service.DadTextLib;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.time.LocalDate;
@@ -134,21 +135,20 @@ class CardsApiIntegrationTest {
     // ---- 用例 1-2:GET /api/templates ----
 
     @Test
-    void 模板全量6条按sort升序且含预约态() {
+    void 模板全量6条按sort升序_全部已上线且有制作页() {
         JsonNode items = get("/api/templates", login()).get("items");
         assertEquals(6, items.size());
         int previousSort = 0;
-        int notLive = 0;
         for (JsonNode item : items) {
             assertTrue(item.get("sort").asInt() >= previousSort, "按 sort 升序");
             previousSort = item.get("sort").asInt();
-            if (!item.get("live").asBoolean()) {
-                notLive++;
-                assertNull(item.path("makerPage").asText(null), "live=false 不应有制作页");
-                assertFalse(item.get("previewMeta").get("feats").isEmpty());
+            assertTrue(item.get("live").asBoolean(), "v1.10 起全部上线: " + item.get("key"));
+            assertFalse(item.get("previewMeta").get("feats").isEmpty());
+            // 生日福卡无独立制作页(入口在日子详情);其余五类(含原预告态的两个模板)都有制作页
+            if (!"BIRTHDAY_CARD".equals(item.get("key").asText())) {
+                assertFalse(item.get("makerPage").asText("").isEmpty(), "上线模板应有制作页: " + item.get("key"));
             }
         }
-        assertEquals(2, notLive, "两条预约态模板在列");
     }
 
     @Test
@@ -301,13 +301,113 @@ class CardsApiIntegrationTest {
         Map<String, Object> payload = letterPayload("妈，见字如面。");
         payload.put("signText", "—— 伪造落款");
         assertErrorCode(post("/api/cards", token, cardRequest("LETTER", payload)), "40000");
-        // templateKind 非法(预约态模板不可制作)
-        assertErrorCode(post("/api/cards", token, cardRequest("HARD_FOR_DAD",
+        // templateKind 非法
+        assertErrorCode(post("/api/cards", token, cardRequest("NOT_A_KIND",
                 letterPayload("妈，见字如面。"))), "40000");
         // LETTER 带 capsuleId → 40000
         Map<String, Object> withCapsule = cardRequest("LETTER", letterPayload("妈，见字如面。"));
         withCapsule.put("capsuleId", 1);
         assertErrorCode(post("/api/cards", token, withCapsule), "40000");
+    }
+
+    @Test
+    void 爸爸的话生成_降级文案段数随素材_落款为常量_非法素材40000() {
+        String token = login();
+        List<String> stories = List.of("他总说家里都好不用惦记", "我打电话他只问钱够不够");
+        JsonNode response = post("/api/templates/dad/generate", token,
+                Map.of("stories", stories, "tone", "TEAR"));
+        assertEquals(2 + stories.size(), response.get("paragraphs").size(), "开头 1+每个样子 1+收尾 1");
+        assertEquals("—— 爸爸", response.get("signText").asText());
+        assertEquals("OPENING", response.get("paragraphs").get(0).get("role").asText());
+        assertEquals("CLOSING", response.get("paragraphs").get(2 + stories.size() - 1).get("role").asText());
+        for (JsonNode segment : response.get("paragraphs") ) {
+            assertTrue(segment.get("variants").size() >= 2, "每段至少 2 条备选: " + segment);
+        }
+        // 素材值域外(感恩信的故事不属于爸爸的样子)
+        assertErrorCode(post("/api/templates/dad/generate", token,
+                Map.of("stories", List.of("她总给我留饭"), "tone", "TEAR")), "40000");
+        // 空数组 / 超过 3 条 / 重复
+        assertErrorCode(post("/api/templates/dad/generate", token,
+                Map.of("stories", List.of(), "tone", "TEAR")), "40000");
+        assertErrorCode(post("/api/templates/dad/generate", token,
+                Map.of("stories", DadTextLib.StoryKeys.ALL, "tone", "TEAR")), "40000");
+        assertErrorCode(post("/api/templates/dad/generate", token,
+                Map.of("stories", List.of(stories.get(0), stories.get(0)), "tone", "TEAR")), "40000");
+    }
+
+    @Test
+    void HARD_FOR_DAD定稿_收信人与样式服务端固定_伪落款与多余字段40000() {
+        String token = login();
+        Map<String, Object> payload = new HashMap<>();
+        payload.put("tone", "TEAR");
+        payload.put("paragraphs", List.of("孩子，爸嘴笨，有些话一直没说出口。",
+                "爸只会问钱够不够，别的话翻来覆去想，也没说出口。"));
+        payload.put("signText", "—— 爸爸");
+        JsonNode card = post("/api/cards", token, cardRequest("HARD_FOR_DAD", payload));
+        assertTrue(card.get("id").asLong() > 0, "响应: " + card);
+        assertEquals("HARD_FOR_DAD", card.get("templateKind").asText());
+        assertEquals("爸爸", card.get("payload").get("recipient").asText(), "收信人服务端恒置");
+        assertEquals("DAD", card.get("payload").get("styleKey").asText());
+        assertEquals("—— 爸爸", card.get("payload").get("signText").asText());
+
+        Map<String, Object> forged = new HashMap<>(payload);
+        forged.put("signText", "—— 伪造落款");
+        assertErrorCode(post("/api/cards", token, cardRequest("HARD_FOR_DAD", forged)), "40000");
+        Map<String, Object> oneSentence = new HashMap<>(payload);
+        oneSentence.put("paragraphs", List.of("孩子，爸嘴笨。"));
+        assertErrorCode(post("/api/cards", token, cardRequest("HARD_FOR_DAD", oneSentence)), "40000");
+        Map<String, Object> withDay = new HashMap<>(payload);
+        withDay.put("dayId", 1L);
+        assertErrorCode(post("/api/cards", token, cardRequest("HARD_FOR_DAD", withDay)), "40000");
+        Map<String, Object> withYears = new HashMap<>(payload);
+        withYears.put("anniversaryYears", 40);
+        assertErrorCode(post("/api/cards", token, cardRequest("HARD_FOR_DAD", withYears)), "40000");
+    }
+
+    @Test
+    void WEDDING_CARD定稿_周年数与称谓按纪念日计算_非纪念日或无年份40000() {
+        String token = login();
+        // 落点取明天:下一个落点年份确定,起始年=该年份-40 → 40 周年「红宝石婚」
+        java.time.LocalDate tomorrow = java.time.LocalDate.now().plusDays(1);
+        int startYear = tomorrow.getYear() - 40;
+        long dayId = post("/api/days", token, Map.of(
+                "relation", "老伴", "kind", "ANNIVERSARY", "calendarType", "SOLAR",
+                "month", tomorrow.getMonthValue(), "day", tomorrow.getDayOfMonth(),
+                "visibility", "PRIVATE", "year", startYear)).get("id").asLong();
+        Map<String, Object> payload = new HashMap<>();
+        payload.put("dayId", dayId);
+        payload.put("blessingText", "往后每一年，都一起慢慢走。");
+        payload.put("styleKey", "SUNSET");
+        JsonNode card = post("/api/cards", token, cardRequest("WEDDING_CARD", payload));
+        assertTrue(card.get("id").asLong() > 0, "响应: " + card);
+        JsonNode saved = card.get("payload");
+        assertEquals("WEDDING", saved.get("styleKey").asText(), "样式服务端固定");
+        assertEquals("老伴", saved.get("relation").asText(), "关系以纪念日为准");
+        assertEquals(40, saved.get("anniversaryYears").asInt());
+        assertEquals("红宝石婚", saved.get("anniversaryTitle").asText());
+        assertEquals("往后每一年，都一起慢慢走。", saved.get("blessingText").asText());
+
+        // 同一天去掉年份 → 40000
+        long noYearId = post("/api/days", token, Map.of(
+                "relation", "老伴", "kind", "ANNIVERSARY", "calendarType", "SOLAR",
+                "month", tomorrow.getMonthValue(), "day", tomorrow.getDayOfMonth(),
+                "visibility", "PRIVATE")).get("id").asLong();
+        Map<String, Object> noYear = new HashMap<>(payload);
+        noYear.put("dayId", noYearId);
+        assertErrorCode(post("/api/cards", token, cardRequest("WEDDING_CARD", noYear)), "40000");
+        // 非纪念日(生日) → 40000
+        long birthdayId = post("/api/days", token, Map.of(
+                "relation", "妈妈", "kind", "BIRTHDAY", "calendarType", "SOLAR",
+                "month", tomorrow.getMonthValue(), "day", tomorrow.getDayOfMonth(),
+                "visibility", "PRIVATE", "year", startYear)).get("id").asLong();
+        Map<String, Object> birthday = new HashMap<>(payload);
+        birthday.put("dayId", birthdayId);
+        assertErrorCode(post("/api/cards", token, cardRequest("WEDDING_CARD", birthday)), "40000");
+        // 请求自带周年数 → 忽略请求值仍以纪念日为准
+        Map<String, Object> forgedYears = new HashMap<>(payload);
+        forgedYears.put("anniversaryYears", 1);
+        JsonNode recomputed = post("/api/cards", token, cardRequest("WEDDING_CARD", forgedYears));
+        assertEquals(40, recomputed.get("payload").get("anniversaryYears").asInt());
     }
 
     @Test

@@ -1,0 +1,76 @@
+<view class="page-wedding-edit">
+  <view class="gen-head">
+    <view class="g-kicker"><text class="g-seal">念</text>结婚纪念日卡</view>
+    <view class="g-title display-font">一起走过的每一年</view>
+    <view class="g-sub">选一个纪念日，自动算出第几周年和称呼</view>
+  </view>
+
+  <view wx:if="{{loading}}" class="w-loading">正在找出您记下的纪念日…</view>
+
+  <view wx:elif="{{loadFailed}}" class="w-empty">
+    <view class="w-mark display-font">念</view>
+    <view class="w-title display-font">纪念日暂时没刷出来</view>
+    <view class="w-sub">网络稍微开了小差，再试一次就好</view>
+    <button class="w-retry" bindtap="load">重新加载</button>
+  </view>
+
+  <view wx:elif="{{!days.length}}" class="w-empty">
+    <view class="w-mark display-font">囍</view>
+    <view class="w-title display-font">{{noYearCount ? '先给纪念日补上年份' : '先记下结婚的日子'}}</view>
+    <view class="w-sub">{{noYearCount ? '有了起始年份，才能算出是第几周年、对应哪种称呼' : '记好以后，每到周年都会提醒您'}}</view>
+    <button class="btn-main w-go" bindtap="goAdd">{{noYearCount ? '去补记年份' : '去记结婚纪念日'}}</button>
+  </view>
+
+  <block wx:else>
+    <view class="form-block">
+      <view class="f-label">哪一个纪念日</view>
+      <view class="pick-chips">
+        <view
+          wx:for="{{days}}"
+          wx:key="id"
+          class="chip {{pickedId === item.id ? 'on' : ''}}"
+          bindtap="pickDay"
+          data-id="{{item.id}}"
+        >{{item.relation}} · {{item.label}}</view>
+      </view>
+
+    <!-- 实时预览:与成品海报同款砖红底 -->
+    <view class="w-preview">
+      <view class="wp-kicker">ANNIVERSARY</view>
+      <view class="wp-emoji">💍</view>
+      <view class="wp-years num-font">{{picked.years}}<text class="wp-unit"> 周年</text></view>
+      <view class="wp-title display-font">{{picked.title || '结婚纪念日'}}</view>
+      <view class="wp-sub">和{{picked.relation}}的第 {{picked.years}} 年 · {{picked.dateText}}</view>
+      <view class="wp-line display-font">{{blessing || '祝福语会写在这里'}}</view>
+    </view>
+
+      <view class="f-label">写一句祝福 <text class="f-small">点一句，或自己写（1-40 字）</text></view>
+      <view class="pick-chips">
+        <view
+          wx:for="{{blessings}}"
+          wx:key="*this"
+          class="chip {{blessing === item ? 'on' : ''}}"
+          bindtap="pickBlessing"
+          data-text="{{item}}"
+        >{{item}}</view>
+      </view>
+      <textarea
+        class="w-input"
+        value="{{blessing}}"
+        maxlength="40"
+        placeholder="写一句想说的话…"
+        bindinput="onBlessInput"
+      ></textarea>
+      <view class="w-count">{{blessLen}}/40</view>
+    </view>
+
+    <view class="next-row">
+      <button class="btn-main" bindtap="make" disabled="{{submitting}}">
+        {{submitting ? '生成中…' : '生成结婚纪念日卡'}}
+      </button>
+    </view>
+  </block>
+</view>
+
+<!-- 海报舞台(canvas 成品图 + 分享面板) -->
+<poster id="poster" bindsharecfg="onShareCfg" />

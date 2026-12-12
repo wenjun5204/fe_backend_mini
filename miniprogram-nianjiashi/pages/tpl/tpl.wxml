@@ -79,7 +79,7 @@
       <view class="pv-hint">{{pv.hint}}</view>
       <view class="sheet-buttons">
         <button class="btn-main pv-go" bindtap="pvGo">{{pv.btnText}}</button>
-        <button class="sheet-cancel" bindtap="pvLater">{{pv.btnLater}}</button>
+        <button class="sheet-cancel pv-fav {{pv.fav ? 'pv-fav-on' : ''}}" bindtap="pvLater">{{pv.btnLater || '先收藏'}}</button>
       </view>
     </view>
   </block>

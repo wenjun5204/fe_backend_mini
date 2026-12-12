@@ -46,20 +46,20 @@ public final class TemplateCatalog {
                             "VIOLET", "家人生日当天，自动提醒你生成专属福卡",
                             List.of("生日当天提醒", "家人可见", "收到的人可回 ❤️"),
                             "2.9 万人已送", "约 1 分钟", "已在你记的日子到期时自动出现")),
-            // 预约态(live=false,主按钮「上线提醒我」);父亲节=6 月第三个周日(2027-06-20,万年历复核)
-            template(TemplateKey.HARD_FOR_DAD, "给爸爸的一句硬话", TemplateCategory.FAMILY, false, 50,
-                    "2027-06-20", "父亲节 👔", null,
+            // v1.10 上线:父亲节=6 月第三个周日(2027-06-20,万年历复核),保留节点日期用于节日提醒;festivalDate 静态随版本滚动更新
+            template(TemplateKey.HARD_FOR_DAD, "给爸爸的一句硬话", TemplateCategory.FAMILY, true, 50,
+                    "2027-06-20", "父亲节 👔", "pages/dad-card-edit/dad-card-edit",
                     preview("FOR DAD", "👔", "爸，这些话我替你说了。",
                             "DAD", "父爱无言，帮你把他没说出口的翻译出来",
                             List.of("父亲节限定", "替你代笔", "一键出海报"),
-                            "2.3 万人想用", "6 月上线", "Father's Day · 6 月第三个周日")),
+                            "2.3 万人已写", "约 2 分钟", "Father's Day · 6 月第三个周日")),
             // 七夕=农历七月初七(公历 2027-08-08;农历节日仅按公历日期标注,不实现农历换算)
-            template(TemplateKey.WEDDING_CARD, "结婚纪念日卡", TemplateCategory.COUPLE, false, 60,
-                    "2027-08-08", "七夕 🌌", null,
+            template(TemplateKey.WEDDING_CARD, "结婚纪念日卡", TemplateCategory.COUPLE, true, 60,
+                    "2027-08-08", "七夕 🌌", "pages/wedding-card-edit/wedding-card-edit",
                     preview("ANNIVERSARY", "💍", "红宝石婚 · 一起走过 40 年。",
                             "WEDDING", "N 周年自动匹配称谓（银婚/金婚/红宝石婚…）",
                             List.of("周年称谓自动配", "双人生日同步", "可印制"),
-                            "1.8 万人想用", "近期上线", "记住结婚日，周年当天自动提醒")));
+                            "1.8 万人已做", "约 1 分钟", "记住结婚日，周年当天自动提醒")));
 
     /** 全量清单(按 sort 升序),每次调用返回新拷贝(响应可变,配置不可变) */
     public static List<TemplateInfo> list() {

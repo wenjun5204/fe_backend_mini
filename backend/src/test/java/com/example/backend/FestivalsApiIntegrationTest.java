@@ -136,7 +136,7 @@ class FestivalsApiIntegrationTest {
         JsonNode hardItem = list.get("items").get(0);
         assertEquals("HARD_FOR_DAD", hardItem.get("templateKey").asText());
         assertEquals("给爸爸的一句硬话", hardItem.get("name").asText());
-        assertFalse(hardItem.get("live").asBoolean(), "预约态模板 live=false");
+        assertTrue(hardItem.get("live").asBoolean(), "v1.10 起已上线,保留节点日期用于节日提醒");
         assertEquals(DADS_DAY, hardItem.get("festivalDate").asText());
         assertEquals("父亲节 👔", hardItem.get("festivalLabel").asText());
         int expectedDays = (int) ChronoUnit.DAYS.between(LocalDate.now(), LocalDate.parse(DADS_DAY));
@@ -204,7 +204,7 @@ class FestivalsApiIntegrationTest {
         assertEquals(7, qixi.get("daysUntil").asInt());
         assertEquals(QIXI, qixi.get("festivalDate").asText());
         assertEquals("🌌", qixi.get("emoji").asText());
-        assertFalse(qixi.get("live").asBoolean());
+        assertTrue(qixi.get("live").asBoolean(), "v1.10 起已上线");
     }
 
     @Test
