@@ -84,6 +84,270 @@ const WEDDING_BLESSINGS = [
   '下一个周年，还想和你一起过。',
 ]
 
+/** 结婚纪念日卡 · 称呼快选(1-12 字) */
+const WEDDING_RELATIONS = ['老伴', '爱人', '老公', '老婆', '爸妈']
+
+/** 结婚周年称谓库(25 条,与后端 AnniversaryTitleLib 1:1 同源) */
+const ANNIVERSARY_TITLES = {
+  1: '纸婚',
+  2: '棉婚',
+  3: '皮婚',
+  4: '花果婚',
+  5: '木婚',
+  6: '铁婚',
+  7: '铜婚',
+  8: '陶婚',
+  9: '柳婚',
+  10: '锡婚',
+  11: '钢婚',
+  12: '丝婚',
+  13: '花边婚',
+  14: '象牙婚',
+  15: '水晶婚',
+  20: '瓷婚',
+  25: '银婚',
+  30: '珍珠婚',
+  35: '珊瑚婚',
+  40: '红宝石婚',
+  45: '蓝宝石婚',
+  50: '金婚',
+  55: '翡翠婚',
+  60: '钻石婚',
+  70: '白金婚',
+}
+
+function anniversaryTitleOf(years) {
+  return ANNIVERSARY_TITLES[Number(years)] || ''
+}
+
+/**
+ * 计算结婚纪念日卡展示的周年数:
+ * - 当年尚未到/就是今天/当年已过 → 当年周年数 (ty - y,至少 1),符合直觉(如 1986.10.18 在 2026 年展示 40 周年·红宝石婚);
+ * - 若跨年且下一个纪念日在 30 天内(如 12 月为来年 1 月纪念日提前做卡)→ 展示即将迎来的下一年周年数 (ty + 1 - y)。
+ */
+function calcAnniversaryYears(year, month, day, now) {
+  const y = Number(year)
+  const m = Number(month)
+  const d = Number(day)
+  if (!y || !m || !d) return 1
+  const today = now ? new Date(now.getTime()) : new Date()
+  today.setHours(12, 0, 0, 0)
+  const ty = today.getFullYear()
+  const nextYearDate = new Date(ty + 1, m - 1, d, 12, 0, 0, 0)
+  const daysToNextYear = Math.round((nextYearDate - today) / 86400000)
+  if (daysToNextYear >= 0 && daysToNextYear <= 30) {
+    return Math.max(1, ty + 1 - y)
+  }
+  return Math.max(1, ty - y)
+}
+
+/** 已随小程序前端发布的全部上线模板制作页(防止远端旧版接口或旧缓存把已上线模板误判为预约态) */
+const LOCAL_LIVE_MAKERS = {
+  LETTER: 'pages/letter-edit/letter-edit',
+  DAYS_CARD: 'pages/days-card-edit/days-card-edit',
+  CAPSULE: 'pages/capsule-edit/capsule-edit',
+  HARD_FOR_DAD: 'pages/dad-card-edit/dad-card-edit',
+  WEDDING_CARD: 'pages/wedding-card-edit/wedding-card-edit',
+}
+
+/** 模板馆完整兜底清单(与后端 TemplateCatalog 1:1 对应,接口异常时保证 6 张模板全部可用) */
+const TPL_DEFAULT_CATALOG = [
+  {
+    key: 'LETTER',
+    name: '给妈妈的感恩信',
+    category: 'FESTIVAL',
+    live: true,
+    sort: 10,
+    festivalDate: '2027-05-09',
+    festivalLabel: '母亲节 🌷',
+    makerPage: 'pages/letter-edit/letter-edit',
+    previewMeta: {
+      kicker: 'A LETTER TO MOM',
+      emoji: '💌',
+      sampleText: '妈，这些年您总给我留饭，我离家以后，您学会了视频…',
+      backgroundKey: 'NIGHT',
+      sub: '根据你选的故事替你代笔，写完直接生成信纸海报',
+      feats: ['选你们的故事', '替你代笔', '逐句可改', '一键出海报'],
+      usedLabel: '12.4 万人已写',
+      durationLabel: '约 3 分钟',
+      freeLabel: '✅ 免费',
+      hint: '母亲节前 3 天做的人最多，现在做正合适',
+    },
+  },
+  {
+    key: 'DAYS_CARD',
+    name: '相伴天数卡',
+    category: 'COUPLE',
+    live: true,
+    sort: 20,
+    festivalDate: null,
+    festivalLabel: null,
+    makerPage: 'pages/days-card-edit/days-card-edit',
+    previewMeta: {
+      kicker: 'DAYS TOGETHER',
+      emoji: '💕',
+      sampleText: '从 2019.10.22 到今天，第 2480 天',
+      backgroundKey: 'SUNSET',
+      sub: '在一起的第 N 天，每天自动 +1，永不过期',
+      feats: ['三种渐变样式', '数字每天 +1', '扫码可看'],
+      usedLabel: '8.1 万人已做',
+      durationLabel: '约 1 分钟',
+      freeLabel: '✅ 免费',
+      hint: '情侣和已婚的最爱，发朋友圈自带话题',
+    },
+  },
+  {
+    key: 'CAPSULE',
+    name: '时光胶囊邀请函',
+    category: 'FUN',
+    live: true,
+    sort: 30,
+    festivalDate: null,
+    festivalLabel: null,
+    makerPage: 'pages/capsule-edit/capsule-edit',
+    previewMeta: {
+      kicker: 'TIME CAPSULE',
+      emoji: '⏳',
+      sampleText: '这里面有一句话，和一张你等着看的照片。',
+      backgroundKey: 'MINT',
+      sub: '写一段话 + 放一张照片，封存到指定日子，生成开箱邀请函',
+      feats: ['指定开箱日', '邀请 TA 扫码', '开箱日自动提醒'],
+      usedLabel: '3.6 万人埋下了',
+      durationLabel: '约 2 分钟',
+      freeLabel: '✅ 免费',
+      hint: '埋下的那天起，TA 就有了一个盼头',
+    },
+  },
+  {
+    key: 'BIRTHDAY_CARD',
+    name: '生日福卡',
+    category: 'FAMILY',
+    live: true,
+    sort: 40,
+    festivalDate: null,
+    festivalLabel: null,
+    makerPage: null,
+    previewMeta: {
+      kicker: 'HAPPY BIRTHDAY',
+      emoji: '🎂',
+      sampleText: '祝妈妈生日快乐，天天都有好心情。',
+      backgroundKey: 'VIOLET',
+      sub: '家人生日当天，自动提醒你生成专属福卡',
+      feats: ['生日当天提醒', '家人可见', '收到的人可回 ❤️'],
+      usedLabel: '2.9 万人已送',
+      durationLabel: '约 1 分钟',
+      freeLabel: '✅ 免费',
+      hint: '选一个记下的生日，随时能做专属福卡',
+    },
+  },
+  {
+    key: 'HARD_FOR_DAD',
+    name: '给爸爸的一句硬话',
+    category: 'FAMILY',
+    live: true,
+    sort: 50,
+    festivalDate: '2027-06-20',
+    festivalLabel: '父亲节 👔',
+    makerPage: 'pages/dad-card-edit/dad-card-edit',
+    previewMeta: {
+      kicker: 'FOR DAD',
+      emoji: '👔',
+      sampleText: '爸，这些话我替你说了。',
+      backgroundKey: 'DAD',
+      sub: '父爱无言，帮你把他没说出口的翻译出来',
+      feats: ['父亲节限定', '替你代笔', '一键出海报'],
+      usedLabel: '2.3 万人已写',
+      durationLabel: '约 2 分钟',
+      freeLabel: '✅ 免费',
+      hint: '替爸爸把心里的话说出来，随时能送给他',
+    },
+  },
+  {
+    key: 'WEDDING_CARD',
+    name: '结婚纪念日卡',
+    category: 'COUPLE',
+    live: true,
+    sort: 60,
+    festivalDate: '2027-08-08',
+    festivalLabel: '七夕 🌌',
+    makerPage: 'pages/wedding-card-edit/wedding-card-edit',
+    previewMeta: {
+      kicker: 'ANNIVERSARY',
+      emoji: '💍',
+      sampleText: '红宝石婚 · 一起走过 40 年。',
+      backgroundKey: 'WEDDING',
+      sub: 'N 周年自动匹配称谓（银婚/金婚/红宝石婚…）',
+      feats: ['周年称谓自动配', '可直选或填日期', '一键出海报'],
+      usedLabel: '1.8 万人已做',
+      durationLabel: '约 1 分钟',
+      freeLabel: '✅ 免费',
+      hint: '记住结婚日，周年当天自动提醒',
+    },
+  },
+]
+
+/** 「给爸爸的一句硬话」本地兜底文案(与后端 DadTextLib 同源;仅当远端尚未发版该接口时无缝兜底) */
+const DAD_LOCAL_OPENINGS = [
+  '孩子，爸嘴笨，有些话一直没说出口。',
+  '孩子，这些话爸在心里记了很久。',
+]
+const DAD_LOCAL_STORIES = {
+  他总说家里都好不用惦记: [
+    '爸总跟你们说家里都好，其实是怕你们分心。',
+    '电话里那句「都好」，是爸不想让你们担心。',
+  ],
+  送我上车他一句话不说: [
+    '每次送你们上车，爸不说话，是怕一开口就想留人。',
+    '爸站在车窗外不说话，回去的路要走很久。',
+  ],
+  好东西他从来舍不得用: [
+    '你们买回来的东西，爸都收着，想你们的时候拿出来看看。',
+    '不是爸不爱用，是觉得你们挣钱不容易。',
+  ],
+  我打电话他只问钱够不够: [
+    '爸只会问钱够不够，别的话翻来覆去想，也没说出口。',
+    '问钱，是爸唯一学会的关心人的办法。',
+  ],
+  他偷偷学会用手机看我的动态: [
+    '爸学着用手机，就为了看看你们最近过得怎么样。',
+    '你们发的每一条，爸都看过，只是从来不点赞。',
+  ],
+}
+const DAD_LOCAL_CLOSINGS = {
+  TEAR: [
+    '爸不说想你们，可每次你们回家，爸都高兴得睡不着。',
+    '往后的日子，爸不催你们，只盼你们平平安安。',
+  ],
+  FUN: [
+    '行了，就说这么多，电话费挺贵的，回家吃饭。',
+    '爸的关心就到这儿，下次回来给你们做拿手菜。',
+  ],
+  CALM: [
+    '爸没什么要求，你们把自己的日子过好就行。',
+    '家里有爸在，你们在外照顾好自己。',
+  ],
+}
+
+function buildLocalDadLetter(stories, tone) {
+  const picked = Array.isArray(stories) && stories.length ? stories.slice(0, 3) : [DAD_STORIES[0]]
+  const paragraphs = [
+    { variants: DAD_LOCAL_OPENINGS, selected: DAD_LOCAL_OPENINGS[0] },
+  ]
+  picked.forEach((key) => {
+    const vars = DAD_LOCAL_STORIES[key]
+    if (vars && vars.length) {
+      paragraphs.push({ variants: vars, selected: vars[0] })
+    }
+  })
+  const closeVars = DAD_LOCAL_CLOSINGS[tone] || DAD_LOCAL_CLOSINGS.TEAR
+  paragraphs.push({ variants: closeVars, selected: closeVars[0] })
+  return {
+    source: 'LOCAL_FALLBACK',
+    paragraphs,
+    signText: '—— 爸爸',
+  }
+}
+
 /** 模板分类 Tab(契约 TemplateCategory) */
 const CATEGORY_TABS = [
   { key: '', name: '全部' },
@@ -185,7 +449,7 @@ function isMadeToday(kind) {
 // ===== 模板收藏(前端本地 storage,模板馆与「我的」共用一源) =====
 
 const TPL_FAV_KEY = 'njs_tpl_fav'
-const TPL_CACHE_KEY = 'njs_templates'
+const TPL_CACHE_KEY = 'njs_templates_v2'
 
 /** 兜底元信息:兼容历史只存了 {name, t} 的本地收藏记录 */
 const TPL_FALLBACK_META = {
@@ -302,13 +566,24 @@ function listTplFavs() {
       const cached = cachedByKey[key]
       const cm = (cached && cached.previewMeta) || {}
       const fb = TPL_FALLBACK_META[key] || {}
+      const localMaker = LOCAL_LIVE_MAKERS[key] || ''
+      const locallyLive = !!localMaker || key === 'BIRTHDAY_CARD'
       return {
         key,
         name: (cached && cached.name) || saved.name || fb.name || KIND_LABEL[key] || '收藏模板',
         emoji: cm.emoji || saved.emoji || fb.emoji || '💌',
         sub: cm.sub || saved.sub || fb.sub || '',
-        makerPage: cached ? cached.makerPage || '' : saved.makerPage !== undefined ? saved.makerPage : fb.makerPage || '',
-        live: cached ? !!cached.live : saved.live !== undefined ? !!saved.live : fb.live !== false,
+        makerPage:
+          (cached && cached.makerPage) ||
+          localMaker ||
+          (saved.makerPage !== undefined ? saved.makerPage : fb.makerPage || ''),
+        live: locallyLive
+          ? true
+          : cached
+          ? !!cached.live
+          : saved.live !== undefined
+          ? !!saved.live
+          : fb.live !== false,
         t: Number(saved.t) || 0,
       }
     })
@@ -328,17 +603,25 @@ module.exports = {
   COVER_HINTS,
   DAD_STORIES,
   WEDDING_BLESSINGS,
+  WEDDING_RELATIONS,
+  ANNIVERSARY_TITLES,
+  LOCAL_LIVE_MAKERS,
+  TPL_DEFAULT_CATALOG,
   KIND_LABEL,
   CATEGORY_TABS,
   BG_CLASS,
   POSTER_GRADS,
   TPL_FAV_KEY,
+  TPL_CACHE_KEY,
   pad2,
   fmtDot,
   todayStr,
   daysTogetherOf,
   daysUntilOf,
   festivalCountdown,
+  anniversaryTitleOf,
+  calcAnniversaryYears,
+  buildLocalDadLetter,
   markMadeToday,
   isMadeToday,
   readTplFavMap,

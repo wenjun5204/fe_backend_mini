@@ -14,12 +14,21 @@ const fam = require('../../utils/api-family')
 const {
   CATEGORY_TABS,
   BG_CLASS,
+  LOCAL_LIVE_MAKERS,
+  TPL_DEFAULT_CATALOG,
+  TPL_CACHE_KEY,
   readTplFavMap,
   toggleTplFav,
 } = require('../../utils/cards-data')
 
-const CACHE_KEY = 'njs_templates'
+const LEGACY_CACHE_KEY = 'njs_templates'
+const CACHE_KEY = TPL_CACHE_KEY
 const CACHE_TTL = 10 * 60 * 1000
+
+const DEFAULT_BY_KEY = {}
+TPL_DEFAULT_CATALOG.forEach((item) => {
+  DEFAULT_BY_KEY[item.key] = item
+})
 
 /** 距节日天数(负数=已过;仅 due 拉取失败时的本地回落算法) */
 function daysTo(dateStr) {
@@ -30,18 +39,44 @@ function daysTo(dateStr) {
   return Math.round((d - t) / 86400000)
 }
 
-/** TemplateInfo → 展示视图(字段全来自接口,不在前端写死模板名/文案) */
+/** 合并服务端清单与前端内置上线模板(防止旧版后端/旧缓存把已发布模板显示成未上线预约态) */
+function normalizeCatalog(items) {
+  const list = Array.isArray(items) && items.length ? items.slice() : []
+  const seen = {}
+  list.forEach((t) => {
+    if (t && t.key) seen[t.key] = true
+  })
+  TPL_DEFAULT_CATALOG.forEach((def) => {
+    if (!seen[def.key]) {
+      list.push(def)
+    }
+  })
+  return list.sort((a, b) => (Number(a.sort) || 999) - (Number(b.sort) || 999))
+}
+
+/** TemplateInfo → 展示视图(若前端已内置对应制作页,自动升级为已上线可用态) */
 function tplView(t) {
-  const m = t.previewMeta || {}
+  const def = DEFAULT_BY_KEY[t.key] || {}
+  const defMeta = def.previewMeta || {}
+  const rawMeta = t.previewMeta || {}
+  const localMaker = LOCAL_LIVE_MAKERS[t.key] || ''
+  const locallyLive = !!localMaker || t.key === 'BIRTHDAY_CARD'
+  const upgradedFromStale = !t.live && locallyLive
+  const m = upgradedFromStale
+    ? Object.assign({}, rawMeta, defMeta)
+    : Object.assign({}, defMeta, rawMeta)
+  const live = locallyLive ? true : !!t.live
+  const makerPage = t.makerPage || localMaker || ''
+  const festivalLabel = t.festivalLabel || def.festivalLabel || ''
   return {
     key: t.key,
-    name: t.name,
-    category: t.category,
-    live: !!t.live,
-    makerPage: t.makerPage || '',
-    festivalDate: t.festivalDate || '',
-    festivalLabel: t.festivalLabel || '',
-    festivalName: stripEmoji(t.festivalLabel || ''),
+    name: t.name || def.name || '',
+    category: t.category || def.category || 'FAMILY',
+    live,
+    makerPage,
+    festivalDate: t.festivalDate || def.festivalDate || '',
+    festivalLabel,
+    festivalName: stripEmoji(festivalLabel),
     countText: '',
     bgClass: BG_CLASS[m.backgroundKey] || 'bg-night',
     emoji: m.emoji || '💌',
@@ -81,6 +116,11 @@ Page({
 
   onLoad(options) {
     this._pendingOpenKey = options && options.open ? String(options.open) : ''
+    try {
+      wx.removeStorageSync(LEGACY_CACHE_KEY)
+    } catch (e) {
+      // 清理旧缓存失败不阻断
+    }
   },
 
   onShow() {
@@ -90,6 +130,7 @@ Page({
   onPullDownRefresh() {
     try {
       wx.removeStorageSync(CACHE_KEY)
+      wx.removeStorageSync(LEGACY_CACHE_KEY)
     } catch (e) {
       // 清缓存失败也照常重拉
     }
@@ -103,24 +144,29 @@ Page({
         const cached = this.readCache()
         const tplPromise = cached
           ? Promise.resolve(cached)
-          : listTemplates().then((res) => {
-              const items = (res && res.items) || []
-              this.writeCache(items)
-              return items
-            })
+          : listTemplates()
+              .then((res) => {
+                const items = (res && res.items) || []
+                if (items.length) {
+                  this.writeCache(items)
+                  return items
+                }
+                return TPL_DEFAULT_CATALOG
+              })
+              .catch(() => TPL_DEFAULT_CATALOG)
         // 模板走 10 分钟缓存;到期清单与我的预约每次实时(便宜且天天变)
         return Promise.all([
           tplPromise,
           fam.listDueFestivals().catch(() => null),
           fam.listMyReservations().catch(() => null),
         ]).then(([items, due, mine]) => {
-          this.applyItems(items, due, mine)
+          this.applyItems(normalizeCatalog(items), due, mine)
           wx.stopPullDownRefresh()
         })
       })
       .catch(() => {
+        this.applyItems(TPL_DEFAULT_CATALOG, null, null)
         wx.stopPullDownRefresh()
-        this.setData({ loading: false })
       })
   },
 

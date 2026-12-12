@@ -1,6 +1,6 @@
 /* 结婚纪念日卡编辑页 · 时光手账风格 */
 .page-wedding-edit {
-  padding: 20rpx 0 calc(200rpx + env(safe-area-inset-bottom));
+  padding: 20rpx 0 calc(210rpx + env(safe-area-inset-bottom));
 }
 
 /* 扉页眉签 */
@@ -48,21 +48,173 @@
   line-height: 1.6;
 }
 
+/* 双模式横排切换(浅底细彩线,克制清新) */
+.mode-seg {
+  display: flex;
+  gap: 12rpx;
+  margin: 24rpx 32rpx 0;
+  padding: 8rpx;
+  border-radius: 24rpx;
+  background: rgba(255, 255, 255, 0.85);
+  border: 1rpx solid var(--line);
+}
+.mode-btn {
+  flex: 1;
+  text-align: center;
+  padding: 18rpx 12rpx;
+  border-radius: 18rpx;
+  font-size: 28rpx;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+.mode-btn.on {
+  background: rgba(199, 85, 78, 0.1);
+  color: var(--rose-deep);
+  font-weight: 700;
+}
+
+/* 缺年份补记轻提示条 */
+.w-nudge {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+  margin: 20rpx 32rpx 0;
+  padding: 20rpx 24rpx;
+  border-radius: 22rpx;
+  background: rgba(199, 85, 78, 0.06);
+  border: 1rpx solid rgba(199, 85, 78, 0.16);
+}
+.wn-text {
+  flex: 1;
+  font-size: 25rpx;
+  color: var(--ink-2);
+  line-height: 1.5;
+}
+.wn-link {
+  flex-shrink: 0;
+  font-size: 25rpx;
+  font-weight: 700;
+  color: var(--rose-deep);
+}
+
 .form-block {
   padding: 8rpx 32rpx 0;
 }
 
-/* 祝福语输入 */
-.w-input {
-  width: 100%;
-  box-sizing: border-box;
-  min-height: 140rpx;
-  margin-top: 20rpx;
+/* 自定义称呼输入 */
+.rel-input {
+  margin-top: 16rpx;
+  height: 88rpx;
+  padding: 0 26rpx;
+  border: 2rpx solid var(--line-strong);
+  border-radius: 22rpx;
+  background: rgba(255, 255, 255, 0.94);
+  font-size: 30rpx;
+  color: var(--ink);
+}
+
+/* 结婚日期选择栏 */
+.date-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 16rpx;
   padding: 24rpx 28rpx;
   border: 2rpx solid var(--line-strong);
   border-radius: 24rpx;
-  background: rgba(255, 255, 255, 0.92);
-  font-size: 31rpx;
+  background: rgba(255, 255, 255, 0.94);
+}
+.db-main {
+  display: flex;
+  flex-direction: column;
+  gap: 6rpx;
+}
+.db-date {
+  font-size: 36rpx;
+  font-weight: 700;
+  color: var(--ink);
+}
+.db-meta {
+  font-size: 25rpx;
+  color: var(--rose-deep);
+  font-weight: 600;
+}
+.db-act {
+  padding: 10rpx 22rpx;
+  border-radius: 999rpx;
+  background: rgba(199, 85, 78, 0.08);
+  color: var(--rose-deep);
+  font-size: 25rpx;
+  font-weight: 700;
+}
+
+/* 顺便记进纪念日开关行 */
+.save-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20rpx;
+  margin-top: 20rpx;
+  padding: 22rpx 26rpx;
+  border-radius: 24rpx;
+  background: rgba(255, 255, 255, 0.88);
+  border: 1rpx solid var(--line);
+}
+.sr-text {
+  flex: 1;
+}
+.sr-title {
+  font-size: 29rpx;
+  font-weight: 700;
+  color: var(--ink);
+}
+.sr-sub {
+  margin-top: 4rpx;
+  font-size: 24rpx;
+  color: var(--ink-3);
+}
+
+/* 祝福语长句选项(view 展示行,不塞原生 button) */
+.wish-chips {
+  display: flex;
+  flex-direction: column;
+  gap: 14rpx;
+  margin-top: 16rpx;
+}
+.wish-chip {
+  padding: 20rpx 24rpx;
+  border-radius: 20rpx;
+  border: 2rpx solid var(--line);
+  background: rgba(255, 255, 255, 0.9);
+  font-size: 28rpx;
+  color: var(--ink);
+  line-height: 1.5;
+}
+.wish-chip.on {
+  border-color: var(--rose);
+  background: rgba(199, 85, 78, 0.06);
+  color: var(--rose-deep);
+  font-weight: 600;
+}
+
+/* 祝福语输入 */
+.w-edit-label {
+  margin-top: 22rpx;
+  font-size: 24rpx;
+  color: var(--ink-3);
+  font-weight: 600;
+}
+.w-input {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 132rpx;
+  margin-top: 10rpx;
+  padding: 22rpx 26rpx;
+  border: 2rpx solid var(--line-strong);
+  border-radius: 22rpx;
+  background: #fffdf8;
+  font-size: 30rpx;
   color: var(--ink);
   line-height: 1.65;
 }
@@ -73,11 +225,11 @@
   color: var(--ink-3);
 }
 
-/* 实时预览卡(砖红,与成品海报同款) */
+/* 实时预览卡(砖红,与成品海报同款;已放在 form-block 内,水平贴齐表单) */
 .w-preview {
   position: relative;
   overflow: hidden;
-  margin: 34rpx 32rpx 0;
+  margin: 34rpx 0 0;
   padding: 40rpx 36rpx 38rpx;
   border-radius: 34rpx;
   text-align: center;
@@ -87,21 +239,21 @@
 }
 .wp-kicker {
   display: inline-block;
-  padding: 6rpx 20rpx;
+  padding: 6rpx 22rpx;
   border-radius: 999rpx;
-  background: rgba(255, 255, 255, 0.16);
+  background: rgba(66, 24, 20, 0.3);
   font-size: 22rpx;
   letter-spacing: 4rpx;
-  color: #fff8e8;
+  color: #fff7e6;
   font-weight: 700;
 }
 .wp-emoji {
-  font-size: 84rpx;
+  font-size: 80rpx;
   line-height: 1.2;
   margin-top: 14rpx;
 }
 .wp-years {
-  font-size: 150rpx;
+  font-size: 144rpx;
   font-weight: 700;
   line-height: 1.05;
   color: #fff2c9;
@@ -113,7 +265,7 @@
   color: rgba(255, 255, 255, 0.94);
 }
 .wp-title {
-  font-size: 58rpx;
+  font-size: 56rpx;
   font-weight: 700;
   margin-top: 4rpx;
   color: #ffffff;
@@ -133,60 +285,12 @@
   word-break: break-all;
 }
 
-/* 加载 / 空态 / 重试 */
+/* 加载态 */
 .w-loading {
   padding: 80rpx 0;
   text-align: center;
   color: var(--ink-3);
   font-size: 29rpx;
-}
-.w-empty {
-  margin: 32rpx 32rpx 0;
-  padding: 56rpx 36rpx 48rpx;
-  border: 1rpx solid var(--line);
-  border-radius: 32rpx;
-  background: rgba(255, 255, 255, 0.92);
-  text-align: center;
-}
-.w-mark {
-  width: 104rpx;
-  height: 104rpx;
-  margin: 0 auto;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 28rpx;
-  background: #f8ebe6;
-  color: var(--rose-deep);
-  font-size: 48rpx;
-  transform: rotate(-4deg);
-}
-.w-title {
-  margin-top: 26rpx;
-  font-size: 38rpx;
-  font-weight: 700;
-  color: var(--ink);
-}
-.w-sub {
-  margin-top: 12rpx;
-  color: var(--ink-2);
-  font-size: 27rpx;
-  line-height: 1.7;
-}
-.w-go {
-  margin-top: 36rpx;
-  width: 100%;
-}
-.w-retry {
-  margin: 32rpx auto 0;
-  width: 280rpx;
-  min-height: 84rpx;
-  line-height: 84rpx;
-  border-radius: 999rpx;
-  background: var(--pine-soft);
-  color: var(--pine);
-  font-size: 28rpx;
-  font-weight: 700;
 }
 
 /* 底部主按钮(吸底) */

@@ -181,9 +181,11 @@ function requestViaCloud(path, options) {
       method: options.method || 'GET',
       data: options.data,
       header,
-      success: (res) => handleResponse(res, path, resolve, reject),
+      success: (res) => handleResponse(res, path, resolve, reject, options),
       fail: () => {
-        toastError('网络不太好,请您稍后再试')
+        if (!options.silent) {
+          toastError('网络不太好,请您稍后再试')
+        }
         reject(new Error('network error'))
       },
     })
@@ -203,9 +205,11 @@ function requestViaHttp(path, options) {
       method: options.method || 'GET',
       data: options.data,
       header,
-      success: (res) => handleResponse(res, path, resolve, reject),
+      success: (res) => handleResponse(res, path, resolve, reject, options),
       fail: () => {
-        toastError('网络不太好,请您稍后再试')
+        if (!options.silent) {
+          toastError('网络不太好,请您稍后再试')
+        }
         reject(new Error('network error'))
       },
     })
@@ -213,7 +217,8 @@ function requestViaHttp(path, options) {
 }
 
 /** 两个通道的响应结构一致(wx.request 与 callContainer 均返回 statusCode/data) */
-function handleResponse(res, path, resolve, reject) {
+function handleResponse(res, path, resolve, reject, options) {
+  const silent = !!(options && options.silent)
   if (res.statusCode >= 200 && res.statusCode < 300) {
     const body = res.data
     // 统一错误结构 {code, message}
@@ -225,7 +230,9 @@ function handleResponse(res, path, resolve, reject) {
         reject(err)
         return
       }
-      toastError(body.message || '服务开小差了,请您稍后再试')
+      if (!silent) {
+        toastError(body.message || '服务开小差了,请您稍后再试')
+      }
       reject(err)
       return
     }
@@ -241,7 +248,9 @@ function handleResponse(res, path, resolve, reject) {
       service: USE_CLOUD ? SERVICE_NAME : undefined,
       body: res.data,
     })
-    toastError('服务开小差了,请您稍后再试')
+    if (!silent) {
+      toastError('服务开小差了,请您稍后再试')
+    }
     reject(new Error('HTTP ' + res.statusCode))
   }
 }

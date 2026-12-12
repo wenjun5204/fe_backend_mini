@@ -28,8 +28,8 @@ function generateLetter(data) {
  * POST /api/templates/dad/generate body=DadGenerateRequest{stories,tone}
  * → 结构同感恩信生成;与感恩信共用每日 5 次频控(40300)
  */
-function generateDad(data) {
-  return request('/api/templates/dad/generate', { method: 'POST', data })
+function generateDad(data, opts) {
+  return request('/api/templates/dad/generate', Object.assign({ method: 'POST', data }, opts || {}))
 }
 
 // ===== cards tag =====
@@ -44,8 +44,8 @@ function listMyCards() {
  * → MadeCard{id,templateKind,payload,totalHearts,...};payload 按 kind 异构,
  * LETTER 强制 styleKey=NIGHT、DAYS_CARD styleKey∈{SUNSET,NIGHT,MINT}、CAPSULE 强制 MINT
  */
-function createCard(data) {
-  return request('/api/cards', { method: 'POST', data })
+function createCard(data, opts) {
+  return request('/api/cards', Object.assign({ method: 'POST', data }, opts || {}))
 }
 
 /** GET /api/cards/{id} → MadeCard(完整 payload;本人否则 40400) */

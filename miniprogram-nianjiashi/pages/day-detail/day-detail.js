@@ -81,8 +81,7 @@ Page({
     })
   },
 
-  /* 做卡片:按 kind 分流(设计 v2.2 §2.2)——BIRTHDAY→生日福卡(无时间门控,随时可做)、
-   * TOGETHER→相伴天数卡、其余→模板馆引导 */
+  /* 做卡片:按 kind 分流——BIRTHDAY→生日福卡、ANNIVERSARY→结婚纪念日卡、TOGETHER→相伴天数卡 */
   makeCard() {
     const r = this.data.r
     if (!r) return
@@ -90,12 +89,15 @@ Page({
       wx.navigateTo({ url: '/pages/birthday-card-edit/birthday-card-edit?dayId=' + r.id })
       return
     }
+    if (r.isAnniversary) {
+      wx.navigateTo({ url: '/pages/wedding-card-edit/wedding-card-edit?dayId=' + r.id })
+      return
+    }
     if (r.isTogether) {
       wx.navigateTo({ url: '/pages/days-card-edit/days-card-edit' })
       return
     }
-    wx.showToast({ title: '这类日子的卡片在模板馆，先去逛逛', icon: 'none', duration: 2200 })
-    setTimeout(() => wx.navigateTo({ url: '/pages/tpl/tpl' }), 900)
+    wx.navigateTo({ url: '/pages/tpl/tpl' })
   },
 
   /** 查该日子当天的排班情况(失败静默降级为未排班引导) */

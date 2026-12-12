@@ -9,7 +9,12 @@
  * 页面混入 utils/share.js 的 posterPageShare():海报组件 sharecfg 事件落地转发配置
  */
 const api = require('../../utils/api-cards')
-const { markMadeToday, STORIES, DAD_STORIES } = require('../../utils/cards-data')
+const {
+  markMadeToday,
+  STORIES,
+  DAD_STORIES,
+  buildLocalDadLetter,
+} = require('../../utils/cards-data')
 const { posterPageShare } = require('../../utils/share')
 
 const DRAFT_KEY = 'njs_letter_req'
@@ -104,15 +109,27 @@ Page(
           setTimeout(resolve, MIN_LOADING)
         })
         const draft = this.data.req
-        const request = this._isDad ? api.generateDad(draft) : api.generateLetter(draft)
+        const request = this._isDad
+          ? api.generateDad(draft, { silent: true })
+          : api.generateLetter(draft)
         request
           .then((res) => {
             Promise.all([Promise.resolve(res), minWait]).then(([r]) => {
               this.applyLetter(r)
             })
           })
-          .catch(() => {
-            // 40300 频控/网络错误:网络层已 toast,此处回到可重试态
+          .catch((err) => {
+            if (this._isDad && (!err || err.code !== '40300')) {
+              const fallback = buildLocalDadLetter(draft.stories, draft.tone)
+              Promise.all([Promise.resolve(fallback), minWait]).then(([r]) => {
+                this.applyLetter(r)
+              })
+              return
+            }
+            if (this._isDad && err && err.code === '40300') {
+              wx.showToast({ title: err.message || '今天已经写了好几封，明天再来', icon: 'none' })
+            }
+            // 40300 频控/网络错误:回到可重试态
             setTimeout(() => {
               this.stopLoading()
               this.setData({ failed: true })
@@ -168,15 +185,19 @@ Page(
           signText: this.data.signText,
           styleKey: isDad ? 'DAD' : 'NIGHT',
         }
+        const kind = isDad ? 'HARD_FOR_DAD' : 'LETTER'
+        const localCard = { templateKind: kind, payload }
         api
-          .createCard({ templateKind: isDad ? 'HARD_FOR_DAD' : 'LETTER', payload })
+          .createCard({ templateKind: kind, payload }, isDad ? { silent: true } : undefined)
           .then((card) => {
-            const kind = this._isDad ? 'HARD_FOR_DAD' : 'LETTER'
-            const full = card && card.payload ? card : { templateKind: kind, payload }
-            return Promise.all([full, api.shareCard(card.id)])
+            const full = card && card.payload ? card : localCard
+            return api
+              .shareCard(card.id)
+              .catch(() => null)
+              .then((share) => [full, share])
           })
           .then(([card, share]) => {
-            markMadeToday(this._isDad ? 'HARD_FOR_DAD' : 'LETTER')
+            markMadeToday(kind)
             this.setData({ submitting: false })
             const poster = this.selectComponent('#poster')
             if (poster) {
@@ -184,6 +205,15 @@ Page(
             }
           })
           .catch(() => {
+            if (isDad) {
+              markMadeToday(kind)
+              this.setData({ submitting: false })
+              const poster = this.selectComponent('#poster')
+              if (poster) {
+                poster.draw(localCard, null)
+              }
+              return
+            }
             this.setData({ submitting: false })
           })
       },

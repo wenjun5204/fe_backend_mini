@@ -33,7 +33,7 @@
   </view>
 
   <view class="dt-primary-action">
-    <button class="btn-main" bindtap="makeCard">{{r.isBirthday ? '做一张生日福卡' : '做一张心意卡片'}}</button>
+    <button class="btn-main" bindtap="makeCard">{{r.isBirthday ? '做一张生日福卡' : r.isAnniversary ? '做一张结婚纪念日卡' : r.isTogether ? '做一张相伴天数卡' : '做一张心意卡片'}}</button>
   </view>
   <view class="dt-actions">
     <button wx:if="{{!r.isTogether}}" class="dt-btn" bindtap="addToPhoneCalendar">加手机日历</button>

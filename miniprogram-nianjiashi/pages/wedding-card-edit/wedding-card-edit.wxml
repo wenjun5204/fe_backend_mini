@@ -2,58 +2,120 @@
   <view class="gen-head">
     <view class="g-kicker"><text class="g-seal">念</text>结婚纪念日卡</view>
     <view class="g-title display-font">一起走过的每一年</view>
-    <view class="g-sub">选一个纪念日，自动算出第几周年和称呼</view>
+    <view class="g-sub">选已记下的纪念日，或直接填个结婚日期，自动算出第几周年和婚龄称呼</view>
   </view>
 
-  <view wx:if="{{loading}}" class="w-loading">正在找出您记下的纪念日…</view>
-
-  <view wx:elif="{{loadFailed}}" class="w-empty">
-    <view class="w-mark display-font">念</view>
-    <view class="w-title display-font">纪念日暂时没刷出来</view>
-    <view class="w-sub">网络稍微开了小差，再试一次就好</view>
-    <button class="w-retry" bindtap="load">重新加载</button>
-  </view>
-
-  <view wx:elif="{{!days.length}}" class="w-empty">
-    <view class="w-mark display-font">囍</view>
-    <view class="w-title display-font">{{noYearCount ? '先给纪念日补上年份' : '先记下结婚的日子'}}</view>
-    <view class="w-sub">{{noYearCount ? '有了起始年份，才能算出是第几周年、对应哪种称呼' : '记好以后，每到周年都会提醒您'}}</view>
-    <button class="btn-main w-go" bindtap="goAdd">{{noYearCount ? '去补记年份' : '去记结婚纪念日'}}</button>
-  </view>
+  <view wx:if="{{loading}}" class="w-loading">正在准备纪念日卡片…</view>
 
   <block wx:else>
-    <view class="form-block">
-      <view class="f-label">哪一个纪念日</view>
-      <view class="pick-chips">
-        <view
-          wx:for="{{days}}"
-          wx:key="id"
-          class="chip {{pickedId === item.id ? 'on' : ''}}"
-          bindtap="pickDay"
-          data-id="{{item.id}}"
-        >{{item.relation}} · {{item.label}}</view>
-      </view>
-
-    <!-- 实时预览:与成品海报同款砖红底 -->
-    <view class="w-preview">
-      <view class="wp-kicker">ANNIVERSARY</view>
-      <view class="wp-emoji">💍</view>
-      <view class="wp-years num-font">{{picked.years}}<text class="wp-unit"> 周年</text></view>
-      <view class="wp-title display-font">{{picked.title || '结婚纪念日'}}</view>
-      <view class="wp-sub">和{{picked.relation}}的第 {{picked.years}} 年 · {{picked.dateText}}</view>
-      <view class="wp-line display-font">{{blessing || '祝福语会写在这里'}}</view>
+    <!-- 有已存纪念日时提供横排双模式切换;没有时直入「直接填日期」,零门槛可用 -->
+    <view wx:if="{{days.length}}" class="mode-seg">
+      <view
+        class="mode-btn {{mode === 'saved' ? 'on' : ''}}"
+        data-mode="saved"
+        bindtap="switchMode"
+      >从我的纪念日选</view>
+      <view
+        class="mode-btn {{mode === 'custom' ? 'on' : ''}}"
+        data-mode="custom"
+        bindtap="switchMode"
+      >直接填日期做</view>
     </view>
 
+    <!-- 有纪念日缺少起始年份时给温和一键补记引导(不阻塞当前制卡) -->
+    <view wx:if="{{noYearCount}}" class="w-nudge" bindtap="goFixYear">
+      <view class="wn-text">有 {{noYearCount}} 个纪念日未填年份，补上可自动算周年</view>
+      <text class="wn-link">去补记 →</text>
+    </view>
+
+    <view class="form-block">
+      <!-- 模式一:从我的纪念日选 -->
+      <block wx:if="{{mode === 'saved' && days.length}}">
+        <view class="f-label">哪一个纪念日</view>
+        <view class="pick-chips">
+          <view
+            wx:for="{{days}}"
+            wx:key="id"
+            class="chip {{pickedId === item.id ? 'on' : ''}}"
+            bindtap="pickDay"
+            data-id="{{item.id}}"
+          >{{item.relation}} · {{item.label}}</view>
+        </view>
+      </block>
+
+      <!-- 模式二:直接填称呼 + 结婚日期 -->
+      <block wx:else>
+        <view class="f-label">写给谁的纪念日</view>
+        <view class="pick-chips">
+          <view
+            wx:for="{{relationChips}}"
+            wx:key="*this"
+            class="chip {{!isCustomRel && relation === item ? 'on' : ''}}"
+            data-rel="{{item}}"
+            bindtap="pickRelation"
+          >{{item}}</view>
+          <view
+            class="chip {{isCustomRel ? 'on' : ''}}"
+            data-rel="__custom__"
+            bindtap="pickRelation"
+          >自定义</view>
+        </view>
+        <input
+          wx:if="{{isCustomRel}}"
+          class="rel-input"
+          value="{{customRel}}"
+          maxlength="12"
+          placeholder="输入称呼（如：爸爸妈妈、亲爱的）"
+          bindinput="onCustomRelInput"
+        />
+
+        <view class="f-label">结婚日期 <text class="f-small">自动换算第几周年</text></view>
+        <picker
+          mode="date"
+          value="{{weddingDate}}"
+          start="1950-01-01"
+          end="{{today}}"
+          bindchange="onDateChange"
+        >
+          <view class="date-bar">
+            <view class="db-main">
+              <text class="db-date num-font">{{weddingDate}}</text>
+              <text class="db-meta">{{preview.years}} 周年{{preview.title ? ' · ' + preview.title : ''}}</text>
+            </view>
+            <text class="db-act">修改日期</text>
+          </view>
+        </picker>
+
+        <view class="save-row">
+          <view class="sr-text">
+            <view class="sr-title">顺便记进「我的日子」</view>
+            <view class="sr-sub">记住这个纪念日，以后到周年可提醒您</view>
+          </view>
+          <switch checked="{{saveToDays}}" color="#c7554e" bindchange="onSaveToggle" />
+        </view>
+      </block>
+
+      <!-- 实时预览:与成品海报同款砖红底 -->
+      <view class="w-preview">
+        <view class="wp-kicker">ANNIVERSARY</view>
+        <view class="wp-emoji">💍</view>
+        <view class="wp-years num-font">{{preview.years}}<text class="wp-unit"> 周年</text></view>
+        <view class="wp-title display-font">{{preview.title || '结婚纪念日'}}</view>
+        <view class="wp-sub">和{{preview.relation}}的第 {{preview.years}} 年{{preview.dateText ? ' · ' + preview.dateText : ''}}</view>
+        <view class="wp-line display-font">{{blessing || '祝福语会写在这里'}}</view>
+      </view>
+
       <view class="f-label">写一句祝福 <text class="f-small">点一句，或自己写（1-40 字）</text></view>
-      <view class="pick-chips">
+      <view class="wish-chips">
         <view
           wx:for="{{blessings}}"
           wx:key="*this"
-          class="chip {{blessing === item ? 'on' : ''}}"
+          class="wish-chip {{blessing === item ? 'on' : ''}}"
           bindtap="pickBlessing"
           data-text="{{item}}"
         >{{item}}</view>
       </view>
+      <view class="w-edit-label">或者自己改写这句话</view>
       <textarea
         class="w-input"
         value="{{blessing}}"
@@ -66,7 +128,7 @@
 
     <view class="next-row">
       <button class="btn-main" bindtap="make" disabled="{{submitting}}">
-        {{submitting ? '生成中…' : '生成结婚纪念日卡'}}
+        {{submitting ? '正在生成海报…' : '生成结婚纪念日卡'}}
       </button>
     </view>
   </block>

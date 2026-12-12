@@ -8,13 +8,14 @@ const { request } = require('./request')
 // ===== days 契约 7 端点 =====
 
 /** GET /api/days → DayListResponse{items}(服务端已排序:非 TOGETHER 按 daysUntil 升序,TOGETHER 压底) */
-const listDays = () => request('/api/days')
+const listDays = (opts) => request('/api/days', opts || {})
 
 /**
  * POST /api/days body=DayUpsertRequest{relation,emoji,kind,calendarType,month,day,visibility,reminders}
  * → DayRecord(含 nextDate/daysUntil/togetherDays 计算字段)
  */
-const createDay = (data) => request('/api/days', { method: 'POST', data })
+const createDay = (data, opts) =>
+  request('/api/days', Object.assign({ method: 'POST', data }, opts || {}))
 
 /** GET /api/days/{id} → DayRecord(reminders 为当前用户视角) */
 const getDay = (id) => request('/api/days/' + id)

@@ -75,6 +75,7 @@ function viewOf(r) {
     kind: r.kind,
     isTogether,
     isBirthday: r.kind === 'BIRTHDAY',
+    isAnniversary: r.kind === 'ANNIVERSARY',
     isToday,
     daysUntil: r.daysUntil,
     togetherDays: r.togetherDays,
