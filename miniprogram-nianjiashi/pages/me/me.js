@@ -142,11 +142,23 @@ Page({
   },
 
   toastPrivacy() {
+    const canOpenContract = typeof wx.openPrivacyContract === 'function'
     wx.showModal({
       title: '隐私说明',
-      content: '私人日子不会进入分享链接。卡片海报不展示手机号；被分享者只能看到您主动分享的卡片内容。',
-      showCancel: false,
-      confirmText: '知道了',
+      content:
+        '1. 数据与分享：仅保存您主动记录的日子、排班与卡片；私人日子与排班不进入分享链接，不收集手机号、位置或通讯录。\n' +
+        '2. 按需权限：仅在您主动点击「保存海报/壁纸」「加手机日历」「上传照片」或「复制」时，才申请写入相册、添加到日历、单张选图或写入剪贴板。',
+      showCancel: canOpenContract,
+      cancelText: '知道了',
+      confirmText: canOpenContract ? '查看完整指引' : '知道了',
+      success: (res) => {
+        if (!canOpenContract || !res.confirm) return
+        wx.openPrivacyContract({
+          fail: () => {
+            wx.showToast({ title: '请稍后在微信隐私设置中查看', icon: 'none' })
+          },
+        })
+      },
     })
   },
 
