@@ -25,6 +25,13 @@ Page({
     }
   },
 
+  onShareTimeline() {
+    return {
+      title: '念家时 · 记日子、看值班，把惦记做成卡片',
+      query: 'from=timeline',
+    }
+  },
+
   onShow() {
     const user = getUser()
     const nickname = user && user.nickname ? user.nickname : ''

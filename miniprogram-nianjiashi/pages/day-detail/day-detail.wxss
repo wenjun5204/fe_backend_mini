@@ -111,20 +111,24 @@
   margin-top: 28rpx;
 }
 .dt-primary-action .btn-main {
-  width: 100%;
+  width: 100% !important;
 }
 .dt-actions {
   display: flex;
-  gap: 18rpx;
+  gap: 14rpx;
   margin-top: 18rpx;
 }
 .dt-btn {
   flex: 1;
-  min-height: 88rpx;
-  line-height: 88rpx;
+  width: auto !important;
+  min-width: 0;
+  padding: 0 12rpx;
+  min-height: 84rpx;
+  line-height: 84rpx;
   border: 1rpx solid var(--line);
   border-radius: 999rpx;
-  font-size: 28rpx;
+  font-size: 26rpx;
+  white-space: nowrap;
   font-weight: 700;
   background: rgba(255, 255, 255, 0.86);
   color: var(--ink-2);
@@ -225,4 +229,71 @@
 }
 .dt-danger:active {
   opacity: 0.65;
+}
+
+
+/* 当天排班联动卡 */
+.duty-link-card {
+  margin-top: 24rpx;
+  padding: 26rpx 28rpx;
+  border-radius: 26rpx;
+  border: 1rpx solid var(--line);
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 8rpx 24rpx rgba(32, 51, 46, 0.04);
+}
+.duty-link-card.is-busy {
+  border-color: var(--rose-line);
+  background: #fff7f6;
+}
+.duty-link-card.is-rest {
+  border-color: rgba(41, 77, 67, 0.18);
+  background: #f3f9f6;
+}
+.duty-link-card:active {
+  opacity: 0.78;
+}
+.dlc-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+}
+.dlc-kicker {
+  font-size: 23rpx;
+  font-weight: 700;
+  color: var(--ink-3);
+  letter-spacing: 1rpx;
+}
+.duty-link-card.is-busy .dlc-kicker {
+  color: var(--rose-deep);
+}
+.duty-link-card.is-rest .dlc-kicker {
+  color: var(--pine);
+}
+.dlc-action {
+  padding: 6rpx 18rpx;
+  border-radius: 999rpx;
+  background: var(--pine-soft);
+  color: var(--pine);
+  font-size: 23rpx;
+  font-weight: 700;
+}
+.duty-link-card.is-busy .dlc-action {
+  background: var(--rose-soft);
+  color: var(--rose-deep);
+}
+.dlc-title {
+  margin-top: 12rpx;
+  font-size: 31rpx;
+  font-weight: 700;
+  color: var(--ink);
+}
+.dlc-tip {
+  margin-top: 8rpx;
+  font-size: 26rpx;
+  line-height: 1.6;
+  color: #4f5956;
+}
+.duty-link-card.is-busy .dlc-tip {
+  color: #5b4543;
 }

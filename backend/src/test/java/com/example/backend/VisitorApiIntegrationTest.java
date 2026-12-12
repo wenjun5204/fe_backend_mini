@@ -478,6 +478,34 @@ class VisitorApiIntegrationTest {
         assertTrue(content.get("ctaCopy").get("buttonText").asText().length() > 0);
     }
 
+    @Test
+    void visitorWxacodeValidatesSceneAndDegrades503WhenWeChatUnconfigured() throws Exception {
+        String token = login();
+        Map<String, Object> payload = new HashMap<>();
+        payload.put("relation", "好友");
+        payload.put("startDate", "2024-01-01");
+        payload.put("styleKey", "SUNSET");
+        payload.put("hiddenLine", "测试小程序码");
+        Map<String, Object> req = new HashMap<>();
+        req.put("templateKind", "DAYS_CARD");
+        req.put("payload", payload);
+        long cardId = apost("/api/cards", token, req).get("id").asLong();
+        String scene = apost("/api/cards/" + cardId + "/share", token, null).get("scene").asText();
+
+        // 1. 测试 profile 未配置 WX_APP_ID/WX_APP_SECRET:免鉴权校验卡片存在后降级 503
+        int status = rest.get()
+                .uri("/api/visitor/cards/" + scene + "/wxacode")
+                .exchange((request, response) -> response.getStatusCode().value());
+        assertEquals(503, status, "未配置微信密钥时返回 503 供海报静默降级");
+
+        // 2. 不存在的 scene → 40400(绝不消耗微信配额,也不要求鉴权)
+        assertErrorCode(vget("/api/visitor/cards/NoSuch9999/wxacode", null), "40400");
+
+        // 3. 软删卡片后 → 40400
+        adelete("/api/cards/" + cardId, token);
+        assertErrorCode(vget("/api/visitor/cards/" + scene + "/wxacode", null), "40400");
+    }
+
     // ---- 私有工具 ----
 
     private long publishMoment(String token, String text) {

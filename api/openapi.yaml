@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: 全家福·接福气 API
-  version: 1.10.0
+  version: 1.11.0
   description: |
     家庭互动小程序「全家福·接福气」接口契约(唯一事实源)。
     v1.5.0 增量:八卦集福阵(只读进度)/转罗盘卦位(仅卡面主题)/解忧册文案下发(幂等)/订阅消息授权登记。
@@ -1103,6 +1103,35 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+  /api/visitor/cards/{scene}/wxacode:
+    get:
+      tags: [visitor]
+      operationId: getVisitorCardWxacode
+      summary: 获取卡片分享小程序码 PNG【免鉴权公开端点:先验 scene 存在性防刷配额,未配置微信密钥或上游不可用时返回 503 供海报静默降级】
+      description: 调用微信 getwxacodeunlimit 为已发布卡片签发直达 pages/visitor/visitor 的无限小程序码(服务端内存缓存 access_token 与图片字节)
+      parameters:
+        - name: scene
+          in: path
+          required: true
+          schema:
+            type: string
+          description: 分享场景码(8-12 位字母数字)
+      responses:
+        '200':
+          description: 小程序码图片二进制(image/png 或 image/jpeg)
+          content:
+            image/png:
+              schema:
+                type: string
+                format: binary
+        '404':
+          description: scene 无效或卡片已软删(40400,不泄露存在性)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: 服务端未配置微信 AppID/AppSecret 或微信接口临时不可用(前端静默降级为品牌落版)
   /api/festivals/reservations:
     post:
       tags: [festival]

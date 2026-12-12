@@ -1,46 +1,27 @@
 /**
- * 值班 Tab(第 5 个 Tab,设计 v2.3 §2.2)
- * 今日状态卡(今日班次+下次值班倒计时+提醒入口)+ 班次图例 + 月历(周一首日/翻月/单日编辑弹层)
- * + 本月统计条 + 主按钮批量排班(5 预设规则/覆盖二次确认/365 天截断提示)。
- * 月历按月懒加载:首屏当月 ±1 月共 3 次并发,翻月命中缓存直接渲染,失败局部 loading+重试。
+ * 值班 Tab(设计 v2.3 §2.2 + 排班×纪念日双向打通 + 月度壁纸 + 系统日历导出)
+ * 今日状态卡 + 月历(含重要日子角标) + 本月家里的日子联动条 + 本月统计条
+ * + 主按钮批量排班 + 轻量双工具(存成手机壁纸 / 导入手机日历)
  */
 const { ensureLogin } = require('../../utils/request')
 const dutyApi = require('../../utils/api-duty')
+const { listDays } = require('../../utils/api-days')
+const {
+  SHIFT_META,
+  isWorkShift,
+  daysInMonth,
+  describeDayShift,
+  consumeDutyJumpTarget,
+} = require('../../utils/duty-days-link')
+const phoneCal = require('../../utils/phone-calendar')
 
-/** 班次元数据:单字标签+PRD 配色+时段文案(图例/弹层共用) */
-const SHIFT_META = {
-  early: { label: '早', name: '早班', range: '08:00-17:00', color: '#c7554e', tagClass: 'tag-early' },
-  mid: { label: '中', name: '中班', range: '12:00-24:00', color: '#e8943a', tagClass: 'tag-mid' },
-  night: { label: '夜', name: '夜班', range: '20:00-次日08:00', color: '#3d4a5c', tagClass: 'tag-night' },
-  rest: { label: '休', name: '休班', range: '好好休息', color: '#c8cdd3', tagClass: 'tag-rest' },
-}
-
-/** 5 预设规则 chip(批量排班弹层;说明文案对齐 PRD §5.4) */
-/**
- * 5 预设规则(单行选项):name 主文案 + seq 循环序列可视化预览(色块点)。
- * weekday 无循环序列,seq 为空走 desc 文案。
- */
+/** 5 预设规则(单行选项):name 主文案 + seq 循环序列可视化预览(色块点)。 */
 const RULES = [
-  {
-    type: 'daily', name: '每天早班', seq: ['early'],
-    desc: '天天都是早班',
-  },
-  {
-    type: 'on1off1', name: '做一休一', seq: ['early', 'rest'],
-    desc: '上一天休一天',
-  },
-  {
-    type: 'on2off2', name: '做二休二', seq: ['early', 'early', 'rest', 'rest'],
-    desc: '上两天休两天',
-  },
-  {
-    type: 'emnr', name: '早中夜休轮着来', seq: ['early', 'mid', 'night', 'rest'],
-    desc: '四班三运转',
-  },
-  {
-    type: 'weekday', name: '每周五值班', seq: [],
-    desc: '每周固定一天早班',
-  },
+  { type: 'daily', name: '每天早班', seq: ['early'], desc: '天天都是早班' },
+  { type: 'on1off1', name: '做一休一', seq: ['early', 'rest'], desc: '上一天休一天' },
+  { type: 'on2off2', name: '做二休二', seq: ['early', 'early', 'rest', 'rest'], desc: '上两天休两天' },
+  { type: 'emnr', name: '早中夜休轮着来', seq: ['early', 'mid', 'night', 'rest'], desc: '四班三运转' },
+  { type: 'weekday', name: '每周五值班', seq: [], desc: '每周固定一天早班' },
 ]
 
 /** 提醒时机选项(默认 advance_1d) */
@@ -50,12 +31,19 @@ const TIMINGS = [
   { value: 'advance_2h', name: '提前 2 小时', desc: '临上班前提醒您' },
 ]
 
-/** 排班时长快捷 chip:点选后按开始日期自动算截止(整月=下月月末) */
+/** 排班时长快捷 chip */
 const SPAN_CHIPS = [
   { days: 7, label: '排一周' },
   { days: 14, label: '排两周' },
   { days: 30, label: '排一个月' },
   { days: 90, label: '排三个月' },
+]
+
+/** 系统日历导出提醒选项 */
+const CAL_ALARMS = [
+  { value: 7200, label: '提前 2 小时' },
+  { value: 3600, label: '提前 1 小时' },
+  { value: -1, label: '不设闹钟' },
 ]
 
 const WEEK_HEADS = ['一', '二', '三', '四', '五', '六', '日']
@@ -82,17 +70,16 @@ function monthTitle(month) {
 }
 
 /**
- * 月历矩阵(周一首日):42 格,每格 {date,inMonth,day,shift?,tagClass,isToday,isFuture}
- * 前后月补位格 inMonth=false(置灰不可点);班次从缓存 map 取。
+ * 月历矩阵(周一首日):每格叠加当月重要日子角标(hasDay / dayConflict)与跨 Tab 跳转聚焦态(isFocus)
  */
-function buildGrid(month, shiftMap) {
+function buildGrid(month, shiftMap, dayByDate, focusDate) {
   const parts = month.split('-').map(Number)
   const first = new Date(parts[0], parts[1] - 1, 1)
-  // 周一=0 的偏移(getDay(): 日=0..六=6 → 周一为首时 offset=(day+6)%7)
   const offset = (first.getDay() + 6) % 7
   const gridStart = new Date(first)
   gridStart.setDate(first.getDate() - offset)
   const today = fmtDate(new Date())
+  const daysMap = dayByDate || {}
   const cells = []
   for (let i = 0; i < 42; i++) {
     const d = new Date(gridStart)
@@ -101,6 +88,8 @@ function buildGrid(month, shiftMap) {
     const inMonth = fmtMonth(d) === month
     const shift = inMonth ? shiftMap[date] : ''
     const meta = shift ? SHIFT_META[shift] : null
+    const dayHits = inMonth && daysMap[date] ? daysMap[date] : []
+    const hasDay = dayHits.length > 0
     cells.push({
       date,
       inMonth,
@@ -109,9 +98,11 @@ function buildGrid(month, shiftMap) {
       tagLabel: meta ? meta.label : '',
       tagClass: meta ? meta.tagClass : '',
       isToday: date === today,
+      hasDay,
+      dayConflict: hasDay && isWorkShift(shift),
+      isFocus: !!(focusDate && date === focusDate && inMonth),
     })
   }
-  // 末行若全是下月补位则不展示，避免凭空多出一整行灰日期
   return cells.length === 42 && !cells[35].inMonth ? cells.slice(0, 35) : cells
 }
 
@@ -122,11 +113,7 @@ function shiftMonth(month, delta) {
   return fmtMonth(d)
 }
 
-/**
- * 批量排班默认区间,以用户正在浏览的月份为准:
- * - 本月:今天 → 月末(剩余不足 7 天时改为下月整月,避免只排三四天);
- * - 未来月:1 号 → 月末;过去月:回落到下月整月。
- */
+/** 批量排班默认区间 */
 function defaultBatchBounds(month) {
   const now = new Date()
   const today = fmtDate(now)
@@ -159,14 +146,21 @@ Page({
     weekHeads: WEEK_HEADS,
     cells: [],
     stats: { early: 0, mid: 0, night: 0, rest: 0 },
+    hasAnyShift: false,
     monthHours: 0,
     monthLoading: false,
+    // —— 本月重要日子联动 ——
+    monthDays: [],
+    conflictCount: 0,
     // —— 单日编辑弹层 ——
-    daySheet: null, // {date, label, shift, options:[{key,name,range,tagClass,active}]}
+    daySheet: null,
     // —— 批量排班弹层 ——
-    batchSheet: null, // {startDate,endDate,rules,activeRule}
+    batchSheet: null,
     // —— 提醒弹层 ——
-    remindSheet: null, // {timings,timing,enabled}
+    remindSheet: null,
+    // —— 导入手机系统日历弹层 ——
+    calSheet: null,
+    calAlarms: CAL_ALARMS,
     rules: RULES,
     timings: TIMINGS,
     spanChips: SPAN_CHIPS,
@@ -175,10 +169,17 @@ Page({
 
   /** 月历缓存:{monthKey: {map:{date:shift}, stats}} */
   monthCache: {},
+  /** 全量重要日子原始列表(静默同步,用于月历角标与冲突联动) */
+  allDays: [],
+  /** 跨 Tab 跳转聚焦日期 */
+  focusDate: '',
 
   onLoad() {
-    // 登录失败(后端未起/token 失效)也要收口 loading:refreshAll 内部各自 catch,
-    // 兜底文案呈现,绝不让全屏遮罩把页面点击永久挡死
+    const jump = consumeDutyJumpTarget()
+    if (jump && jump.month) {
+      this._initialMonth = jump.month
+      this.focusDate = jump.date || ''
+    }
     ensureLogin()
       .catch(() => null)
       .then(() => {
@@ -188,14 +189,23 @@ Page({
   },
 
   onShow() {
-    // 从其他页回来时轻刷新状态卡(月历缓存继续用,落库操作在页面内自会失效缓存)
+    const jump = consumeDutyJumpTarget()
+    if (jump && jump.month) {
+      this.focusDate = jump.date || ''
+      if (!this.data.loading) {
+        this.gotoMonth(jump.month)
+      } else {
+        this._initialMonth = jump.month
+      }
+    }
     if (!this.data.loading) {
       this.loadToday()
+      this.loadDays()
       if (!this.sharePath) this.prepareShare()
     }
   },
 
-  /** 进页预取只读 scene；同步分享回调只读缓存，不再临时发异步请求。 */
+  /** 进页预取只读 scene */
   prepareShare() {
     if (this.sharePath || this._sharePromise) return this._sharePromise || Promise.resolve()
     this.setData({ sharePreparing: true })
@@ -214,7 +224,7 @@ Page({
     return this._sharePromise
   },
 
-  /** 标题与只读落地页使用同一浏览月份；未取到 scene 时明确降级到值班 Tab。 */
+  /** 转发给微信好友 */
   onShareAppMessage() {
     const month = this.data.month || fmtMonth(new Date())
     const m = Number(month.split('-')[1])
@@ -228,27 +238,50 @@ Page({
     }
   },
 
-  /** 首屏:状态卡 + 当月/前月/后月 3 并发;任一失败不卡死 loading(遮罩会挡住整页点击) */
+  /** 分享到朋友圈:公域工具介绍,不外泄个人排班 scene */
+  onShareTimeline() {
+    return {
+      title: '念家时 · 倒班人的值班日历，排班和休息一目了然',
+      query: 'from=timeline',
+    }
+  },
+
+  /** 首屏:状态卡 + 重要日子 + 目标月/前月/后月并发 */
   refreshAll() {
     const now = new Date()
-    const month = fmtMonth(now)
+    const month = this._initialMonth || fmtMonth(now)
+    this._initialMonth = ''
     this.setData({ loading: true, month, monthTitle: monthTitle(month) })
     Promise.all([
       this.loadToday().catch(() => null),
+      this.loadDays().catch(() => null),
       this.loadMonth(month).catch(() => null),
       this.loadMonth(shiftMonth(month, -1)).catch(() => null),
       this.loadMonth(shiftMonth(month, 1)).catch(() => null),
-    ]).then(() => this.setData({ loading: false }))
+    ]).then(() => {
+      this.renderMonth(this.data.month)
+      this.setData({ loading: false })
+    })
   },
 
-  /** 状态卡:今日班次 + 下次值班 + 提醒状态;失败给兜底文案(具体报错 toast 由 request 层统一弹) */
+  /** 拉取全量重要日子(失败静默降级,不阻塞排班主流程) */
+  loadDays() {
+    return listDays()
+      .then((res) => {
+        this.allDays = (res && res.items) || []
+        if (this.data.month) {
+          this.renderMonth(this.data.month)
+        }
+      })
+      .catch(() => {})
+  },
+
+  /** 状态卡:今日班次 + 下次值班 + 提醒状态 */
   loadToday() {
     return dutyApi.getDutyToday().then((t) => {
       const meta = t.todayShift ? SHIFT_META[t.todayShift] : null
       const todayText = meta ? '今日' + meta.name : '今日无排班'
-      const todaySub = meta
-        ? meta.range
-        : '点日历记一天班'
+      const todaySub = meta ? meta.range : '点日历记一天班'
       let nextDutyText = '近期暂无值班安排'
       if (t.nextDuty) {
         const nextMeta = SHIFT_META[t.nextDuty.shift] || {}
@@ -264,7 +297,6 @@ Page({
         remindOn: !!(t.remind && t.remind.enabled),
       })
     }).catch(() => {
-      // 兜底:状态卡拿不到数据时也给可用的界面,不把整页 loading 卡死
       this.setData({
         todayText: '今日班次没读到',
         todaySub: '稍后再进值班页试试',
@@ -273,7 +305,7 @@ Page({
     })
   },
 
-  /** 拉单月月历(命中缓存直接渲染;失败局部 loading+重试) */
+  /** 拉单月月历 */
   loadMonth(month) {
     const cached = this.monthCache[month]
     if (cached) {
@@ -289,37 +321,57 @@ Page({
         if (month === this.data.month) this.renderMonth(month)
       })
       .catch(() => {
-        // 翻月加载失败:局部 loading 标记,页面保留重试入口,不阻塞全局
         if (month === this.data.month) this.setData({ monthLoading: true })
       })
   },
 
-  /** 渲染当前 data.month 的格子与统计 */
+  /** 渲染当前 data.month 的格子、统计与本月重要日子联动条 */
   renderMonth(month) {
     const cached = this.monthCache[month] || { map: {}, stats: { early: 0, mid: 0, night: 0, rest: 0 } }
     const stats = cached.stats
+    const shiftMap = cached.map || {}
+    const { byDate, list } = daysInMonth(this.allDays, month)
+    let conflictCount = 0
+    const monthDays = list.map((d) => {
+      const sh = shiftMap[d.date] || ''
+      const info = describeDayShift(sh)
+      if (info.status === 'busy') conflictCount += 1
+      return Object.assign({}, d, {
+        shift: sh,
+        shiftStatus: info.status,
+        badgeText: info.badgeText,
+        badgeClass: info.status === 'busy'
+          ? 'md-badge-busy'
+          : info.status === 'rest'
+          ? 'md-badge-rest'
+          : 'md-badge-none',
+      })
+    })
+    this._currentDayByDate = byDate
     this.setData({
-      cells: buildGrid(month, cached.map),
+      cells: buildGrid(month, shiftMap, byDate, this.focusDate),
       stats,
       hasAnyShift: stats.early + stats.mid + stats.night + stats.rest > 0,
-      // 工时估算(PRD 5.5 P1 极简版):按班次时段累计——早 9h(08-17)/中 12h(12-24)/夜 12h(20-次日08)
-      // 措辞只说「约」「小时」,不出现工时核算/薪资字眼(合规红线:不做工时核算)
       monthHours: estimateHours(stats),
+      monthDays,
+      conflictCount,
       monthLoading: false,
     })
   },
 
   /** ‹ 翻上月 */
   prevMonth() {
+    this.focusDate = ''
     this.gotoMonth(shiftMonth(this.data.month, -1))
   },
 
   /** › 翻下月 */
   nextMonth() {
+    this.focusDate = ''
     this.gotoMonth(shiftMonth(this.data.month, 1))
   },
 
-  /** 翻月(缓存优先,未命中拉取;失败保持当前页并局部 loading) */
+  /** 翻月 */
   gotoMonth(month) {
     this.setData({ month, monthTitle: monthTitle(month) })
     if (this.monthCache[month]) {
@@ -330,7 +382,7 @@ Page({
     this.loadMonth(month)
   },
 
-  /** 月历加载失败的重试按钮 */
+  /** 重试加载月历 */
   retryMonth() {
     const month = this.data.month
     delete this.monthCache[month]
@@ -338,9 +390,16 @@ Page({
     this.loadMonth(month)
   },
 
+  /** 联动条/弹层点击 → 直达重要日子详情页 */
+  openDayDetail(e) {
+    const id = e.currentTarget.dataset.id
+    if (!id) return
+    this.closeDaySheet()
+    wx.navigateTo({ url: '/pages/day-detail/day-detail?id=' + id })
+  },
+
   // ================= 单日编辑弹层 =================
 
-  /** 点日期格:非本月补位格不可点 */
   onCellTap(e) {
     const cell = e.currentTarget.dataset.cell
     if (!cell || !cell.inMonth) return
@@ -352,11 +411,14 @@ Page({
       active: cell.shift === key,
     }))
     const parts = cell.date.split('-')
+    const daysOnDate = (this._currentDayByDate && this._currentDayByDate[cell.date]) || []
     this.setData({
       daySheet: {
         date: cell.date,
         label: Number(parts[1]) + '月' + Number(parts[2]) + '日',
+        shift: cell.shift || '',
         hasShift: !!cell.shift,
+        daysOnDate,
         options,
       },
     })
@@ -366,7 +428,6 @@ Page({
     this.setData({ daySheet: null })
   },
 
-  /** 四班次点选即保存 */
   onShiftPick(e) {
     const key = e.currentTarget.dataset.key
     const sheet = this.data.daySheet
@@ -379,7 +440,6 @@ Page({
     })
   },
 
-  /** 「清除这一天」(幂等;重新应用规则会回填) */
   onClearDay() {
     const sheet = this.data.daySheet
     if (!sheet) return
@@ -390,12 +450,236 @@ Page({
     })
   },
 
-  /** 落库后:失效受影响月份缓存+重拉该月与状态卡 */
+  /** 单日快速写入手机系统日历 */
+  onAddSingleDayToCal() {
+    const sheet = this.data.daySheet
+    if (!sheet || !sheet.shift) return
+    const ev = phoneCal.buildShiftEvent(sheet.date, sheet.shift, sheet.daysOnDate, 7200)
+    if (!ev) return
+    phoneCal.ensureCalendarAuth().then((auth) => {
+      if (!auth.ok) {
+        if (auth.reason === 'unsupported') {
+          wx.showToast({ title: '当前微信版本暂不支持系统日历', icon: 'none' })
+        }
+        return
+      }
+      phoneCal.addSingleEvent(ev).then((r) => {
+        if (r.ok) {
+          wx.showToast({ title: '已添加到手机日历 ✓', icon: 'none' })
+        } else if (r.unsupported) {
+          wx.showToast({ title: '当前环境不支持写入系统日历', icon: 'none' })
+        } else if (!r.cancelled) {
+          wx.showToast({ title: '未能写入系统日历，请检查日历权限', icon: 'none' })
+        }
+      })
+    })
+  },
+
   afterShiftChanged(date) {
     const month = date.substring(0, 7)
     delete this.monthCache[month]
     this.loadMonth(month)
     this.loadToday()
+  },
+
+  // ================= 导出月度排班锁屏壁纸 =================
+
+  openWallpaper() {
+    const cached = this.monthCache[this.data.month] || { map: {}, stats: { early: 0, mid: 0, night: 0, rest: 0 } }
+    if (!this.data.hasAnyShift && !this.data.monthDays.length) {
+      wx.showToast({ title: '这个月还没记班，先排好班再存壁纸吧', icon: 'none' })
+      return
+    }
+    const wp = this.selectComponent('#wallpaper')
+    if (!wp) return
+    wp.open({
+      month: this.data.month,
+      monthTitle: this.data.monthTitle,
+      cells: this.data.cells,
+      stats: cached.stats,
+      monthHours: this.data.monthHours,
+      monthDays: this.data.monthDays,
+      shiftMap: cached.map || {},
+    })
+  },
+
+  // ================= 批量导入手机系统日历 =================
+
+  openCalSheet() {
+    const wp = this.selectComponent('#wallpaper')
+    if (wp) wp.close()
+    const month = this.data.month
+    const today = fmtDate(new Date())
+    const currentMonth = fmtMonth(new Date())
+    const scope = month < currentMonth ? 'all' : 'future'
+    const includeDays = this.data.monthDays.length > 0
+    const sheet = {
+      scope, // future=今天及以后 | all=整月
+      shiftMode: 'work', // work=仅值班日 | all=含休班
+      includeDays,
+      alarmOffset: 7200,
+      exporting: false,
+      progressText: '',
+      shiftCount: 0,
+      dayCount: 0,
+      totalCount: 0,
+    }
+    this._stopCalExport = false
+    this.syncCalPreview(sheet, today)
+  },
+
+  closeCalSheet() {
+    this._stopCalExport = true
+    this.setData({ calSheet: null })
+  },
+
+  syncCalPreview(sheet, todayOpt) {
+    const today = todayOpt || fmtDate(new Date())
+    const built = this.collectCalEvents(sheet, today)
+    const next = Object.assign({}, sheet, {
+      shiftCount: built.shiftCount,
+      dayCount: built.dayCount,
+      totalCount: built.events.length,
+    })
+    this.setData({ calSheet: next })
+  },
+
+  collectCalEvents(sheet, today) {
+    const cached = this.monthCache[this.data.month] || { map: {} }
+    const shiftMap = cached.map || {}
+    const dayByDate = this._currentDayByDate || {}
+    const events = []
+    let shiftCount = 0
+    let dayCount = 0
+
+    Object.keys(shiftMap)
+      .sort()
+      .forEach((date) => {
+        if (sheet.scope === 'future' && date < today) return
+        const sh = shiftMap[date]
+        if (sheet.shiftMode === 'work' && !isWorkShift(sh)) return
+        const ev = phoneCal.buildShiftEvent(date, sh, dayByDate[date], sheet.alarmOffset)
+        if (ev) {
+          events.push(ev)
+          shiftCount += 1
+        }
+      })
+
+    if (sheet.includeDays && this.data.monthDays.length) {
+      this.data.monthDays.forEach((d) => {
+        if (sheet.scope === 'future' && d.date < today) return
+        const ev = phoneCal.buildDayEvent(d, shiftMap[d.date])
+        if (ev) {
+          events.push(ev)
+          dayCount += 1
+        }
+      })
+    }
+
+    return { events, shiftCount, dayCount }
+  },
+
+  onCalScopePick(e) {
+    const sheet = this.data.calSheet
+    if (!sheet || sheet.exporting) return
+    sheet.scope = e.currentTarget.dataset.scope
+    this.syncCalPreview(sheet)
+  },
+
+  onCalShiftModePick(e) {
+    const sheet = this.data.calSheet
+    if (!sheet || sheet.exporting) return
+    sheet.shiftMode = e.currentTarget.dataset.mode
+    this.syncCalPreview(sheet)
+  },
+
+  onCalAlarmPick(e) {
+    const sheet = this.data.calSheet
+    if (!sheet || sheet.exporting) return
+    sheet.alarmOffset = Number(e.currentTarget.dataset.value)
+    this.syncCalPreview(sheet)
+  },
+
+  onCalIncludeDaysToggle(e) {
+    const sheet = this.data.calSheet
+    if (!sheet || sheet.exporting) return
+    sheet.includeDays = !!e.detail.value
+    this.syncCalPreview(sheet)
+  },
+
+  onStartCalExport() {
+    const sheet = this.data.calSheet
+    if (!sheet || sheet.exporting) return
+    const today = fmtDate(new Date())
+    const { events } = this.collectCalEvents(sheet, today)
+    if (!events.length) {
+      wx.showToast({ title: '所选范围内没有可导入的日程', icon: 'none' })
+      return
+    }
+    phoneCal.ensureCalendarAuth().then((auth) => {
+      if (!auth.ok) {
+        if (auth.reason === 'unsupported') {
+          wx.showToast({ title: '当前环境不支持系统日历，可点下方复制文字表', icon: 'none', duration: 2400 })
+        }
+        return
+      }
+      this._stopCalExport = false
+      this.setData({
+        'calSheet.exporting': true,
+        'calSheet.progressText': '正在导入 0 / ' + events.length + '…',
+      })
+      phoneCal
+        .batchAddEvents(
+          events,
+          (p) => {
+            if (this.data.calSheet) {
+              this.setData({
+                'calSheet.progressText': '正在导入 ' + p.done + ' / ' + p.total + '…',
+              })
+            }
+          },
+          () => !!this._stopCalExport
+        )
+        .then((res) => {
+          if (this.data.calSheet) {
+            this.setData({ 'calSheet.exporting': false, 'calSheet.progressText': '' })
+          }
+          if (res.unsupported) {
+            wx.showToast({ title: '当前环境不支持系统日历，可复制文字表', icon: 'none', duration: 2400 })
+            return
+          }
+          if (res.denied) {
+            wx.showToast({ title: '未获得日历权限，已取消导入', icon: 'none' })
+            return
+          }
+          if (res.added > 0) {
+            const msg = res.cancelled
+              ? '已导入 ' + res.added + ' 条日程（已提前停止）'
+              : '已导入 ' + res.added + ' 条到手机日历 ✓'
+            wx.showToast({ title: msg, icon: 'none', duration: 2400 })
+            if (!res.cancelled) this.closeCalSheet()
+          } else if (res.cancelled) {
+            wx.showToast({ title: '已取消导入', icon: 'none' })
+          } else {
+            wx.showToast({ title: '写入未成功，可点下方复制文字排班表', icon: 'none', duration: 2400 })
+          }
+        })
+    })
+  },
+
+  onStopCalExport() {
+    this._stopCalExport = true
+  },
+
+  onCopyMonthText() {
+    const cached = this.monthCache[this.data.month] || { map: {} }
+    const text = phoneCal.formatMonthTextSummary(this.data.monthTitle, cached.map || {}, this.data.monthDays)
+    wx.setClipboardData({
+      data: text,
+      success: () => {
+        wx.showToast({ title: '已复制本月排班文字表', icon: 'none' })
+      },
+    })
   },
 
   // ================= 批量排班弹层 =================
@@ -417,7 +701,6 @@ Page({
   },
 
   onStartDateChange(e) {
-    // 手改开始日期:截止日跟着平移(保持原天数跨度),并取消快捷 chip 选中
     const sheet = this.data.batchSheet
     if (!sheet) return
     const days = dateSpanDays(sheet.startDate, sheet.endDate)
@@ -434,7 +717,6 @@ Page({
     this.setData({ 'batchSheet.endDate': e.detail.value, 'batchSheet.pickedSpan': 0 })
   },
 
-  /** 快捷时长 chip:按开始日期自动算截止(如 排一周=开始+6 天) */
   onSpanPick(e) {
     const sheet = this.data.batchSheet
     const days = Number(e.currentTarget.dataset.days)
@@ -449,7 +731,6 @@ Page({
     this.setData({ 'batchSheet.pickedRule': e.currentTarget.dataset.type })
   },
 
-  /** 应用:范围内已有排班先二次确认(覆盖提示),再提交 */
   onApplyRule() {
     const sheet = this.data.batchSheet
     if (!sheet) return
@@ -460,7 +741,6 @@ Page({
     this.confirmOverwriteIfNeeded(sheet).then(() => this.doApplyRule(sheet))
   },
 
-  /** 范围内已有排班时弹覆盖确认(PRD §5.4 覆盖提示;取消则不提交) */
   confirmOverwriteIfNeeded(sheet) {
     const cached = this.monthCache
     let hasExisting = false
@@ -498,14 +778,12 @@ Page({
         duration: 2500,
       })
       this.closeBatchSheet()
-      // 失效应用范围跨到的所有月份缓存,重拉当前月+状态卡
       this.invalidateMonthRange(sheet.startDate, r.endDate)
       this.loadMonth(this.data.month)
       this.loadToday()
     })
   },
 
-  /** 清空这段日期的排班(批量撤销):二次确认后调范围清除;规则本体不动,重新应用会回填 */
   onClearRange() {
     const sheet = this.data.batchSheet
     if (!sheet) return
@@ -532,7 +810,6 @@ Page({
     })
   },
 
-  /** 失效 startDate..endDate 跨到的月份缓存 */
   invalidateMonthRange(startDate, endDate) {
     let month = startDate.substring(0, 7)
     const last = (endDate || startDate).substring(0, 7)
@@ -562,7 +839,6 @@ Page({
     const value = e.currentTarget.dataset.value
     this.setData({
       'remindSheet.timing': value,
-      // 夜班建议:选了「当天 8 点」且今日/刚设班次含夜班时提示改「提前 2 小时」
       'remindSheet.nightHint': value === 'same_day_08' && this.hasNightShift(),
     })
   },
@@ -571,12 +847,10 @@ Page({
     this.setData({ 'remindSheet.enabled': e.detail.value })
   },
 
-  /** 今日或月内已见夜班(弱判断:今日卡文案含「夜班」或月统计 night>0) */
   hasNightShift() {
     return this.data.todayText.indexOf('夜班') >= 0 || this.data.stats.night > 0
   },
 
-  /** 保存时机配置 → 请求订阅授权(拒绝静默)→ 登记授权 → 弱引导状态更新 */
   onRemindSave() {
     const sheet = this.data.remindSheet
     if (!sheet) return
@@ -590,7 +864,6 @@ Page({
     })
   },
 
-  /** 订阅消息授权(模板 ID 占位;拒绝/失败均静默降级,不重复弹) */
   trySubscribe() {
     try {
       wx.requestSubscribeMessage({
@@ -604,21 +877,18 @@ Page({
   },
 })
 
-/** '2026-11-30' → '2026-12-01' */
 function nextDate(date) {
   const parts = date.split('-').map(Number)
   const d = new Date(parts[0], parts[1] - 1, parts[2] + 1)
   return fmtDate(d)
 }
 
-/** '2026-11-01' + N 天(含当天 N 天跨度即 +N-1) */
 function addDays(date, n) {
   const parts = date.split('-').map(Number)
   const d = new Date(parts[0], parts[1] - 1, parts[2] + n)
   return fmtDate(d)
 }
 
-/** '2026-11-01'~'2026-11-10' 的天数跨度(含首尾,共 10 天) */
 function dateSpanDays(start, end) {
   const a = start.split('-').map(Number)
   const b = end.split('-').map(Number)
@@ -626,7 +896,6 @@ function dateSpanDays(start, end) {
   return days > 0 ? days : 0
 }
 
-/** 月工时估算(PRD 5.5 P1 极简版):早 9h(08-17)/中 12h(12-24)/夜 12h(20-次日08),休不计 */
 function estimateHours(stats) {
   return stats.early * 9 + stats.mid * 12 + stats.night * 12
 }

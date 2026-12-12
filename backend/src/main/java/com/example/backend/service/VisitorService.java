@@ -22,8 +22,14 @@ import com.example.backend.repository.TimeCapsuleRepository;
 import com.example.backend.repository.VisitorUnlockRepository;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.Optional;
+import org.springframework.http.CacheControl;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.List;
@@ -54,6 +60,7 @@ public class VisitorService {
     private final TimeCapsuleRepository capsuleRepository;
     private final VisitorUnlockRepository visitorUnlockRepository;
     private final FamilyMomentRepository momentRepository;
+    private final WeChatWxaCodeClient wxaCodeClient;
     private final ObjectMapper mapper;
 
     /** 软频控滑动窗口:key=deviceId:cardId → 时间戳队列(仅内存,重启即清) */
@@ -63,12 +70,30 @@ public class VisitorService {
                           TimeCapsuleRepository capsuleRepository,
                           VisitorUnlockRepository visitorUnlockRepository,
                           FamilyMomentRepository momentRepository,
+                          WeChatWxaCodeClient wxaCodeClient,
                           ObjectMapper mapper) {
         this.cardRepository = cardRepository;
         this.capsuleRepository = capsuleRepository;
         this.visitorUnlockRepository = visitorUnlockRepository;
         this.momentRepository = momentRepository;
+        this.wxaCodeClient = wxaCodeClient;
         this.mapper = mapper;
+    }
+
+    // ---- 卡片小程序码(免鉴权;外呼微信不在事务内占连接) ----
+
+    public ResponseEntity<byte[]> getCardWxacode(String scene) {
+        findActiveCard(scene);
+        Optional<WeChatWxaCodeClient.WxaCodeImage> image = wxaCodeClient.fetchCardWxaCode(scene);
+        if (image.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).build();
+        }
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_TYPE, image.get().contentType())
+                .header(HttpHeaders.CACHE_CONTROL,
+                        CacheControl.maxAge(Duration.ofDays(1)).cachePublic().getHeaderValue())
+                .header("X-Content-Type-Options", "nosniff")
+                .body(image.get().bytes());
     }
 
     // ---- 落地页 ----

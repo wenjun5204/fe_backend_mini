@@ -381,3 +381,54 @@
 @media (prefers-reduced-motion: reduce) {
   .hero-day { animation: none; }
 }
+
+
+/* 排班联动徽章(首页主卡 + 时间线列表行) */
+.hd-bottom.has-duty {
+  justify-content: space-between;
+  align-items: center;
+  gap: 14rpx;
+}
+.hd-duty {
+  min-height: 56rpx;
+  padding: 0 20rpx;
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999rpx;
+  font-size: 23rpx;
+  font-weight: 700;
+  max-width: 62%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hd-duty.busy {
+  background: rgba(255, 224, 178, 0.28);
+  border: 1rpx solid rgba(255, 232, 184, 0.52);
+  color: #fff6dc;
+}
+.hd-duty.rest {
+  background: rgba(255, 255, 255, 0.14);
+  border: 1rpx solid rgba(255, 255, 255, 0.22);
+  color: #e6f6ee;
+}
+.hd-duty:active {
+  opacity: 0.72;
+}
+.dr-name-row {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  flex-wrap: wrap;
+}
+.dr-duty {
+  flex-shrink: 0;
+  padding: 3rpx 12rpx;
+  border-radius: 999rpx;
+  font-size: 21rpx;
+  font-weight: 700;
+}
+.dr-duty.tag-early { background: var(--shift-early-soft); color: var(--rose-deep); }
+.dr-duty.tag-mid { background: var(--shift-mid-soft); color: var(--shift-mid-deep); }
+.dr-duty.tag-night { background: var(--shift-night-soft); color: var(--shift-night); }
+.dr-duty.tag-rest { background: var(--shift-rest-soft); color: var(--shift-rest-ink); }

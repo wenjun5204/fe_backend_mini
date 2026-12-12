@@ -1,6 +1,9 @@
 const { ensureLogin } = require('../../utils/request')
 const { getDay, deleteDay, updateDayReminder } = require('../../utils/api-days')
+const { getDutyCalendar } = require('../../utils/api-duty')
 const { viewOf, WISHES, KIND_LABEL } = require('../../utils/days-data')
+const { describeDayShift, setDutyJumpTarget } = require('../../utils/duty-days-link')
+const phoneCal = require('../../utils/phone-calendar')
 
 Page({
   data: {
@@ -14,6 +17,8 @@ Page({
     ],
     reminderOn: { 7: false, 3: false, 0: false },
     remText: '未设提醒',
+    dutyShift: '',
+    dutyInfo: null,
   },
 
   onLoad(options) {
@@ -26,6 +31,13 @@ Page({
     return {
       title: '重要的日子，值得一起记在心上',
       path: '/pages/days/days?from=day_invite',
+    }
+  },
+
+  onShareTimeline() {
+    return {
+      title: '念家时 · 把家人的生日和纪念日，都记在心上',
+      query: 'from=timeline',
     }
   },
 
@@ -45,7 +57,12 @@ Page({
           wishes: WISHES[record.kind] || WISHES.BIRTHDAY,
           reminderOn: on,
           remText: rems.length ? '提醒 ' + rems.length + ' 个' : '未设提醒',
+          dutyShift: '',
+          dutyInfo: !v.isTogether && v.nextDate ? describeDayShift('') : null,
         })
+        if (!v.isTogether && v.nextDate) {
+          this.loadDutyForDate(v.nextDate)
+        }
       })
       .catch(() => {
         // 40400(不存在/不可见)错误提示由网络层统一 toast;返回上一页
@@ -79,6 +96,57 @@ Page({
     }
     wx.showToast({ title: '这类日子的卡片在模板馆，先去逛逛', icon: 'none', duration: 2200 })
     setTimeout(() => wx.navigateTo({ url: '/pages/tpl/tpl' }), 900)
+  },
+
+  /** 查该日子当天的排班情况(失败静默降级为未排班引导) */
+  loadDutyForDate(dateStr) {
+    getDutyCalendar(dateStr.substring(0, 7))
+      .then((cal) => {
+        const shifts = (cal && cal.shifts) || []
+        const hit = shifts.find((x) => x.date === dateStr)
+        const sh = hit ? hit.shift : ''
+        this.setData({
+          dutyShift: sh,
+          dutyInfo: describeDayShift(sh),
+        })
+      })
+      .catch(() => {})
+  },
+
+  /** 去值班日历查看或调整当天班次 */
+  goDutyCalendar() {
+    const r = this.data.r
+    if (!r || !r.nextDate) return
+    setDutyJumpTarget(r.nextDate.substring(0, 7), r.nextDate)
+    wx.switchTab({ url: '/pages/duty/duty' })
+  },
+
+  /** 一键添加到手机系统日历(附带当天排班备注) */
+  addToPhoneCalendar() {
+    const r = this.data.r
+    if (!r || r.isTogether || !r.nextDate) {
+      wx.showToast({ title: '这个日子不需要写入具体日历日期', icon: 'none' })
+      return
+    }
+    const ev = phoneCal.buildDayEvent(r, this.data.dutyShift)
+    if (!ev) return
+    phoneCal.ensureCalendarAuth().then((auth) => {
+      if (!auth.ok) {
+        if (auth.reason === 'unsupported') {
+          wx.showToast({ title: '当前微信版本暂不支持系统日历', icon: 'none' })
+        }
+        return
+      }
+      phoneCal.addSingleEvent(ev).then((res) => {
+        if (res.ok) {
+          wx.showToast({ title: '已添加到手机日历 ✓', icon: 'none' })
+        } else if (res.unsupported) {
+          wx.showToast({ title: '当前环境不支持写入系统日历', icon: 'none' })
+        } else if (!res.cancelled) {
+          wx.showToast({ title: '未能写入系统日历，请检查日历权限', icon: 'none' })
+        }
+      })
+    })
   },
 
   /* 编辑 */

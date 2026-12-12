@@ -107,6 +107,7 @@ docker compose exec mysql mysql -u root -p$MYSQL_ROOT_PASSWORD quanjiafu \
 - **WX_APP_SECRET 泄露**立即在 MP 后台重置并同步更新 .env → `docker compose up -d backend`
 - 数据备份:`docker compose exec mysql mysqldump -u root -p$MYSQL_ROOT_PASSWORD quanjiafu > backup.sql`(建议 crontab 每日)
 - 日志:`docker compose logs -f backend`;code2Session 失败会以 errcode 概要记 WARN(appid/secret 配错常见表现 40013/40125)
+- 海报小程序码:`GET /api/visitor/cards/{scene}/wxacode` 复用 `WX_APP_ID`/`WX_APP_SECRET` 实时拉取无限制小程序码并做内存缓存;默认 `WX_WXACODE_ENV_VERSION=release`(正式版上线前联调体验版可临时改为 `trial`,上线后切回 `release`),且小程序后台 `downloadFile` 合法域名需包含后端域名(与照片下载共用同一域名)
 
 ## 5. 可选:数据迁移(云托管 MySQL → 自部署)
 

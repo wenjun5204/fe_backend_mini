@@ -144,4 +144,18 @@ Page({
       path: '/pages/duty-view/duty-view?scene=' + this.data.scene + '&month=' + this.data.month,
     }
   },
+
+  /** 免鉴权只读月历支持朋友圈单页模式直接预览 */
+  onShareTimeline() {
+    if (!this.data.invalid && this.data.scene) {
+      return {
+        title: (this.data.ownerName || '家人') + '的' + (this.data.monthTitle || '本月') + '值班表',
+        query: 'scene=' + encodeURIComponent(this.data.scene) + '&month=' + encodeURIComponent(this.data.month),
+      }
+    }
+    return {
+      title: '念家时 · 倒班人的值班日历',
+      query: 'from=timeline',
+    }
+  },
 })

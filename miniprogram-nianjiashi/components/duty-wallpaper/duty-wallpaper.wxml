@@ -1,0 +1,35 @@
+<!-- 月度排班锁屏壁纸舞台:750×1624 全面屏锁屏壁纸 + 主题切换 + 保存相册 -->
+<view wx:if="{{visible}}" class="wp-stage show">
+  <view class="wp-mask" bindtap="close"></view>
+  <view class="wp-preview" catchtap="noop">
+    <view class="wp-tip">顶部已留白避让锁屏时间 · {{monthTitle}}</view>
+    <canvas type="2d" id="wallpaperCanvas" class="wp-canvas"></canvas>
+    <view wx:if="{{drawing}}" class="wp-drawing">壁纸绘制中…</view>
+  </view>
+
+  <view class="wp-panel show">
+    <view class="sheet-grabber"></view>
+    <view class="wp-title display-font">月度排班壁纸</view>
+    <view class="wp-sub">保存到相册，设为手机锁屏，亮屏就能看班次</view>
+
+    <!-- 横排 3 套主题色板 -->
+    <view class="wp-themes">
+      <view
+        wx:for="{{themes}}"
+        wx:key="key"
+        class="wp-theme-chip {{themeKey === item.key ? 'active' : ''}}"
+        data-key="{{item.key}}"
+        bindtap="pickTheme"
+      >
+        <view class="wp-swatch" style="background: {{item.swatch}};"></view>
+        <text class="wp-theme-name">{{item.name}}</text>
+      </view>
+    </view>
+
+    <view class="wp-actions">
+      <button class="wp-btn-primary" bindtap="saveAlbum" disabled="{{drawing}}">保存到相册</button>
+      <button class="wp-btn-ghost" bindtap="previewBig" disabled="{{drawing}}">查看大图</button>
+    </view>
+    <button class="wp-cancel" bindtap="close">关闭</button>
+  </view>
+</view>

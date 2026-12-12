@@ -115,7 +115,7 @@ function viewOf(card) {
       kicker: 'ANNIVERSARY',
       title: p.anniversaryTitle || '结婚纪念日',
       titleFont: 'bold 64px sans-serif',
-      sub: '和' + (p.relation || '老伴') + '的第 ' + p.anniversaryYears + ' 年',
+      sub: p.anniversaryYears ? ('和' + (p.relation || '老伴') + '的第 ' + p.anniversaryYears + ' 年') : ('和' + (p.relation || '老伴') + '的纪念日'),
       // 不放表情:沿用天数卡的「标题 → 副标题 → 大字 → 祝福」版式,避免表情与文字抢位
       emoji: '',
       bigNum: String(p.anniversaryYears || ''),
@@ -226,10 +226,15 @@ Component({
         // 清画布(同一组件多次绘制)
         ctx.clearRect(0, 0, DW, DH)
         this._canvas = canvas
-        // BIRTHDAY_CARD 照片异步解析(素材池→绝对地址→canvas 拉图);其余 kind 直绘
-        this.preparePhoto(canvas, view).then((v) => {
-          this.paint(ctx, v)
-          this.setData({ drawing: false })
+        // 并行预备照片与真实小程序码(任一失败均静默降级,绝不阻塞绘制)
+        Promise.all([
+          this.preparePhoto(canvas, view),
+          this.prepareWxacode(canvas, this._scene),
+        ]).then(([v, wxacodeImg]) => {
+          const finalView = wxacodeImg ? Object.assign({}, v, { wxacodeImg }) : v
+          const scanReady = !!(wxacodeImg || (QR_LINK_MODE === 'url' && QR_HOST && this._scene && this._scene.scene))
+          this.paint(ctx, finalView)
+          this.setData({ drawing: false, scanReady })
           this.emitShareCfg()
         })
       })
@@ -268,6 +273,29 @@ Component({
           })
         })
         .catch(() => view)
+    },
+
+    /** 预备后端签发的真实无限小程序码(3s 超时,503/网络失败静默返回 null 降级为普通二维码或品牌落版) */
+    prepareWxacode(canvas, sceneInfo) {
+      const scene = sceneInfo && sceneInfo.scene
+      const customUrl = sceneInfo && sceneInfo.wxacodeUrl
+      if (!customUrl && !scene) {
+        return Promise.resolve(null)
+      }
+      const url = customUrl || photoUrl('/api/visitor/cards/' + encodeURIComponent(scene) + '/wxacode')
+      return new Promise((resolve) => {
+        const img = canvas.createImage()
+        const timer = setTimeout(() => resolve(null), 3000)
+        img.onload = () => {
+          clearTimeout(timer)
+          resolve(img)
+        }
+        img.onerror = () => {
+          clearTimeout(timer)
+          resolve(null)
+        }
+        img.src = url
+      })
     },
 
     paint(ctx, view) {
@@ -366,13 +394,12 @@ Component({
         ctx.fillText(cardKind === 'LETTER' ? '信内容由 AI 辅助撰写' : '话由 AI 辅助撰写', 60, 1148)
       }
 
-      this.paintQr(ctx)
+      this.paintQr(ctx, view)
     },
 
-    /** 只有已配置普通链接时才绘制可扫码 QR；否则明确保留品牌落版，不画伪二维码。 */
-    paintQr(ctx) {
+    /** 优先绘制后端签发的真实小程序码；次选普通链接二维码；都不可用时保留干净品牌落版。 */
+    paintQr(ctx, view) {
       const scene = this._scene || {}
-      const canScan = QR_LINK_MODE === 'url' && !!QR_HOST && !!scene.scene
       const boxX = 490
       const boxY = 980
       const boxSize = 200
@@ -380,6 +407,13 @@ Component({
       this.roundRect(ctx, boxX, boxY, boxSize, boxSize, 16)
       ctx.fill()
 
+      if (view && view.wxacodeImg) {
+        const pad = 12
+        ctx.drawImage(view.wxacodeImg, boxX + pad, boxY + pad, boxSize - pad * 2, boxSize - pad * 2)
+        return
+      }
+
+      const canScan = QR_LINK_MODE === 'url' && !!QR_HOST && !!scene.scene
       if (!canScan) {
         ctx.textAlign = 'center'
         ctx.fillStyle = '#1f1b24'

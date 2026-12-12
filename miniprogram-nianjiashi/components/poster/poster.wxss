@@ -45,10 +45,12 @@
   margin-bottom: 22rpx;
   letter-spacing: 1rpx;
 }
-/* 海报画布:750×1200 设计稿,宽 600rpx 等比缩放(高 960rpx) */
+/* 海报画布:750×1200(5:8) 设计稿,按可用视口高度严格等比缩放,避免小屏 flex 纵向压扁导致小程序码变形 */
 .poster-canvas {
-  width: 600rpx;
-  height: 960rpx;
+  flex-shrink: 0;
+  height: min(960rpx, calc(100vh - 520rpx));
+  width: calc(min(960rpx, calc(100vh - 520rpx)) * 0.625);
+  max-width: 600rpx;
   border-radius: 24rpx;
   box-shadow: 0 30rpx 80rpx rgba(0, 0, 0, 0.45);
   background: #1d362f;

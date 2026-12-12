@@ -366,4 +366,34 @@ Page({
       icon: 'none',
     })
   },
+
+  /** 转发模板馆给微信好友:若正打开预览弹层则直达对应模板 */
+  onShareAppMessage() {
+    const pv = this.data.sheetOpen && this.data.pv ? this.data.pv : null
+    if (pv) {
+      return {
+        title: '给你看个好玩的卡片模板：「' + pv.name + '」',
+        path: '/pages/tpl/tpl?open=' + encodeURIComponent(pv.key),
+      }
+    }
+    return {
+      title: '念家时模板馆 · 挑一份心意，做成卡片送给家人',
+      path: '/pages/tpl/tpl',
+    }
+  },
+
+  /** 分享到朋友圈(需同时实现 onShareAppMessage 才生效) */
+  onShareTimeline() {
+    const pv = this.data.sheetOpen && this.data.pv ? this.data.pv : null
+    if (pv) {
+      return {
+        title: '用「念家时」做一张' + pv.name + '送给家人',
+        query: 'open=' + encodeURIComponent(pv.key),
+      }
+    }
+    return {
+      title: '念家时 · 挑一份心意，做成卡片送给家人',
+      query: 'from=timeline',
+    }
+  },
 })

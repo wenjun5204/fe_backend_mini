@@ -1,6 +1,8 @@
 const { ensureLogin, getUser } = require('../../utils/request')
 const { listDays } = require('../../utils/api-days')
+const { getDutyCalendar } = require('../../utils/api-duty')
 const { viewOf } = require('../../utils/days-data')
+const { describeDayShift, setDutyJumpTarget } = require('../../utils/duty-days-link')
 const { getMyFamily } = require('../../utils/api-family')
 
 function greetingOf() {
@@ -48,6 +50,14 @@ Page({
     return {
       title: '重要的日子，值得一起记在心上',
       path: '/pages/days/days?from=family_invite',
+    }
+  },
+
+  /** 分享到朋友圈:公域口吻,不携带私人家庭邀请码或日子数据 */
+  onShareTimeline() {
+    return {
+      title: '念家时 · 把家人的生日和纪念日，都记在心上',
+      query: 'from=timeline',
     }
   },
 
@@ -112,6 +122,7 @@ Page({
           loading: false,
         })
         wx.stopPullDownRefresh()
+        this.attachDutyInfo(hero, rows)
       })
       .catch(() => {
         wx.stopPullDownRefresh()
@@ -129,6 +140,55 @@ Page({
 
   goAllDays() {
     wx.navigateTo({ url: '/pages/days-list/days-list' })
+  },
+
+  /** 为首页重要日子叠加对应日期的排班状态(按月去重并发拉取,失败静默降级) */
+  attachDutyInfo(hero, rows) {
+    const all = (hero ? [hero] : []).concat(rows || [])
+    const months = []
+    all.forEach((v) => {
+      if (!v || v.isTogether || !v.nextDate) return
+      const m = v.nextDate.substring(0, 7)
+      if (months.indexOf(m) < 0 && months.length < 6) months.push(m)
+    })
+    if (!months.length) return
+    Promise.all(
+      months.map((m) =>
+        getDutyCalendar(m).catch(() => null)
+      )
+    ).then((cals) => {
+      const shiftMap = {}
+      cals.forEach((cal) => {
+        if (!cal || !Array.isArray(cal.shifts)) return
+        cal.shifts.forEach((item) => {
+          shiftMap[item.date] = item.shift
+        })
+      })
+      const decorate = (v) => {
+        if (!v || v.isTogether || !v.nextDate) return v
+        const sh = shiftMap[v.nextDate] || ''
+        const info = describeDayShift(sh)
+        return Object.assign({}, v, {
+          dutyShift: sh,
+          dutyStatus: info.status,
+          dutyBadge: info.shortBadge,
+          dutyTagClass: info.tagClass,
+          dutyHeroText: info.heroText,
+        })
+      }
+      this.setData({
+        hero: hero ? decorate(hero) : null,
+        rows: (rows || []).map(decorate),
+      })
+    })
+  },
+
+  /** 点击主卡排班提示 → 跳到值班 Tab 对应月份 */
+  goDutyForDay(e) {
+    const date = e.currentTarget.dataset.date
+    if (!date) return
+    setDutyJumpTarget(date.substring(0, 7), date)
+    wx.switchTab({ url: '/pages/duty/duty' })
   },
 
   openDetail(e) {

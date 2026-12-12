@@ -1,7 +1,6 @@
 <!--
-  值班 Tab(第 5 个 Tab,设计 v2.3 §2.2)
-  ①今日状态卡 ②班次图例 ③月历视图 ④本月统计条 ⑤主按钮批量排班
-  + 单日编辑/批量排班/提醒设置三个弹层(页面内条件渲染,零跳转)
+  值班 Tab(设计 v2.3 §2.2 + 纪念日打通 + 月度壁纸 + 系统日历导出)
+  ①今日状态卡 ②月历(含重要日子角标) ③本月家里的日子联动条 ④本月统计条 ⑤主按钮批量排班 + 轻量双工具
 -->
 <view class="page">
   <view class="duty-masthead">
@@ -12,7 +11,7 @@
     <button class="duty-share" open-type="share" disabled="{{sharePreparing}}">{{sharePreparing ? '准备分享…' : '分享值班表 →'}}</button>
   </view>
 
-  <!-- ① 今日状态卡：下一次值班是首屏主角，提醒入口保持轻量 -->
+  <!-- ① 今日状态卡 -->
   <view class="today-card">
     <view class="today-top">
       <view class="today-main">
@@ -27,7 +26,7 @@
     <view class="next-duty">{{nextDutyText}}</view>
   </view>
 
-  <!-- ② 月历：纸张式浅色班次标记，降低整屏色彩噪声 -->
+  <!-- ② 月历：右上角圆点标记本月重要日子(红点=有班次冲突,金点=休班或未排班) -->
   <view class="calendar-card">
     <view class="cal-head">
       <view class="cal-arrow" bindtap="prevMonth">‹</view>
@@ -41,10 +40,11 @@
       <view
         wx:for="{{cells}}"
         wx:key="date"
-        class="cell {{item.inMonth ? '' : 'cell-dim'}} {{item.isToday ? 'cell-today' : ''}}"
+        class="cell {{item.inMonth ? '' : 'cell-dim'}} {{item.isToday ? 'cell-today' : ''}} {{item.isFocus ? 'cell-focus' : ''}}"
         data-cell="{{item}}"
         bindtap="onCellTap"
       >
+        <view wx:if="{{item.hasDay}}" class="cell-day-dot {{item.dayConflict ? 'conflict' : ''}}"></view>
         <view class="cell-day">{{item.day}}</view>
         <view wx:if="{{item.tagLabel}}" class="cell-tag {{item.tagClass}}">{{item.tagLabel}}</view>
       </view>
@@ -55,22 +55,49 @@
     </view>
   </view>
 
+  <!-- ③ 本月家里的日子联动条(当月有纪念日/生日时才展示) -->
+  <view class="month-days-card" wx:if="{{monthDays.length}}">
+    <view class="md-head">
+      <text class="md-title">本月家里的日子</text>
+      <text class="md-hint {{conflictCount > 0 ? 'warn' : ''}}">
+        {{conflictCount > 0 ? conflictCount + ' 个日子当天有班' : '排班与纪念日已对照'}}
+      </text>
+    </view>
+    <view class="md-list">
+      <view
+        wx:for="{{monthDays}}"
+        wx:key="id"
+        class="md-row"
+        data-id="{{item.id}}"
+        bindtap="openDayDetail"
+      >
+        <view class="md-date">{{item.shortDate}}</view>
+        <view class="md-name">{{item.shortName}}</view>
+        <view class="md-badge {{item.badgeClass}}">{{item.badgeText}}</view>
+        <view class="md-arrow">›</view>
+      </view>
+    </view>
+  </view>
+
   <!-- ④ 本月统计条 -->
   <view class="stats-bar">
     <view class="stat stat-early"><text class="stat-num num-font">{{stats.early}}</text><text class="stat-label">早班</text></view>
     <view class="stat stat-mid"><text class="stat-num num-font">{{stats.mid}}</text><text class="stat-label">中班</text></view>
     <view class="stat stat-night"><text class="stat-num num-font">{{stats.night}}</text><text class="stat-label">夜班</text></view>
     <view class="stat stat-rest"><text class="stat-num num-font">{{stats.rest}}</text><text class="stat-label">休班</text></view>
-    <!-- 工时估算极简版(PRD 5.5 P1):只说「约」,不碰核算/薪资(合规红线) -->
     <view class="stat stat-hours" wx:if="{{monthHours > 0}}">
       <text class="stat-num num-font">{{monthHours}}</text>
       <text class="stat-label">约小时</text>
     </view>
   </view>
 
-  <!-- ⑤ 主按钮 -->
+  <!-- ⑤ 主按钮 + 轻量导出工具条(横排两个次操作) -->
   <view class="bottom-bar">
     <button class="primary-btn" bindtap="openBatchSheet">{{hasAnyShift ? '批量排班' : '从批量排班开始'}}</button>
+    <view class="export-row">
+      <button class="export-btn" bindtap="openWallpaper">存成手机壁纸</button>
+      <button class="export-btn" bindtap="openCalSheet">导入手机日历</button>
+    </view>
   </view>
 
   <!-- 首屏 loading -->
@@ -82,21 +109,41 @@
     <view class="sheet-grabber"></view>
     <view class="duty-title">{{daySheet.label}} · 记个班</view>
     <view class="sheet-sub" wx:if="{{!daySheet.hasShift}}">这一天还没记班</view>
-    <view class="duty-scroll">
-    <view class="shift-options">
+
+    <!-- 当天若命中重要日子,置顶暖心提示,点击直达详情 -->
+    <view class="day-link-banner" wx:if="{{daySheet.daysOnDate.length}}">
       <view
-        wx:for="{{daySheet.options}}"
-        wx:key="key"
-        class="shift-option {{item.tagClass}} {{item.active ? 'active' : ''}}"
-        data-key="{{item.key}}"
-        bindtap="onShiftPick"
+        wx:for="{{daySheet.daysOnDate}}"
+        wx:key="id"
+        class="day-link-row"
+        data-id="{{item.id}}"
+        bindtap="openDayDetail"
       >
-        <view class="shift-name">{{item.name}}</view>
-        <view class="shift-range">{{item.range}}</view>
+        <text class="dl-tag">家里日子</text>
+        <text class="dl-name">{{item.shortName}}</text>
+        <text class="dl-go">去看详情 →</text>
       </view>
     </view>
+
+    <view class="duty-scroll">
+      <view class="shift-options">
+        <view
+          wx:for="{{daySheet.options}}"
+          wx:key="key"
+          class="shift-option {{item.tagClass}} {{item.active ? 'active' : ''}}"
+          data-key="{{item.key}}"
+          bindtap="onShiftPick"
+        >
+          <view class="shift-name">{{item.name}}</view>
+          <view class="shift-range">{{item.range}}</view>
+        </view>
+      </view>
     </view>
-    <view class="sheet-guide">要排一整月?点下方「批量排班」更省事</view>
+
+    <view class="day-cal-bar" wx:if="{{daySheet.hasShift}}">
+      <view class="day-cal-link" bindtap="onAddSingleDayToCal">把这一天加到手机日历 →</view>
+    </view>
+    <view class="sheet-guide" wx:else>要排一整月?点下方「批量排班」更省事</view>
     <view class="sheet-actions" wx:if="{{daySheet.hasShift}}">
       <button class="primary-btn sheet-btn" bindtap="onClearDay">清除这一天</button>
       <button class="sheet-close" bindtap="closeDaySheet">先不记了</button>
@@ -110,27 +157,27 @@
     <view class="sheet-grabber"></view>
     <view class="duty-title">批量排班</view>
     <view class="duty-scroll">
-    <view class="sheet-sec">日期范围</view>
-    <view class="range-row">
-      <picker mode="date" value="{{batchSheet.startDate}}" start="{{today}}" bindchange="onStartDateChange">
-        <view class="picker-value">{{batchSheet.startDate}}</view>
-      </picker>
-      <text class="range-to">至</text>
-      <picker mode="date" value="{{batchSheet.endDate}}" start="{{batchSheet.startDate}}" bindchange="onEndDateChange">
-        <view class="picker-value">{{batchSheet.endDate}}</view>
-      </picker>
-    </view>
-    <view class="span-row">
-      <view
-        wx:for="{{spanChips}}"
-        wx:key="days"
-        class="span-link {{batchSheet.pickedSpan === item.days ? 'active' : ''}}"
-        data-days="{{item.days}}"
-        bindtap="onSpanPick"
-      >{{item.label}}</view>
-    </view>
-    <view class="sheet-sec">排班规则</view>
-    <view class="rule-list">
+      <view class="sheet-sec">日期范围</view>
+      <view class="range-row">
+        <picker mode="date" value="{{batchSheet.startDate}}" start="{{today}}" bindchange="onStartDateChange">
+          <view class="picker-value">{{batchSheet.startDate}}</view>
+        </picker>
+        <text class="range-to">至</text>
+        <picker mode="date" value="{{batchSheet.endDate}}" start="{{batchSheet.startDate}}" bindchange="onEndDateChange">
+          <view class="picker-value">{{batchSheet.endDate}}</view>
+        </picker>
+      </view>
+      <view class="span-row">
+        <view
+          wx:for="{{spanChips}}"
+          wx:key="days"
+          class="span-link {{batchSheet.pickedSpan === item.days ? 'active' : ''}}"
+          data-days="{{item.days}}"
+          bindtap="onSpanPick"
+        >{{item.label}}</view>
+      </view>
+      <view class="sheet-sec">排班规则</view>
+      <view class="rule-list">
         <view
           wx:for="{{rules}}"
           wx:key="type"
@@ -153,7 +200,7 @@
             <view class="rule-check"></view>
           </view>
         </view>
-    </view>
+      </view>
     </view>
     <view class="sheet-foot">
       <text>已记的班会被替换</text>
@@ -172,23 +219,23 @@
     <view class="duty-title">值班提醒</view>
     <view class="sheet-sub">上班前提醒您,不忘带东西不迟到</view>
     <view class="duty-scroll">
-    <view class="timing-options">
-      <view
-        wx:for="{{timings}}"
-        wx:key="value"
-        class="timing-option {{remindSheet.timing === item.value ? 'active' : ''}}"
-        data-value="{{item.value}}"
-        bindtap="onTimingPick"
-      >
-        <view class="timing-name">{{item.name}}</view>
-        <view class="timing-desc">{{item.desc}}</view>
+      <view class="timing-options">
+        <view
+          wx:for="{{timings}}"
+          wx:key="value"
+          class="timing-option {{remindSheet.timing === item.value ? 'active' : ''}}"
+          data-value="{{item.value}}"
+          bindtap="onTimingPick"
+        >
+          <view class="timing-name">{{item.name}}</view>
+          <view class="timing-desc">{{item.desc}}</view>
+        </view>
       </view>
-    </view>
-    <view class="night-hint" wx:if="{{remindSheet.nightHint}}">您有夜班,建议选「提前 2 小时」,睡醒不会错过</view>
-    <view class="remind-toggle">
-      <text class="toggle-label">开启提醒</text>
-      <switch checked="{{remindSheet.enabled}}" color="#c7554e" bindchange="onRemindToggle" />
-    </view>
+      <view class="night-hint" wx:if="{{remindSheet.nightHint}}">您有夜班,建议选「提前 2 小时」,睡醒不会错过</view>
+      <view class="remind-toggle">
+        <text class="toggle-label">开启提醒</text>
+        <switch checked="{{remindSheet.enabled}}" color="#c7554e" bindchange="onRemindToggle" />
+      </view>
     </view>
     <view class="sheet-actions">
       <button class="primary-btn sheet-btn" bindtap="onRemindSave">保存</button>
@@ -196,4 +243,78 @@
     </view>
   </view>
 
+  <!-- ============ 导入手机系统日历弹层 ============ -->
+  <view class="duty-mask" wx:if="{{calSheet}}" bindtap="closeCalSheet"></view>
+  <view class="duty-sheet" wx:if="{{calSheet}}">
+    <view class="sheet-grabber"></view>
+    <view class="duty-title">导入手机系统日历</view>
+    <view class="sheet-sub">{{monthTitle}} · 同步后手机自带日历与闹钟会按时提醒</view>
+    <view class="duty-scroll">
+      <view class="sheet-sec">导入范围</view>
+      <view class="cal-seg">
+        <view
+          class="cal-seg-item {{calSheet.scope === 'future' ? 'active' : ''}}"
+          data-scope="future"
+          bindtap="onCalScopePick"
+        >今天及以后</view>
+        <view
+          class="cal-seg-item {{calSheet.scope === 'all' ? 'active' : ''}}"
+          data-scope="all"
+          bindtap="onCalScopePick"
+        >整月全部</view>
+      </view>
+
+      <view class="sheet-sec">班次内容</view>
+      <view class="cal-seg">
+        <view
+          class="cal-seg-item {{calSheet.shiftMode === 'work' ? 'active' : ''}}"
+          data-mode="work"
+          bindtap="onCalShiftModePick"
+        >仅值班日（早/中/夜）</view>
+        <view
+          class="cal-seg-item {{calSheet.shiftMode === 'all' ? 'active' : ''}}"
+          data-mode="all"
+          bindtap="onCalShiftModePick"
+        >含休班全部</view>
+      </view>
+
+      <view class="sheet-sec">上班前闹钟</view>
+      <view class="cal-seg">
+        <view
+          wx:for="{{calAlarms}}"
+          wx:key="value"
+          class="cal-seg-item {{calSheet.alarmOffset === item.value ? 'active' : ''}}"
+          data-value="{{item.value}}"
+          bindtap="onCalAlarmPick"
+        >{{item.label}}</view>
+      </view>
+
+      <view class="remind-toggle" wx:if="{{monthDays.length}}">
+        <view>
+          <view class="toggle-label">一并导入本月重要日子</view>
+          <view class="cal-toggle-sub">含 {{monthDays.length}} 个家人的生日或纪念日</view>
+        </view>
+        <switch checked="{{calSheet.includeDays}}" color="#c7554e" bindchange="onCalIncludeDaysToggle" />
+      </view>
+
+      <view class="cal-summary">
+        <text wx:if="{{calSheet.exporting}}">{{calSheet.progressText}}</text>
+        <text wx:elif="{{calSheet.totalCount > 0}}">将写入 {{calSheet.shiftCount}} 条排班{{calSheet.dayCount > 0 ? ' + ' + calSheet.dayCount + ' 个重要日子' : ''}}（共 {{calSheet.totalCount}} 条）</text>
+        <text wx:else>当前所选范围内暂无可导入的日程</text>
+      </view>
+    </view>
+
+    <view class="sheet-foot">
+      <text>不想逐条授权？也可复制文字表</text>
+      <view class="cal-copy-link" bindtap="onCopyMonthText">复制文字表</view>
+    </view>
+    <view class="sheet-actions">
+      <button wx:if="{{!calSheet.exporting}}" class="primary-btn sheet-btn" bindtap="onStartCalExport" disabled="{{calSheet.totalCount === 0}}">一键导入手机日历</button>
+      <button wx:else class="primary-btn sheet-btn" bindtap="onStopCalExport">停止导入</button>
+      <button class="sheet-close" bindtap="closeCalSheet">取消</button>
+    </view>
+  </view>
+
+  <!-- 月度排班锁屏壁纸组件 -->
+  <duty-wallpaper id="wallpaper" />
 </view>

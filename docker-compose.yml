@@ -34,6 +34,7 @@ services:
       # selfdeploy 三要素(AuthModeGuard fail-fast,缺失启动即死)
       WX_APP_ID: ${WX_APP_ID:?Set WX_APP_ID in .env}
       WX_APP_SECRET: ${WX_APP_SECRET:?Set WX_APP_SECRET in .env}
+      WX_WXACODE_ENV_VERSION: ${WX_WXACODE_ENV_VERSION:-release}
       AUTH_TOKEN_SECRET: ${AUTH_TOKEN_SECRET:?Set AUTH_TOKEN_SECRET in .env}
       JAVA_OPTS: ${JAVA_OPTS:--XX:MaxRAMPercentage=75.0}
     ports:

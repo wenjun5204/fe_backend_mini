@@ -30,7 +30,13 @@
         </block>
       </view>
     </view>
-    <view class="hd-bottom">
+    <view class="hd-bottom {{hero.dutyHeroText ? 'has-duty' : ''}}">
+      <view
+        wx:if="{{hero.dutyHeroText}}"
+        class="hd-duty {{hero.dutyStatus === 'busy' ? 'busy' : 'rest'}}"
+        data-date="{{hero.nextDate}}"
+        bindtap="goDutyForDay"
+      >{{hero.dutyHeroText}}</view>
       <view class="hd-open" bindtap="openDetail" data-id="{{hero.id}}">看看这个日子 <text>→</text></view>
     </view>
   </view>
@@ -76,7 +82,10 @@
         <text class="dr-day num-font">{{item.isTogether ? '相伴' : item.day}}</text>
       </view>
       <view class="dr-info">
-        <view class="dr-name">{{item.shortName}}</view>
+        <view class="dr-name-row">
+          <text class="dr-name">{{item.shortName}}</text>
+          <text wx:if="{{item.dutyBadge}}" class="dr-duty {{item.dutyTagClass}}">{{item.dutyBadge}}</text>
+        </view>
         <view class="dr-date">{{item.isTogether ? '每一个普通日子，都值得记下来' : item.dateText}}</view>
       </view>
       <view class="dr-right">

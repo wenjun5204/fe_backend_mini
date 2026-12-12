@@ -645,4 +645,14 @@ public class ApiController {
                                                       @RequestParam(value = "deviceId", required = false) String deviceId) {
         return visitorService.getContent(scene, deviceId);
     }
+
+    @GetMapping("/visitor/cards/{scene}/wxacode")
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", content = @Content(mediaType = "image/png", schema = @Schema(type = "string", format = "binary"))),
+        @ApiResponse(responseCode = "404", content = @Content(schema = @Schema(implementation = ErrorDtos.ErrorResponse.class))),
+        @ApiResponse(responseCode = "503", description = "微信配置缺失或上游不可用")
+    })
+    public ResponseEntity<byte[]> getVisitorCardWxacode(@PathVariable String scene) {
+        return visitorService.getCardWxacode(scene);
+    }
 }

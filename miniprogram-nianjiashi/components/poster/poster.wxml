@@ -2,7 +2,7 @@
 <view class="poster-stage {{visible ? 'show' : ''}}">
   <view class="stage-mask" bindtap="close"></view>
   <view class="stage-scroll" catchtap="noop">
-    <view class="stage-tip">{{scanReady ? '长按识别二维码' : '微信转发给家人'}} · {{footText}}</view>
+    <view class="stage-tip">{{scanReady ? '长按识别小程序码' : '微信转发给家人'}} · {{footText}}</view>
     <canvas type="2d" id="posterCanvas" class="poster-canvas"></canvas>
     <view wx:if="{{drawing}}" class="drawing-tip">海报绘制中…</view>
   </view>
@@ -10,7 +10,7 @@
   <view class="share-panel {{visible ? 'show' : ''}}">
     <view class="sheet-grabber"></view>
     <view class="sp-title display-font">分享这张卡片</view>
-    <view class="sp-hint">{{shareReady ? '好友点开就能看，无需注册' : '海报和分享链接生成后可转发'}}</view>
+    <view class="sp-hint">{{shareReady ? (scanReady ? '保存发朋友圈或转发好友，扫码就能看' : '好友点开就能看，无需注册') : '海报和分享链接生成后可转发'}}</view>
     <view class="sp-actions">
       <button class="sp-item" open-type="share" disabled="{{!shareReady}}">
         <view class="ico ico-chat">💬</view>

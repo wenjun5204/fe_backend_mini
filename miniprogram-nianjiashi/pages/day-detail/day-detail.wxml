@@ -36,8 +36,23 @@
     <button class="btn-main" bindtap="makeCard">{{r.isBirthday ? '做一张生日福卡' : '做一张心意卡片'}}</button>
   </view>
   <view class="dt-actions">
-    <button class="dt-btn" open-type="share">邀请家人一起记</button>
-    <button class="dt-btn" bindtap="editDay">编辑这个日子</button>
+    <button wx:if="{{!r.isTogether}}" class="dt-btn" bindtap="addToPhoneCalendar">加手机日历</button>
+    <button class="dt-btn" open-type="share">邀请家人</button>
+    <button class="dt-btn" bindtap="editDay">编辑日子</button>
+  </view>
+
+  <!-- 排班联动卡:一眼看清那天上什么班,点一下去值班日历调班/留休 -->
+  <view
+    wx:if="{{dutyInfo}}"
+    class="duty-link-card {{dutyInfo.status === 'busy' ? 'is-busy' : dutyInfo.status === 'rest' ? 'is-rest' : ''}}"
+    bindtap="goDutyCalendar"
+  >
+    <view class="dlc-top">
+      <text class="dlc-kicker">当天排班情况</text>
+      <text class="dlc-action">{{dutyInfo.actionText}}</text>
+    </view>
+    <view class="dlc-title">{{dutyInfo.detailTitle}}</view>
+    <view class="dlc-tip">{{dutyInfo.detailTip}}</view>
   </view>
 
   <view class="section-head">

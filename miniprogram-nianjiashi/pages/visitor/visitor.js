@@ -113,6 +113,60 @@ function posterViewOf(view) {
   }
 }
 
+/** 根据收到的卡片拼装「记到我的日历」预填参数,把一次性访客沉淀为日历留存用户 */
+function saveDayActionOf(view) {
+  const p = (view && view.publicPayload) || {}
+  const kind = view && view.templateKind
+  if (kind === 'DAYS_CARD') {
+    return {
+      label: '把这个日子也记到我的日历',
+      kind: 'TOGETHER',
+      relation: p.relation || '老伴',
+      date: p.startDate || '',
+    }
+  }
+  if (kind === 'WEDDING_CARD') {
+    return {
+      label: '把这个纪念日也记到我的日历',
+      kind: 'ANNIVERSARY',
+      relation: p.relation || '老伴',
+      date: '',
+    }
+  }
+  if (kind === 'BIRTHDAY_CARD') {
+    const rel = p.relation || '家人'
+    return {
+      label: '把' + rel + '的生日也记到我的日历',
+      kind: 'BIRTHDAY',
+      relation: rel,
+      date: '',
+    }
+  }
+  if (kind === 'CAPSULE') {
+    return {
+      label: '把开箱日也记到我的日历',
+      kind: 'ANNIVERSARY',
+      relation: '我自己',
+      date: p.openDate || '',
+    }
+  }
+  if (kind === 'HARD_FOR_DAD') {
+    return {
+      label: '把爸爸的生日也记到我的日历',
+      kind: 'BIRTHDAY',
+      relation: '爸爸',
+      date: '',
+    }
+  }
+  const target = p.recipient || '妈妈'
+  return {
+    label: '把' + target + '的生日也记到我的日历',
+    kind: 'BIRTHDAY',
+    relation: target,
+    date: '',
+  }
+}
+
 Page({
   data: {
     // 空态(noscene=无参数/gone=卡片不存在或已删)
@@ -142,11 +196,20 @@ Page({
     hiddenPhoto: '',
     hiddenBlessing: '',
     cta: null,
+    saveDayAction: null,
   },
 
   onLoad(options) {
     options = options || {}
     let scene = options.scene || ''
+    if (scene) {
+      // 扫微信无限小程序码进入时 options.scene 可能带 URL 编码
+      try {
+        scene = decodeURIComponent(scene)
+      } catch (e) {
+        // 解码异常保留原值
+      }
+    }
     if (!scene && options.q) {
       scene = sceneFromQ(options.q)
     }
@@ -174,6 +237,7 @@ Page({
           teaser,
           templateKind: view.templateKind || '',
           pv: posterViewOf(view),
+          saveDayAction: saveDayActionOf(view),
         })
         if (view.unlocked) {
           // 同设备二次进入:直接进解锁态
@@ -271,8 +335,24 @@ Page({
       DAYS_CARD: '/pages/days-card-edit/days-card-edit',
       CAPSULE: '/pages/capsule-edit/capsule-edit',
       BIRTHDAY_CARD: '/pages/day-edit/day-edit?kind=BIRTHDAY&from=visitor',
+      HARD_FOR_DAD: '/pages/dad-card-edit/dad-card-edit',
+      WEDDING_CARD: '/pages/wedding-card-edit/wedding-card-edit',
     }
     wx.navigateTo({ url: routes[this.data.templateKind] || '/pages/tpl/tpl' })
+  },
+
+  /** 次级转化:把卡片上的重要日子/人物预填进日子录入页,沉淀为留存用户 */
+  saveToMyDays() {
+    const act = this.data.saveDayAction
+    if (!act) {
+      wx.navigateTo({ url: '/pages/day-edit/day-edit?from=visitor' })
+      return
+    }
+    const q = ['from=visitor']
+    if (act.kind) q.push('kind=' + encodeURIComponent(act.kind))
+    if (act.relation) q.push('relation=' + encodeURIComponent(act.relation))
+    if (act.date) q.push('date=' + encodeURIComponent(act.date))
+    wx.navigateTo({ url: '/pages/day-edit/day-edit?' + q.join('&') })
   },
 
   /** 空态 → 模板馆 */

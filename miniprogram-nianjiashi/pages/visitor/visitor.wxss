@@ -295,7 +295,24 @@
 }
 .vbc-btn {
   margin-top: 28rpx;
-  width: 100%;
+  width: 100% !important;
+}
+.vbc-sub-btn {
+  margin-top: 20rpx;
+  width: 100% !important;
+  padding: 0 32rpx;
+  min-height: 88rpx;
+  line-height: 84rpx;
+  border-radius: 999rpx;
+  border: 2rpx solid rgba(255, 248, 232, 0.56);
+  background: rgba(255, 255, 255, 0.15);
+  color: #fff8e8;
+  font-size: 29rpx;
+  font-weight: 700;
+  box-sizing: border-box;
+}
+.vbc-sub-btn:active {
+  opacity: 0.78;
 }
 
 /* ===== 页脚 ===== */

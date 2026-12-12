@@ -68,6 +68,70 @@ Page({
       wx.setNavigationBarTitle({ title: '编辑这个日子' })
       this.prefill(Number(options.id))
     } else {
+      this.applyPreset(options || {}, now)
+    }
+  },
+
+  /** 新增模式 URL 预填(来自访客转化等入口:支持 kind/relation/date) */
+  applyPreset(options, now) {
+    const patch = {}
+    let nextKind = this.data.kind
+    const allowedKinds = ['BIRTHDAY', 'ANNIVERSARY', 'TOGETHER']
+    if (options.kind && allowedKinds.indexOf(options.kind) >= 0) {
+      nextKind = options.kind
+      patch.kind = nextKind
+      if (nextKind === 'TOGETHER') {
+        patch.calendarType = 'SOLAR'
+      }
+    }
+    if (options.relation) {
+      let rel = ''
+      try {
+        rel = decodeURIComponent(options.relation)
+      } catch (e) {
+        rel = String(options.relation)
+      }
+      // 去掉 DAYS_CARD 关系中附带的空格与 emoji(如「恋人 ❤️」→「恋人」),保留纯中文/字母数字
+      rel = rel.replace(/[^一-龥A-Za-z0-9]/g, '').trim().slice(0, 12)
+      if (rel) {
+        const known = RELATIONS.indexOf(rel)
+        if (known >= 0) {
+          patch.relation = rel
+          patch.isCustom = false
+          patch.showCustom = false
+          patch.customRelation = ''
+        } else {
+          patch.relation = ''
+          patch.isCustom = true
+          patch.showCustom = true
+          patch.customRelation = rel
+        }
+      }
+    }
+    let presetDayIndex = null
+    if (options.date && /^\d{4}-\d{2}-\d{2}$/.test(options.date)) {
+      const parts = options.date.split('-').map(Number)
+      const y = parts[0]
+      const m = parts[1]
+      const d = parts[2]
+      if (m >= 1 && m <= 12 && d >= 1 && d <= 31) {
+        patch.monthIndex = m - 1
+        presetDayIndex = d - 1
+        if (nextKind === 'TOGETHER') {
+          this._presetTogetherDate = true
+        }
+        if (nextKind !== 'BIRTHDAY' && y >= 1900 && y <= now.getFullYear()) {
+          patch.year = y
+          patch.yearIndex = now.getFullYear() - y + 1
+        }
+      }
+    }
+    if (Object.keys(patch).length) {
+      this.setData(patch)
+    }
+    if (presetDayIndex !== null) {
+      this.fillDays(presetDayIndex)
+    } else {
       this.updateConv()
     }
   },
@@ -280,8 +344,8 @@ Page({
       body.year = this.data.year
     }
     if (kind === 'TOGETHER') {
-      if (!this.data.isEdit) {
-        // 创建时月日可省,服务端取当天为起始日
+      if (!this.data.isEdit && !this._presetTogetherDate) {
+        // 创建时月日可省,服务端取当天为起始日;访客页带起始日期预填则透传原月日
       } else {
         body.month = this.data.monthIndex + 1
         body.day = this.data.dayIndex + 1
