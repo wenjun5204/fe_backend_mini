@@ -73,6 +73,22 @@ const SELFDEPLOY_BASE_URL = 'https://api.你的域名.com'  // 备案+证书就�
 
 回滚 = 改回 `API_MODE = 'auto'` 再发一版,通道自动回落云托管(数据不迁移则看不到自部署上产生的数据,注意双形态数据是两套独立库)。
 
+## 3.5 已有数据库的列升级(自动建表不会改已有列)
+
+`ddl-auto=update` 只补缺失的表和列,**不会修改已存在列的类型**。实体映射调整后,老库必须手工执行一次 DDL,否则线上一直沿用旧列类型:
+
+- [ ] 信纸海报生成报 50000(2026-12 修复):原实体用 `@Lob String` 声明 `made_card.payload`,框架(Hibernate 7)在 MySQL 下把它建成了 `tinytext`(最多 255 字节),而 H2 下是 clob,所以本地和集成测试发现不了;三类卡片里只有信件内容稳定超过这个长度,落库即失败。在服务器执行一次(只执行这一步即可恢复线上,不必等重新部署):
+
+```bash
+docker compose exec mysql mysql -u root -p$MYSQL_ROOT_PASSWORD quanjiafu \
+  -e "ALTER TABLE made_card MODIFY COLUMN payload LONGTEXT NOT NULL;"
+# 验证:期望 DATA_TYPE = longtext
+docker compose exec mysql mysql -u root -p$MYSQL_ROOT_PASSWORD quanjiafu \
+  -e "SELECT DATA_TYPE FROM information_schema.COLUMNS WHERE TABLE_SCHEMA='quanjiafu' AND TABLE_NAME='made_card' AND COLUMN_NAME='payload';"
+```
+
+执行后新请求立即生效,无需重启后端。修复代码已把该列显式声明为 `LONGTEXT`,新建的库不会再出现此问题(`MadeCardSchemaMappingTest` 守住 MySQL 方言下的列类型)。
+
 ## 4. 运维要点
 
 - **AUTH_TOKEN_SECRET 轮换** = 全员 token 失效,前端 401 自动重登兜底(用户无感,仅 wx.login 一次)

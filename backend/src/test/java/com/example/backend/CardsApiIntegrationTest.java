@@ -268,6 +268,24 @@ class CardsApiIntegrationTest {
     }
 
     @Test
+    void LETTER定稿_长信件超过255字节_完整保存且回读一致() {
+        // 回归:线上 made_card.payload 曾被建成 tinytext(255 字节),正常长度的信件落库即 50000
+        String longParagraph = "妈，" + "愿您每天都平安喜乐。".repeat(11);
+        String token = login();
+        JsonNode card = post("/api/cards", token,
+                cardRequest("LETTER", letterPayload(longParagraph, longParagraph, longParagraph)));
+        assertTrue(card.get("id").asLong() > 0, "长信件必须能保存: " + card);
+        assertEquals(3, card.get("payload").get("paragraphs").size());
+        for (JsonNode paragraph : card.get("payload").get("paragraphs")) {
+            assertEquals(longParagraph, paragraph.asText());
+        }
+        JsonNode detail = get("/api/cards/" + card.get("id").asLong(), token);
+        for (JsonNode paragraph : detail.get("payload").get("paragraphs")) {
+            assertEquals(longParagraph, paragraph.asText());
+        }
+    }
+
+    @Test
     void LETTER校验矩阵_段数超界超长违禁词伪落款均40000() {
         String token = login();
         // 段数超 9

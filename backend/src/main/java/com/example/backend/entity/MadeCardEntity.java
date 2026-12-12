@@ -10,7 +10,6 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Index;
-import jakarta.persistence.Lob;
 import jakarta.persistence.Table;
 import java.time.LocalDateTime;
 
@@ -30,9 +29,13 @@ public class MadeCardEntity {
     @Column(nullable = false, length = 16)
     private CardKind templateKind;
 
-    /** @Lob String:H2→CLOB、MySQL→LONGTEXT,双 profile 兼容,不用 MySQL 方言 JSON 列 */
-    @Lob
-    @Column(nullable = false)
+    /**
+     * 显式 LONGTEXT,不用 MySQL 方言 JSON 列。
+     * 不能用 @Lob String:当前框架(Hibernate 7)下它在 MySQL 方言会建成 tinytext(最多 255 字节),H2 方言却是 clob,
+     * 本地与集成测试(H2)发现不了,线上信件内容超过 255 字节即落库 50000(MadeCardSchemaMappingTest 守住此列类型)。
+     * 老库不会自动扩列,需按 docs/deploy/selfdeploy-deployment.md §3.5 手工执行一次 ALTER。
+     */
+    @Column(nullable = false, columnDefinition = "LONGTEXT")
     private String payload;
 
     /** 仅 DAYS_CARD:关联 DayRecord(kind=TOGETHER);独立输入起始日为 NULL */
