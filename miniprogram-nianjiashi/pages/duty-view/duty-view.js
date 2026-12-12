@@ -9,12 +9,12 @@ const dutyApi = require('../../utils/api-duty')
 /** 周一为首的星期表头(与 duty 页一致) */
 const WEEK_HEADS = ['一', '二', '三', '四', '五', '六', '日']
 
-/** 班次标签:格子内横向两字标签(与 duty 页 tagLabel 同源) */
+/** 班次标签:格子内单字标签(与 duty 页 tagClass 同源) */
 const SHIFT_TAGS = {
-  early: { label: '早', cls: 'early' },
-  mid: { label: '中', cls: 'mid' },
-  night: { label: '夜', cls: 'night' },
-  rest: { label: '休', cls: 'rest' },
+  early: { label: '早', cls: 'tag-early' },
+  mid: { label: '中', cls: 'tag-mid' },
+  night: { label: '夜', cls: 'tag-night' },
+  rest: { label: '休', cls: 'tag-rest' },
 }
 
 function fmtMonth(d) {
@@ -50,7 +50,7 @@ function buildGrid(month, shiftMap) {
       isToday: date === todayKey,
     })
   }
-  return cells
+  return cells.length === 42 && !cells[35].inMonth ? cells.slice(0, 35) : cells
 }
 
 function shiftMonth(month, delta) {
@@ -60,7 +60,7 @@ function shiftMonth(month, delta) {
 
 function monthTitle(month) {
   const parts = month.split('-')
-  return parts[0] + ' 年 ' + Number(parts[1]) + ' 月'
+  return parts[0] + '年' + Number(parts[1]) + '月'
 }
 
 Page({

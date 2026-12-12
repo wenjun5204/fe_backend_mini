@@ -1,9 +1,9 @@
 <view class="page-letter-edit">
-  <!-- 深夜星河头部 -->
-  <view class="gen-head bg-night">
-    <view class="g-kicker">✉ 感恩信</view>
-    <view class="g-title">写一封信，给{{recipient}}</view>
-    <view class="g-sub">根据你选的故事替你代笔，你只需要点头或改两个字</view>
+  <!-- 手账扉页眉签 -->
+  <view class="gen-head">
+    <view class="g-kicker"><text class="g-seal">信</text>感恩家书</view>
+    <view class="g-title display-font">写一封信，给{{recipient}}</view>
+    <view class="g-sub">根据您选的故事替您起草，您只需要点头或改两个字</view>
   </view>
 
   <view class="form-block">
@@ -20,7 +20,7 @@
         class="chip {{isCustom ? 'on' : ''}}"
         bindtap="pickRecipient"
         data-name="__custom"
-      >{{isCustom ? recipient : '自定义 +'}}</view>
+      >{{isCustom ? recipient : '自定义 ＋'}}</view>
     </view>
 
     <view class="f-label">你们之间的故事 <text class="f-small">点选会写进信里，可多选</text></view>
@@ -52,6 +52,6 @@
   </view>
 
   <view class="next-row">
-    <button class="btn-main" bindtap="generate">✨ 帮我写这封信</button>
+    <button class="btn-main" bindtap="generate">帮我写这封信</button>
   </view>
 </view>

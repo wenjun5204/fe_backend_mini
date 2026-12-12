@@ -6,19 +6,58 @@
  * 选中态三重信号 = 浅玫红底 + 玫红描边 + 右侧勾选圆点(单靠底色变化在白底上不可辨)
  */
 .page {
-  padding: 16rpx 32rpx 200rpx;
+  padding: 16rpx 32rpx 56rpx;
 }
 
-/* ---------- ① 今日状态条(紧凑版,月历优先进首屏) ---------- */
-.today-card {
-  border: 2rpx solid transparent;
-  background: linear-gradient(var(--card), var(--card)) padding-box, var(--grad-line) border-box;
-  border-radius: 32rpx;
-  padding: 22rpx 28rpx 20rpx;
-}
-.today-top {
+/* 页头：像手账里的月度索引 */
+.duty-masthead {
+  margin: 4rpx 0 20rpx;
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  gap: 20rpx;
+}
+.duty-heading {
+  color: var(--ink);
+  font-size: 48rpx;
+  line-height: 1.3;
+  font-weight: 700;
+  letter-spacing: 2rpx;
+}
+.duty-lead {
+  margin-top: 6rpx;
+  color: var(--ink-3);
+  font-size: 26rpx;
+}
+.duty-share {
+  width: auto;
+  min-height: 64rpx;
+  padding: 0 22rpx;
+  border: 1rpx solid var(--line);
+  border-radius: 999rpx;
+  background: rgba(255, 255, 255, 0.72);
+  color: var(--ink-2);
+  font-size: 25rpx;
+  font-weight: 700;
+  line-height: 64rpx;
+}
+.duty-share[disabled] { color: var(--ink-3); opacity: 0.7; }
+.duty-share:active { background: var(--pine-soft); }
+
+/* ---------- ① 今日状态卡：下一次值班是主角 ---------- */
+.today-card {
+  position: relative;
+  overflow: hidden;
+  border: 1rpx solid rgba(41, 77, 67, 0.08);
+  border-radius: 30rpx;
+  background: var(--pine-soft);
+  padding: 24rpx;
+}
+.today-top {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 20rpx;
 }
@@ -27,37 +66,41 @@
   min-width: 0;
   display: flex;
   align-items: baseline;
-  gap: 12rpx;
-  white-space: nowrap;
-  overflow: hidden;
+  gap: 14rpx;
 }
 .today-date {
   flex-shrink: 0;
-  font-size: 34rpx;
-  font-weight: 800;
-  color: var(--ink);
+  font-size: 42rpx;
+  font-weight: 700;
+  color: var(--pine);
 }
 .today-sub {
   min-width: 0;
-  font-size: 24rpx;
+  font-size: 25rpx;
   color: var(--ink-2);
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 .next-duty {
-  margin-top: 14rpx;
-  font-size: 25rpx;
+  position: relative;
+  z-index: 1;
+  margin-top: 16rpx;
+  padding-top: 16rpx;
+  border-top: 1rpx solid rgba(41, 77, 67, 0.12);
+  font-size: 29rpx;
   line-height: 1.5;
-  font-weight: 600;
-  color: var(--rose-deep);
+  font-weight: 700;
+  color: var(--pine);
 }
 .remind-entry {
   flex-shrink: 0;
-  min-height: 48rpx;
+  min-height: 56rpx;
+  padding: 0 18rpx;
   display: flex;
   align-items: center;
-  gap: 8rpx;
+  gap: 10rpx;
+  border-radius: 999rpx;
+  background: rgba(255, 255, 255, 0.72);
 }
+.remind-entry:active { opacity: 0.65; }
 .remind-status-dot {
   width: 14rpx;
   height: 14rpx;
@@ -66,150 +109,84 @@
 }
 .remind-status-dot.on {
   background: var(--teal);
-  box-shadow: 0 0 0 6rpx rgba(42, 157, 143, 0.14);
+  box-shadow: 0 0 0 5rpx rgba(61, 131, 116, 0.13);
 }
-.remind-text {
-  font-size: 24rpx;
-  color: var(--ink-2);
-  font-weight: 600;
-}
-/* 分享入口放在月历图例行右端;必须覆盖原生 button 默认固定宽,否则会把图例挤到折行 */
-.legend-share {
-  margin: 0 0 0 auto;
-  padding: 0;
-  width: auto;
-  min-width: 0;
-  min-height: 0;
-  height: auto;
-  display: inline-flex;
-  align-items: center;
-  border: none;
-  background: transparent;
-  font-size: 24rpx;
-  font-weight: 700;
-  line-height: 1.5;
-  color: var(--rose-deep);
-}
-.legend-share[disabled] {
-  color: var(--ink-3);
-}
+.remind-text { font-size: 24rpx; color: var(--ink-2); font-weight: 700; }
 
-/* ---------- ② 班次图例(月历卡内单行) ---------- */
-.legend {
-  display: flex;
-  align-items: center;
-  gap: 22rpx;
-  padding: 0 8rpx 14rpx;
-}
-.legend-item {
-  font-size: 23rpx;
-  color: var(--ink-2);
-  display: flex;
-  align-items: center;
-  gap: 8rpx;
-  flex-shrink: 0;
-}
-.dot {
-  width: 18rpx;
-  height: 18rpx;
-  border-radius: 6rpx;
-}
-.dot-early { background: var(--shift-early); }
-.dot-mid { background: var(--shift-mid); }
-.dot-night { background: var(--shift-night); }
-.dot-rest { background: var(--shift-rest); }
-
-/* ---------- ③ 月历视图 ---------- */
+/* ---------- ③ 月历视图：统一白纸、浅色班次、细线今日 ---------- */
 .calendar-card {
-  margin-top: 16rpx;
-  background: linear-gradient(var(--card), var(--card)) padding-box, var(--grad-line) border-box;
-  border: 2rpx solid transparent;
-  border-radius: 32rpx;
-  padding: 20rpx 20rpx 24rpx;
+  margin-top: 20rpx;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1rpx solid var(--line);
+  border-radius: 30rpx;
+  padding: 18rpx 18rpx 20rpx;
+  box-shadow: 0 12rpx 34rpx rgba(32, 51, 46, 0.045);
 }
 .cal-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 12rpx 8rpx;
+  padding: 0 12rpx 10rpx;
 }
 .cal-title {
-  font-size: 34rpx;
-  font-weight: 800;
+  font-size: 38rpx;
+  font-weight: 700;
   color: var(--ink);
+  letter-spacing: 1rpx;
 }
 .cal-arrow {
-  width: 88rpx;
-  height: 72rpx;
-  line-height: 72rpx;
+  width: 80rpx;
+  height: 64rpx;
+  line-height: 60rpx;
   text-align: center;
-  font-size: 52rpx;
+  font-size: 50rpx;
   color: var(--ink-2);
   border-radius: 50%;
 }
-.cal-arrow:active {
-  background: var(--surface-2);
-}
-.week-row {
-  display: flex;
-  padding-bottom: 12rpx;
-  border-bottom: 2rpx solid var(--line);
-}
+.cal-arrow:active { background: var(--surface-2); }
+.week-row { display: flex; padding: 12rpx 0 10rpx; }
 .week-cell {
   flex: 1;
   text-align: center;
-  font-size: 26rpx;
+  font-size: 24rpx;
   color: var(--ink-3);
   font-weight: 700;
 }
-.grid {
-  display: flex;
-  flex-wrap: wrap;
-}
+.grid { display: flex; flex-wrap: wrap; }
 .cell {
   width: 14.28%;
-  height: 112rpx;
+  height: 86rpx;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 8rpx;
+  gap: 6rpx;
   box-sizing: border-box;
-  border-radius: 12rpx;
+  border: 2rpx solid transparent;
+  border-radius: 16rpx;
 }
-.cell:active {
-  background: var(--surface-2);
-}
-.cell-dim {
-  opacity: 0.28;
-}
-.cell-day {
-  font-size: 30rpx;
-  color: var(--ink);
-  font-weight: 600;
-}
+.cell:active { background: var(--surface-2); }
+.cell-dim { opacity: 0.28; }
+.cell-day { font-size: 28rpx; color: var(--ink); font-weight: 600; }
 .cell-today {
-  border: 4rpx solid var(--rose);
+  border: 2rpx solid var(--rose);
+  background: var(--rose-soft);
   box-sizing: border-box;
 }
-.cell-today .cell-day {
-  color: var(--rose-deep);
-  font-weight: 800;
-}
-/* 班次色块标签:横向单字,颜色即语义 */
+.cell-today .cell-day { color: var(--rose-deep); font-weight: 800; }
+/* 浅底 + 深色字，颜色仍可读，但不再形成高饱和棋盘 */
 .cell-tag {
   min-width: 44rpx;
-  padding: 2rpx 10rpx;
+  padding: 2rpx 9rpx;
   border-radius: 8rpx;
   font-size: 24rpx;
   font-weight: 700;
-  color: #ffffff;
   text-align: center;
 }
-.tag-early { background: var(--shift-early); }
-.tag-mid { background: var(--shift-mid); }
-.tag-night { background: var(--shift-night); }
-.tag-rest { background: var(--shift-rest); color: var(--shift-rest-ink); }
+.cell-tag.tag-early { background: var(--shift-early-soft); color: var(--rose-deep); }
+.cell-tag.tag-mid { background: var(--shift-mid-soft); color: var(--shift-mid-deep); }
+.cell-tag.tag-night { background: var(--shift-night-soft); color: var(--shift-night); }
+.cell-tag.tag-rest { background: var(--shift-rest-soft); color: var(--shift-rest-ink); }
 
 .month-loading {
   padding: 48rpx 0 24rpx;
@@ -232,12 +209,12 @@
 
 /* ---------- ④ 本月统计条 ---------- */
 .stats-bar {
-  margin-top: 24rpx;
-  background: linear-gradient(var(--card), var(--card)) padding-box, var(--grad-line) border-box;
-  border: 2rpx solid transparent;
-  border-radius: 32rpx;
+  margin-top: 22rpx;
+  background: rgba(255, 255, 255, 0.76);
+  border: 1rpx solid var(--line);
+  border-radius: 26rpx;
   display: flex;
-  padding: 28rpx 0;
+  padding: 20rpx 0;
 }
 .stat {
   flex: 1;
@@ -257,21 +234,16 @@
 .stat-mid .stat-num { color: var(--shift-mid); }
 .stat-night .stat-num { color: var(--shift-night); }
 .stat-rest .stat-num { color: var(--ink-3); }
-.stat-hours .stat-num { color: var(--violet); }
+.stat-hours .stat-num { color: var(--pine); }
 .stat-label {
   font-size: 26rpx;
   color: var(--ink-3);
   font-weight: 600;
 }
 
-/* ---------- ⑤ 主按钮 ---------- */
+/* ---------- ⑤ 主按钮：占据正常布局位置，不再遮住统计内容 ---------- */
 .bottom-bar {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  padding: 20rpx 32rpx calc(20rpx + env(safe-area-inset-bottom));
-  background: linear-gradient(to top, var(--bg) 70%, rgba(251, 250, 247, 0));
+  padding: 26rpx 0 calc(8rpx + env(safe-area-inset-bottom));
 }
 .primary-btn {
   height: 96rpx;
@@ -282,10 +254,9 @@
   font-size: 34rpx;
   font-weight: 700;
   text-align: center;
+  box-shadow: 0 10rpx 24rpx rgba(199, 85, 78, 0.15);
 }
-.primary-btn:active {
-  opacity: 0.88;
-}
+.primary-btn:active { opacity: 0.88; transform: scale(0.985); }
 
 /* ---------- 弹层通用 ---------- */
 .page-mask {

@@ -41,19 +41,19 @@ function posterViewOf(view) {
   if (view.templateKind === 'DAYS_CARD') {
     return {
       bg: p.styleKey === 'NIGHT' ? 'bg-night' : p.styleKey === 'MINT' ? 'bg-mint' : 'bg-sunset',
-      kicker: 'DAYS TOGETHER',
+      kicker: '相伴时光',
       emoji: '',
       big: String(p.daysTogether || 1),
       unit: ' 天',
       title: '',
       sub: '“从 ' + fmtDot(p.startDate) + ' 到今天”',
-      sub2: (p.relation || '朋友') + ' 想让你看看这个数字',
+      sub2: (p.relation || '朋友') + ' 想让您看看这个数字',
     }
   }
   if (view.templateKind === 'CAPSULE') {
     return {
       bg: 'bg-mint',
-      kicker: 'TIME CAPSULE',
+      kicker: '时光胶囊',
       emoji: '⏳',
       big: String(p.daysUntilOpen || 0),
       unit: ' 天后开箱',
@@ -76,10 +76,10 @@ function posterViewOf(view) {
       photos: p.photoUrls || [],
     }
   }
-  // LETTER(深夜星河):标题+第一段即公开钩子,全文留作解锁
+  // LETTER(深松烟夜色):标题+第一段即公开钩子,全文留作解锁
   return {
     bg: 'bg-night',
-    kicker: 'A LETTER TO MOM',
+    kicker: '一封家书',
     emoji: '💌',
     big: '',
     unit: '',

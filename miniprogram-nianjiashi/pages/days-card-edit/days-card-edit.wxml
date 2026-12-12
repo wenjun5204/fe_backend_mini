@@ -1,9 +1,9 @@
 <view class="page-days-card-edit">
-  <!-- 霞橘渐变头部(对齐原型 .gen-head) -->
-  <view class="gen-head bg-sunset">
-    <view class="g-kicker">💕 DAYS TOGETHER</view>
-    <view class="g-title">在一起的第 N 天</view>
-    <view class="g-sub">发朋友圈、纪念日、表白日都能用，每天数字自动 +1，永不过期</view>
+  <!-- 手账扉页眉签：克制清朗，把视觉焦点让给实时预览卡 -->
+  <view class="gen-head">
+    <view class="g-kicker"><text class="g-seal">念</text>相伴天数卡</view>
+    <view class="g-title display-font">在一起的第 N 天</view>
+    <view class="g-sub">纪念日或表白日都能用，数字每天自动加一</view>
   </view>
 
   <view class="form-block">
@@ -26,7 +26,7 @@
       </view>
     </picker>
 
-    <view class="f-label">样式</view>
+    <view class="f-label">卡片底色</view>
     <view class="pick-chips">
       <view
         wx:for="{{styles}}"
@@ -38,16 +38,19 @@
     </view>
   </view>
 
-  <!-- 深色实时预览卡(对齐原型 .counter-preview) -->
-  <view class="counter-preview">
-    <view class="cp-kicker">DAYS TOGETHER</view>
+  <!-- 实时预览卡：随所选样式实时切换底色 -->
+  <view class="counter-preview {{styleKey === 'NIGHT' ? 'bg-night' : (styleKey === 'MINT' ? 'bg-mint' : 'bg-sunset')}}">
+    <view class="cp-sun"></view>
+    <view class="cp-kicker">相伴时光</view>
     <view class="cp-days num-font">{{days}}<text class="cp-unit"> 天</text></view>
-    <view class="cp-sub">{{startDateDot}} · 至今 · 每天自动 +1</view>
-    <view class="cp-line">"第 {{days}} 天，依然觉得遇见你真好。"</view>
+    <view class="cp-sub">{{startDateDot}} · 至今 · 每天自动加一</view>
+    <view class="cp-line display-font">“第 {{days}} 天，依然觉得遇见您真好。”</view>
   </view>
 
   <view class="next-row">
-    <button class="btn-main" bindtap="makePoster" disabled="{{submitting}}">✨ 生成天数卡片</button>
+    <button class="btn-main" bindtap="makePoster" disabled="{{submitting}}">
+      {{submitting ? '生成中…' : '生成天数卡片'}}
+    </button>
   </view>
 </view>
 

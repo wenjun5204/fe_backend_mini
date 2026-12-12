@@ -8,7 +8,8 @@
   </view>
 
   <view class="share-panel {{visible ? 'show' : ''}}">
-    <view class="sp-title">分享这张卡片</view>
+    <view class="sheet-grabber"></view>
+    <view class="sp-title display-font">分享这张卡片</view>
     <view class="sp-hint">{{shareReady ? '好友点开就能看，无需注册' : '海报和分享链接生成后可转发'}}</view>
     <view class="sp-actions">
       <button class="sp-item" open-type="share" disabled="{{!shareReady}}">

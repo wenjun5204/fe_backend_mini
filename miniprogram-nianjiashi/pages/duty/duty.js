@@ -9,7 +9,7 @@ const dutyApi = require('../../utils/api-duty')
 
 /** 班次元数据:单字标签+PRD 配色+时段文案(图例/弹层共用) */
 const SHIFT_META = {
-  early: { label: '早', name: '早班', range: '08:00-17:00', color: '#d7365c', tagClass: 'tag-early' },
+  early: { label: '早', name: '早班', range: '08:00-17:00', color: '#c7554e', tagClass: 'tag-early' },
   mid: { label: '中', name: '中班', range: '12:00-24:00', color: '#e8943a', tagClass: 'tag-mid' },
   night: { label: '夜', name: '夜班', range: '20:00-次日08:00', color: '#3d4a5c', tagClass: 'tag-night' },
   rest: { label: '休', name: '休班', range: '好好休息', color: '#c8cdd3', tagClass: 'tag-rest' },
@@ -111,7 +111,8 @@ function buildGrid(month, shiftMap) {
       isToday: date === today,
     })
   }
-  return cells
+  // 末行若全是下月补位则不展示，避免凭空多出一整行灰日期
+  return cells.length === 42 && !cells[35].inMonth ? cells.slice(0, 35) : cells
 }
 
 /** 前一月/后一月的 month key */

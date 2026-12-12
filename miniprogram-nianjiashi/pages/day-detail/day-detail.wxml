@@ -1,21 +1,25 @@
 <view class="page-detail" wx:if="{{r}}">
+  <!-- 唯一强焦点：与首页时光刻度盘呼应的深松烟绿时光主卡 -->
   <view class="detail-card">
-    <view class="dt-eyebrow">{{r.tagText}} · {{r.visText}}</view>
-    <view class="dt-title">{{r.shortName}}</view>
+    <view class="dt-sun"></view>
+    <view class="dt-top">
+      <text class="dt-eyebrow">{{r.tagText}} · {{r.visText}}</text>
+    </view>
+    <view class="dt-title display-font">{{r.shortName}}</view>
     <view class="dt-date">{{r.dateText}}</view>
 
     <view class="dt-countdown">
       <view wx:if="{{r.isTogether}}" class="dt-days">
-        <text class="dt-num num-font grad-text">{{r.togetherDays}}</text>
+        <text class="dt-num num-font">{{r.togetherDays}}</text>
         <text class="dt-unit">天</text>
         <text class="dt-note">在一起的每一天，都算数</text>
       </view>
       <view wx:elif="{{r.isToday}}" class="dt-days">
-        <text class="dt-today">就是今天</text>
+        <text class="dt-today display-font">就是今天</text>
         <text class="dt-note">别忘了把惦记说成一句祝福</text>
       </view>
       <view wx:else class="dt-days">
-        <text class="dt-num num-font grad-text">{{r.daysUntil}}</text>
+        <text class="dt-num num-font">{{r.daysUntil}}</text>
         <text class="dt-unit">天后</text>
         <text class="dt-note">还有时间，准备一句想说的话</text>
       </view>

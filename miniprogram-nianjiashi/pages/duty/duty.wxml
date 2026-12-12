@@ -4,11 +4,19 @@
   + 单日编辑/批量排班/提醒设置三个弹层(页面内条件渲染,零跳转)
 -->
 <view class="page">
-  <!-- ① 今日状态条:一行放今日班次与提醒/分享,次要信息降到第二行,月历尽量进首屏 -->
+  <view class="duty-masthead">
+    <view>
+      <view class="duty-heading display-font">值班日历</view>
+      <view class="duty-lead">上班有数，休息安心</view>
+    </view>
+    <button class="duty-share" open-type="share" disabled="{{sharePreparing}}">{{sharePreparing ? '准备分享…' : '分享值班表 →'}}</button>
+  </view>
+
+  <!-- ① 今日状态卡：下一次值班是首屏主角，提醒入口保持轻量 -->
   <view class="today-card">
     <view class="today-top">
       <view class="today-main">
-        <text class="today-date">{{todayText}}</text>
+        <text class="today-date display-font">{{todayText}}</text>
         <text class="today-sub">{{todaySub}}</text>
       </view>
       <view class="remind-entry" bindtap="openRemindSheet">
@@ -19,19 +27,11 @@
     <view class="next-duty">{{nextDutyText}}</view>
   </view>
 
-  <!-- ② 班次图例并入月历卡顶部,省掉一整块纵向空间 -->
+  <!-- ② 月历：纸张式浅色班次标记，降低整屏色彩噪声 -->
   <view class="calendar-card">
-    <view class="legend">
-      <view class="legend-item"><view class="dot dot-early"></view>早</view>
-      <view class="legend-item"><view class="dot dot-mid"></view>中</view>
-      <view class="legend-item"><view class="dot dot-night"></view>夜</view>
-      <view class="legend-item"><view class="dot dot-rest"></view>休</view>
-      <!-- 分享入口(PRD 5.7):share 面板只能由 open-type=share 按钮唤起;放在月历头,与内容同位 -->
-      <button class="legend-share" open-type="share" disabled="{{sharePreparing}}">{{sharePreparing ? '准备分享…' : '分享值班表 →'}}</button>
-    </view>
     <view class="cal-head">
       <view class="cal-arrow" bindtap="prevMonth">‹</view>
-      <view class="cal-title">{{monthTitle}}</view>
+      <view class="cal-title display-font">{{monthTitle}}</view>
       <view class="cal-arrow" bindtap="nextMonth">›</view>
     </view>
     <view class="week-row">
@@ -187,7 +187,7 @@
     <view class="night-hint" wx:if="{{remindSheet.nightHint}}">您有夜班,建议选「提前 2 小时」,睡醒不会错过</view>
     <view class="remind-toggle">
       <text class="toggle-label">开启提醒</text>
-      <switch checked="{{remindSheet.enabled}}" color="#d7365c" bindchange="onRemindToggle" />
+      <switch checked="{{remindSheet.enabled}}" color="#c7554e" bindchange="onRemindToggle" />
     </view>
     </view>
     <view class="sheet-actions">

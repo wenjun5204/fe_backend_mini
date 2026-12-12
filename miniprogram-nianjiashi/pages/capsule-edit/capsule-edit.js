@@ -123,11 +123,11 @@ Page(
           ? this.formatDate(new Date(Date.now() + 365 * 86400000))
           : this.data.openDate
         if (!target) {
-          this.setData({ previewKicker: 'TIME CAPSULE', previewPending: true, previewDays: 0 })
+          this.setData({ previewKicker: '时光胶囊', previewPending: true, previewDays: 0 })
           return
         }
         this.setData({
-          previewKicker: 'SEALED UNTIL ' + fmtDot(target),
+          previewKicker: '封存至 ' + fmtDot(target),
           previewPending: false,
           previewDays: daysUntilOf(target),
         })

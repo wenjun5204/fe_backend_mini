@@ -1,8 +1,8 @@
 <view class="page-bce">
-  <!-- 暖橘渐变头部(对齐原型 .gen-head,福卡 WARM 令牌) -->
-  <view class="gen-head bg-warm">
-    <view class="g-kicker">🎂 HAPPY BIRTHDAY</view>
-    <view class="g-title">{{day.name}}</view>
+  <!-- 手账扉页眉签 -->
+  <view class="gen-head">
+    <view class="g-kicker"><text class="g-seal">福</text>生日福卡</view>
+    <view class="g-title display-font">{{day.name}}</view>
     <view class="g-sub">{{day.dateText}} · 选一张照片、写一句祝福，做成福卡发给家人</view>
   </view>
 
@@ -10,8 +10,8 @@
 
   <!-- 素材池为空:没有收藏瞬间,做不了福卡 -->
   <view wx:elif="{{!pool.length}}" class="bce-empty">
-    <view class="es-art">📷</view>
-    <view class="es-title">还没人往这个日子收藏瞬间</view>
+    <view class="es-mark display-font">影</view>
+    <view class="es-title display-font">还没人往这个日子收藏瞬间</view>
     <view class="es-sub">生日福卡要用家人收藏进日子的照片来做</view>
     <view class="es-sub">去「家人」页发一条，或把家人的瞬间收藏进来</view>
     <button class="btn-main es-go" bindtap="goFamily">去家人页看看 →</button>
@@ -53,18 +53,18 @@
       </view>
     </view>
 
-    <!-- 暖橘实时预览卡(生日快乐大字 + 关系 + 首图 + 祝福语) -->
+    <!-- 暖柿金橘实时预览卡（整页视觉主角） -->
     <view class="bce-preview">
-      <view class="bp-kicker">HAPPY BIRTHDAY 🎂</view>
-      <view class="bp-title">生日快乐</view>
+      <view class="bp-kicker">岁岁平安 · 福气常伴</view>
+      <view class="bp-title display-font">生日快乐</view>
       <view class="bp-sub">{{day.relation ? '祝' + day.relation : ''}}</view>
       <image wx:if="{{previewPhoto}}" class="bp-photo" src="{{previewPhoto}}" mode="aspectFill" />
-      <view class="bp-text">{{blessing || '祝福语会写在这里'}}</view>
+      <view class="bp-text display-font">{{blessing || '祝福语会写在这里'}}</view>
     </view>
 
     <view class="next-row">
       <button class="btn-main" bindtap="make" disabled="{{submitting}}">
-        {{submitting ? '生成中…' : '🎂 生成生日福卡'}}
+        {{submitting ? '生成中…' : '生成生日福卡'}}
       </button>
     </view>
   </block>

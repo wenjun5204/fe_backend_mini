@@ -1,6 +1,14 @@
 <view class="page-mycards">
   <!-- 加载中 -->
-  <view wx:if="{{loading}}" class="mc-loading">正在取出你的卡片…</view>
+  <view wx:if="{{loading}}" class="mc-loading">正在取出您的卡片…</view>
+
+  <!-- 加载失败重试（不伪装为空态） -->
+  <view wx:elif="{{loadFailed}}" class="mc-empty">
+    <view class="mc-mark display-font">卡</view>
+    <view class="mc-empty-title display-font">卡片暂时没取出来</view>
+    <view class="mc-empty-sub">网络稍微开了小差，再试一次就好</view>
+    <button class="mc-retry" bindtap="load">重新加载</button>
+  </view>
 
   <block wx:elif="{{cards.length > 0}}">
     <!-- 双列卡片墙 -->
@@ -14,7 +22,7 @@
         <view class="mc-body">
           <view class="mc-name">{{item.name}}</view>
           <view class="mc-when">{{item.when}}</view>
-          <view class="mc-when">已收到 {{item.hearts}} 颗 ❤️</view>
+          <view class="mc-hearts">已收到 {{item.hearts}} 颗心意</view>
           <view class="mc-acts">
             <button class="mc-view" bindtap="tapShare" data-id="{{item.id}}" disabled="{{item.sharing}}">{{item.sharing ? '取码中…' : '再次分享'}}</button>
             <button class="mc-del" bindtap="tapDelete" data-id="{{item.id}}" disabled="{{item.deleting}}">删除</button>
@@ -26,9 +34,9 @@
 
   <!-- 空态:引导去模板馆 -->
   <view wx:else class="mc-empty">
-    <text class="big">🖼️</text>
-    <view>还没有做过卡片</view>
-    <view>去「模板馆」做第一张——<text class="hl">3 分钟就好</text></view>
+    <view class="mc-mark display-font">卡</view>
+    <view class="mc-empty-title display-font">还没有做过卡片</view>
+    <view class="mc-empty-sub">去「模板馆」挑一张样式，几步就能做好送给家人</view>
     <button class="btn-main mc-go" bindtap="goTpl">去模板馆 →</button>
   </view>
 </view>

@@ -20,27 +20,33 @@
   ],
   "window": {
     "navigationBarTitleText": "念家时",
-    "navigationBarBackgroundColor": "#faf8f5",
+    "navigationBarBackgroundColor": "#f5f6f2",
     "navigationBarTextStyle": "black",
-    "backgroundColor": "#faf8f5"
+    "backgroundColor": "#f5f6f2"
   },
   "tabBar": {
-    "color": "#85858f",
-    "selectedColor": "#d7365c",
-    "backgroundColor": "#ffffff",
+    "color": "#8b948f",
+    "selectedColor": "#be4e46",
+    "backgroundColor": "#fbfcfa",
     "borderStyle": "white",
     "list": [
       {
         "pagePath": "pages/days/days",
-        "text": "日子"
+        "text": "日子",
+        "iconPath": "assets/tabbar/days.png",
+        "selectedIconPath": "assets/tabbar/days-active.png"
       },
       {
         "pagePath": "pages/duty/duty",
-        "text": "值班"
+        "text": "值班",
+        "iconPath": "assets/tabbar/duty.png",
+        "selectedIconPath": "assets/tabbar/duty-active.png"
       },
       {
         "pagePath": "pages/me/me",
-        "text": "我的"
+        "text": "我的",
+        "iconPath": "assets/tabbar/me.png",
+        "selectedIconPath": "assets/tabbar/me-active.png"
       }
     ]
   },

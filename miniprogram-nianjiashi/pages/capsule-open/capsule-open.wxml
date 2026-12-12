@@ -10,14 +10,16 @@
     <button class="co-retry" bindtap="load">再试一次</button>
   </view>
 
-  <!-- 封存态:摇晃胶囊 + 到期状态 -->
+  <!-- 封存态:呼吸胶囊 + 到期状态 -->
   <view wx:elif="{{!opened}}" class="co-body">
-    <view class="co-kicker">SEALED ON {{sealedDot}}<block wx:if="{{sealedAgo > 0}}"> · {{sealedAgo}} DAYS AGO</block></view>
+    <view class="co-kicker">封存于 {{sealedDot}}<block wx:if="{{sealedAgo > 0}}"> · 已过 {{sealedAgo}} 天</block></view>
 
-    <view class="co-capsule {{shakeOn ? 'shake' : ''}} {{burstOn ? 'burst' : ''}}">⏳</view>
+    <view class="co-capsule {{shakeOn ? 'shake' : ''}} {{burstOn ? 'burst' : ''}}">
+      <text class="co-glyph display-font">封</text>
+    </view>
 
-    <view class="co-title">{{dueNow ? '到日子了' : '还没到'}}</view>
-    <view class="co-sub" wx:if="{{dueNow}}"><text>你埋下的胶囊</text><text>今天，可以打开了</text></view>
+    <view class="co-title display-font">{{dueNow ? '到日子了' : '还没到开箱日'}}</view>
+    <view class="co-sub" wx:if="{{dueNow}}"><text>您埋下的时光胶囊</text><text>今天，可以打开了</text></view>
     <view class="co-sub" wx:else><text>开箱日 {{openDot}}</text><text>还有 {{daysUntilOpen}} 天，先让它再躺一会儿</text></view>
 
     <button
@@ -25,16 +27,15 @@
       bindtap="openBox"
       disabled="{{!dueNow || opening}}"
     >{{opening ? '开启中…' : (dueNow ? '开启胶囊' : '还有 ' + daysUntilOpen + ' 天开启')}}</button>
-    <!-- 未到期也能再埋一个:与揭示态「我也埋一个」呼应,避免手里只有一枚未到期胶囊时没有新建入口 -->
-    <view class="co-seal-link" bindtap="goSeal">⏳ 再埋一个</view>
+    <view class="co-seal-link" bindtap="goSeal">再埋一个时光胶囊 →</view>
   </view>
 
   <!-- 揭示态:信件 + 照片位 + 双 CTA -->
   <view wx:else class="co-body">
-    <view class="co-kicker">OPENED · {{fromLine}}</view>
+    <view class="co-kicker">已开启 · {{fromLine}}</view>
     <view class="co-msg">
-      <view class="m-emoji">{{photoUrl ? '🏔️' : '💌'}}</view>
-      <view class="m-text">{{contentText}}</view>
+      <view class="m-seal display-font">信</view>
+      <view class="m-text display-font">{{contentText}}</view>
       <view class="m-photo" wx:if="{{photoUrl}}">
         <image class="m-img" src="{{photoUrl}}" mode="widthFix" />
       </view>
@@ -43,8 +44,8 @@
     </view>
 
     <view class="co-cta-row">
-      <button class="co-cta" bindtap="goSeal">⏳ 我也埋一个</button>
-      <button class="co-cta primary" bindtap="shareOpen" disabled="{{sharing}}">📤 分享开箱</button>
+      <button class="co-cta" bindtap="goSeal">我也埋一个</button>
+      <button class="co-cta primary" bindtap="shareOpen" disabled="{{sharing}}">分享开箱</button>
     </view>
   </view>
 </view>

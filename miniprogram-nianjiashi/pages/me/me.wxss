@@ -1,33 +1,36 @@
 .page-me {
-  padding: 40rpx 32rpx 64rpx;
+  padding: 24rpx 32rpx 104rpx;
 }
 
-/* 资料区 */
+/* 资料区直接作为扉页，避免与导航栏重复出现“我的”标题 */
 .me-hero {
-  padding: 0 8rpx 36rpx;
+  margin-top: 12rpx;
+  padding: 0 8rpx 34rpx;
   display: flex;
   align-items: center;
-  gap: 26rpx;
+  gap: 28rpx;
 }
 .mh-ava {
-  width: 104rpx;
-  height: 104rpx;
+  width: 108rpx;
+  height: 108rpx;
+  flex-shrink: 0;
   border-radius: 50%;
-  background: var(--rose-soft);
+  background: var(--pine);
+  border: 8rpx solid var(--pine-soft);
   display: flex;
   align-items: center;
   justify-content: center;
+  box-sizing: border-box;
+  color: #fff8e8;
+  font-family: "Songti SC", "STSong", serif;
   font-size: 44rpx;
-  color: var(--rose-deep);
-  font-weight: 800;
+  font-weight: 700;
 }
-.mh-info {
-  min-width: 0;
-}
+.mh-info { min-width: 0; }
 .mh-name {
-  font-size: 42rpx;
+  font-size: 44rpx;
   line-height: 1.35;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--ink);
 }
 .mh-sub {
@@ -37,13 +40,13 @@
   margin-top: 8rpx;
 }
 
-/* 统计:渐变描边白卡单行 */
+/* 统计：一张安静的 paper strip */
 .me-stats {
   display: flex;
-  padding: 30rpx 0;
-  border: 2rpx solid transparent;
-  background: linear-gradient(var(--card), var(--card)) padding-box, var(--grad-line) border-box;
-  border-radius: 32rpx;
+  padding: 28rpx 0;
+  border: 1rpx solid var(--line);
+  background: rgba(255, 255, 255, 0.8);
+  border-radius: 26rpx;
 }
 .ms-cell {
   flex: 1;
@@ -51,18 +54,14 @@
   padding: 0 8rpx;
   text-align: center;
 }
-.ms-cell + .ms-cell {
-  border-left: 1rpx solid var(--line);
-}
-.ms-cell:active {
-  opacity: 0.55;
-}
+.ms-cell + .ms-cell { border-left: 1rpx solid var(--line); }
+.ms-cell:active { opacity: 0.55; }
 .ms-num {
   display: block;
   font-size: 50rpx;
   line-height: 1.1;
   font-weight: 700;
-  color: var(--ink);
+  color: var(--pine);
 }
 .ms-label {
   display: block;
@@ -71,87 +70,98 @@
   margin-top: 10rpx;
 }
 
-/* 分享增长入口 */
-.me-invite {
-  margin-top: 28rpx;
-  padding: 32rpx;
-  border-radius: 32rpx;
-  background: #fdeee6;
-}
-.mi-title {
-  font-size: 32rpx;
-  line-height: 1.5;
-  font-weight: 800;
-  color: var(--ink);
-}
-.mi-sub {
-  margin-top: 8rpx;
-  font-size: 26rpx;
-  color: var(--ink-2);
-}
-.mi-button {
-  width: auto;
-  min-height: 72rpx;
-  margin-top: 24rpx;
-  padding: 0 26rpx;
-  display: inline-flex;
-  align-items: center;
-  border-radius: 999rpx;
-  background: var(--card);
-  color: var(--rose-deep);
-  font-size: 27rpx;
-  font-weight: 700;
-}
-.mi-button text {
-  margin-left: 12rpx;
-}
-
 .me-section-title {
-  padding: 44rpx 8rpx 18rpx;
-  color: var(--ink-3);
-  font-size: 25rpx;
+  padding: 32rpx 8rpx 16rpx;
+  color: var(--ink-2);
+  font-size: 26rpx;
   font-weight: 700;
-  letter-spacing: 1rpx;
+  letter-spacing: 2rpx;
 }
 .me-rows {
   padding: 0 28rpx;
-  border: 2rpx solid transparent;
-  background: linear-gradient(var(--card), var(--card)) padding-box, var(--grad-line) border-box;
-  border-radius: 32rpx;
+  border: 1rpx solid var(--line);
+  background: rgba(255, 255, 255, 0.88);
+  border-radius: 26rpx;
   overflow: hidden;
 }
 .mr {
-  min-height: 108rpx;
+  min-height: 112rpx;
+  padding: 22rpx 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 20rpx;
-  font-size: 30rpx;
+  box-sizing: border-box;
   color: var(--ink);
 }
-.mr + .mr {
-  border-top: 1rpx solid var(--line);
-}
-.mr:active {
-  background: var(--bg);
-}
-.mr-left {
-  flex-shrink: 0;
-  font-weight: 700;
-}
+.mr + .mr { border-top: 1rpx solid var(--line); }
+.mr:active { background: var(--bg); }
+.mr-left { flex: 1; min-width: 0; }
+.mr-title { font-size: 31rpx; font-weight: 700; line-height: 1.4; }
+.mr-desc { margin-top: 6rpx; color: var(--ink-3); font-size: 24rpx; line-height: 1.4; }
 .mr-right {
-  min-width: 0;
+  flex-shrink: 0;
   color: var(--ink-3);
   font-size: 25rpx;
   text-align: right;
+  white-space: nowrap;
 }
-.mr-right text {
-  margin-left: 10rpx;
-  color: var(--rose-deep);
+.mr-right text { margin-left: 12rpx; color: var(--ink-4); font-size: 28rpx; }
+.preference-rows .mr { min-height: 96rpx; padding: 18rpx 0; }
+
+/* 邀请卡：一枚家印 + 温暖麦色，与主内容区分 */
+.me-invite {
+  position: relative;
+  margin-top: 26rpx;
+  padding: 28rpx 30rpx;
+  overflow: hidden;
+  border-radius: 28rpx;
+  background: #f6eddc;
 }
+.mi-stamp {
+  position: absolute;
+  right: 28rpx;
+  top: 28rpx;
+  width: 62rpx;
+  height: 62rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2rpx solid rgba(199, 85, 78, 0.48);
+  border-radius: 12rpx;
+  color: var(--rose);
+  font-size: 34rpx;
+  transform: rotate(7deg);
+}
+.mi-title {
+  max-width: 520rpx;
+  padding-right: 66rpx;
+  font-size: 36rpx;
+  line-height: 1.5;
+  font-weight: 700;
+  color: var(--ink);
+}
+.mi-sub { margin-top: 8rpx; font-size: 26rpx; color: var(--ink-2); }
+.mi-button {
+  width: auto;
+  min-height: 72rpx;
+  margin-top: 20rpx;
+  padding: 0 26rpx;
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999rpx;
+  background: var(--pine);
+  color: #ffffff;
+  font-size: 27rpx;
+  font-weight: 700;
+}
+.mi-button:active { opacity: 0.8; }
+.mi-button text { margin-left: 12rpx; }
+
 .me-foot {
   padding-top: 52rpx;
   text-align: center;
   color: var(--ink-3);
-  font-size: 23rpx;
+  font-size: 24rpx;
+  letter-spacing: 1rpx;
 }

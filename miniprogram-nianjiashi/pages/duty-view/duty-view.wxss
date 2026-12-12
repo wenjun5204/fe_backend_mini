@@ -1,177 +1,192 @@
 /*
-  值班表只读落地页(PRD 5.7 P1):月历视觉复用 duty 页,
-  但本页一屏唯一视觉焦点=「我也记值班」转化主按钮;owner 卡走浅色块克制处理。
+  值班表只读落地页(PRD 5.7 P1):月历视觉与 duty 页完全同源，
+  本页唯一视觉焦点 = 「我也记值班」转化主按钮。
 */
 .page {
-  padding: 32rpx 32rpx 60rpx;
+  padding: 24rpx 32rpx calc(64rpx + env(safe-area-inset-bottom));
 }
 
-/* ---------- ① 来自谁的值班表(浅底色块,非描边填充) ---------- */
+/* ---------- ① 来自谁的值班表(松烟浅绿书签块) ---------- */
 .owner-card {
-  background: rgba(255, 122, 89, 0.08);
-  border-radius: var(--radius);
-  padding: 32rpx 36rpx;
+  background: var(--pine-soft);
+  border: 1rpx solid rgba(41, 77, 67, 0.08);
+  border-radius: 30rpx;
+  padding: 28rpx 32rpx;
 }
 .owner-kicker {
-  font-size: 26rpx;
-  color: var(--ink-3);
+  font-size: 24rpx;
+  color: var(--ink-2);
+  font-weight: 600;
+  letter-spacing: 2rpx;
 }
 .owner-name {
   margin-top: 8rpx;
-  font-size: 40rpx;
-  font-weight: 800;
-  color: var(--ink);
+  font-size: 42rpx;
+  font-weight: 700;
+  color: var(--pine);
 }
 
 /* ---------- scene 无效兜底 ---------- */
 .invalid-card {
-  margin-top: 48rpx;
-  padding: 0 32rpx;
+  margin-top: 32rpx;
+  padding: 56rpx 36rpx 48rpx;
+  border: 1rpx solid var(--line);
+  border-radius: 30rpx;
+  background: rgba(255, 255, 255, 0.9);
   text-align: center;
 }
 .invalid-main {
-  font-size: 34rpx;
-  font-weight: 800;
+  font-size: 38rpx;
+  font-weight: 700;
   color: var(--ink);
 }
 .invalid-sub {
   margin-top: 16rpx;
-  font-size: 28rpx;
+  font-size: 27rpx;
   color: var(--ink-3);
-  line-height: 1.6;
+  line-height: 1.65;
 }
 .invalid-card .btn-main {
-  margin-top: 56rpx;
+  margin-top: 44rpx;
+  width: 100%;
 }
 
-/* ---------- ② 只读月历(视觉对齐 duty 页,去掉一切 :active 反馈) ---------- */
+/* ---------- ② 只读月历(与 duty 页同源令牌) ---------- */
 .calendar-card {
-  margin-top: 24rpx;
-  background: var(--card);
-  border-radius: var(--radius);
-  padding: 28rpx 24rpx 32rpx;
-  box-shadow: 0 6rpx 30rpx rgba(28, 28, 40, 0.05);
+  margin-top: 22rpx;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1rpx solid var(--line);
+  border-radius: 30rpx;
+  padding: 20rpx 18rpx 22rpx;
+  box-shadow: 0 12rpx 34rpx rgba(32, 51, 46, 0.045);
 }
 .cal-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 12rpx 20rpx;
+  padding: 0 12rpx 10rpx;
 }
 .cal-title {
   font-size: 38rpx;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--ink);
+  letter-spacing: 1rpx;
 }
 .cal-arrow {
-  width: 88rpx;
-  height: 88rpx;
-  line-height: 84rpx;
+  width: 80rpx;
+  height: 64rpx;
+  line-height: 60rpx;
   text-align: center;
-  font-size: 52rpx;
+  font-size: 50rpx;
   color: var(--ink-2);
   border-radius: 50%;
 }
 .cal-arrow:active {
-  background: var(--line);
+  background: var(--surface-2);
 }
 .week-row {
   display: flex;
-  padding-bottom: 12rpx;
-  border-bottom: 2rpx solid var(--line);
+  padding: 12rpx 0 10rpx;
+  border-bottom: 1rpx solid var(--line);
 }
 .week-cell {
   flex: 1;
   text-align: center;
-  font-size: 26rpx;
+  font-size: 24rpx;
   color: var(--ink-3);
   font-weight: 700;
 }
 .grid {
   display: flex;
   flex-wrap: wrap;
+  padding-top: 6rpx;
 }
 .cell {
   width: 14.28%;
-  height: 128rpx;
+  height: 88rpx;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 8rpx;
+  gap: 6rpx;
   box-sizing: border-box;
-  border-radius: 12rpx;
+  border: 2rpx solid transparent;
+  border-radius: 16rpx;
 }
 .cell-dim {
   opacity: 0.28;
 }
 .cell-day {
-  font-size: 30rpx;
+  font-size: 28rpx;
   color: var(--ink);
   font-weight: 600;
 }
 .cell-today {
-  border: 4rpx solid var(--rose);
+  border-color: var(--rose);
+  background: var(--rose-soft);
 }
 .cell-today .cell-day {
-  color: var(--rose);
+  color: var(--rose-deep);
   font-weight: 800;
 }
 .cell-tag {
   min-width: 44rpx;
-  padding: 2rpx 10rpx;
+  padding: 2rpx 9rpx;
   border-radius: 8rpx;
   font-size: 24rpx;
   font-weight: 700;
-  color: #ffffff;
   text-align: center;
 }
-.tag-early { background: #d7365c; }
-.tag-mid { background: #e8943a; }
-.tag-night { background: #3d4a5c; }
-.tag-rest { background: #c8cdd3; color: #55555f; }
+.cell-tag.tag-early { background: var(--shift-early-soft); color: var(--rose-deep); }
+.cell-tag.tag-mid { background: var(--shift-mid-soft); color: var(--shift-mid-deep); }
+.cell-tag.tag-night { background: var(--shift-night-soft); color: var(--shift-night); }
+.cell-tag.tag-rest { background: var(--shift-rest-soft); color: var(--shift-rest-ink); }
 
 .month-loading {
-  padding: 48rpx 0 24rpx;
+  padding: 40rpx 0 20rpx;
   text-align: center;
-  font-size: 28rpx;
+  font-size: 27rpx;
   color: var(--ink-3);
 }
 
 /* ---------- 班次图例 ---------- */
 .legend {
+  margin-top: 22rpx;
+  padding: 24rpx 28rpx;
+  border: 1rpx solid var(--line);
+  border-radius: 26rpx;
+  background: rgba(255, 255, 255, 0.76);
   display: flex;
   flex-wrap: wrap;
   gap: 16rpx 28rpx;
-  padding: 28rpx 12rpx 0;
 }
 .legend-item {
-  font-size: 26rpx;
+  font-size: 24rpx;
   color: var(--ink-2);
   display: flex;
   align-items: center;
   gap: 10rpx;
 }
 .dot {
-  width: 22rpx;
-  height: 22rpx;
-  border-radius: 8rpx;
+  width: 18rpx;
+  height: 18rpx;
+  border-radius: 6rpx;
 }
-.dot-early { background: #d7365c; }
-.dot-mid { background: #e8943a; }
-.dot-night { background: #3d4a5c; }
-.dot-rest { background: #c8cdd3; }
+.dot-early { background: var(--shift-early); }
+.dot-mid { background: var(--shift-mid); }
+.dot-night { background: var(--shift-night); }
+.dot-rest { background: var(--shift-rest); }
 
 /* ---------- ③ 转化按钮(一屏唯一视觉焦点) ---------- */
 .cta-row {
-  margin-top: 56rpx;
+  margin-top: 40rpx;
 }
 .cta-row .btn-main {
   width: 100%;
 }
 .cta-sub {
-  margin-top: 20rpx;
+  margin-top: 18rpx;
   text-align: center;
-  font-size: 26rpx;
+  font-size: 25rpx;
   color: var(--ink-3);
 }

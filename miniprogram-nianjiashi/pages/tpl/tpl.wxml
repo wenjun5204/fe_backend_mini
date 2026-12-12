@@ -1,4 +1,10 @@
 <view class="page-tpl">
+  <!-- 轻手账导语（不与导航栏“模板馆”重名） -->
+  <view class="tpl-masthead">
+    <view class="tpl-heading display-font">挑一份心意，做成卡片</view>
+    <view class="tpl-lead">选好样式与祝福，几步发给惦记的家人</view>
+  </view>
+
   <!-- 节日卡横滑(借势入口,随日历自动更新;无临近节点时隐藏) -->
   <scroll-view wx:if="{{rail.length}}" class="festival-rail" scroll-x enable-flex>
     <view
@@ -11,7 +17,7 @@
       <view class="fr-bg">{{item.emoji}}</view>
       <view class="fr-count">{{item.countText}}</view>
       <view class="fr-emoji">{{item.emoji}}</view>
-      <view class="fr-name">{{item.festivalName}}</view>
+      <view class="fr-name display-font">{{item.festivalName}}</view>
       <view class="fr-sub"><view class="fr-dot"></view>{{item.name}} · {{item.usedLabel}}</view>
     </view>
   </scroll-view>
@@ -54,6 +60,7 @@
 <!-- 模板预览弹层(半屏 sheet) -->
 <view class="sheet-mask {{sheetOpen ? 'show' : ''}}" bindtap="closeSheet"></view>
 <view class="sheet tpl-sheet {{sheetOpen ? 'show' : ''}}">
+  <view class="sheet-grabber"></view>
   <block wx:if="{{pv}}">
     <view class="tpl-sheet-body">
       <!-- 迷你成品卡(按 kind 渐变渲染) -->
@@ -62,7 +69,7 @@
         <view class="pm-emoji">{{pv.emoji}}</view>
         <view class="pm-body">{{pv.sampleText}}</view>
       </view>
-      <view class="pv-title">{{pv.name}}</view>
+      <view class="pv-title display-font">{{pv.name}}</view>
       <view class="pv-sub">{{pv.sub}}</view>
       <!-- 特性标签 -->
       <view class="pv-features">

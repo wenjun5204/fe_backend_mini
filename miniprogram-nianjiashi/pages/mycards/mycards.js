@@ -29,23 +29,22 @@ function cardView(c) {
   let unit = ''
   if (kind === 'DAYS_CARD') {
     bg = p.styleKey === 'NIGHT' ? 'bg-night' : p.styleKey === 'MINT' ? 'bg-mint' : 'bg-sunset'
-    kicker = 'DAYS TOGETHER'
+    kicker = '相伴时光'
     big = String(daysTogetherOf(p.startDate))
     unit = ' 天'
   } else if (kind === 'CAPSULE') {
     bg = 'bg-mint'
-    kicker = 'TIME CAPSULE'
+    kicker = '时光胶囊'
     emoji = '⏳'
     big = String(daysUntilOf(p.openDate))
     unit = ' 天后'
   } else if (kind === 'BIRTHDAY_CARD') {
-    // 福卡:暖橘渐变 +「生日快乐」kicker + 关系副题(v1.8.0;海报形态见 components/poster)
     bg = p.styleKey === 'MINT' ? 'bg-mint' : 'bg-warm'
-    kicker = 'HAPPY BIRTHDAY 🎂'
+    kicker = '生日福卡'
     emoji = '🎂'
   } else {
     bg = 'bg-night'
-    kicker = 'A LETTER TO MOM'
+    kicker = '一封家书'
     emoji = '💌'
   }
   return {
@@ -68,6 +67,7 @@ function cardView(c) {
 Page({
   data: {
     loading: true,
+    loadFailed: false,
     cards: [],
     total: 0,
     heartsReceived: 0,
@@ -78,6 +78,7 @@ Page({
   },
 
   load() {
+    this.setData({ loadFailed: false })
     ensureLogin()
       .catch(() => {})
       .then(() => api.listMyCards())
@@ -85,13 +86,14 @@ Page({
         const items = (res && res.items) || []
         this.setData({
           loading: false,
+          loadFailed: false,
           cards: items.map(cardView),
           total: (res && res.total) || items.length,
           heartsReceived: (res && res.heartsReceived) || 0,
         })
       })
       .catch(() => {
-        this.setData({ loading: false, cards: [] })
+        this.setData({ loading: false, loadFailed: true })
       })
   },
 

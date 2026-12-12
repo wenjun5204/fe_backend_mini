@@ -1,40 +1,42 @@
 <view class="page-family">
   <!-- 加载失败重试(请求失败 ≠ 没有家) -->
   <view wx:if="{{loadFailed}}" class="retry-card">
-    <view class="es-art">☁️</view>
-    <view class="es-title">没刷新出来</view>
+    <view class="es-mark display-font">家</view>
+    <view class="es-title display-font">没刷新出来</view>
     <view class="es-sub">网络开小差了，再试一次就好</view>
     <button class="es-chip primary" bindtap="retry">再试一次</button>
   </view>
 
   <!-- 未加入家族:建家 / 进家引导卡 -->
   <view wx:elif="{{notJoined}}" class="empty-state">
-    <view class="es-art">🏡</view>
-    <view class="es-title">建一个家，和家人分享瞬间</view>
+    <view class="es-mark display-font">家</view>
+    <view class="es-title display-font">建一个家，和家人分享瞬间</view>
     <view class="es-sub">拍一张照片、说一句话</view>
     <view class="es-sub">家人们都能看见，还能收进生日的日子</view>
     <view class="es-chips">
-      <button class="es-chip primary" bindtap="goCreateFamily">🏠 创建一个家</button>
-      <button class="es-chip" bindtap="goJoinFamily">🔑 有邀请码，进家</button>
+      <button class="es-chip primary" bindtap="goCreateFamily">创建一个家</button>
+      <button class="es-chip" bindtap="goJoinFamily">有邀请码，进家</button>
     </view>
-    <view class="es-note">💚 一个家最多 8 位家人 · 家人转发给你邀请卡，点一下就能进</view>
+    <view class="es-note">一个家最多 8 位家人 · 点开家人发来的邀请卡就能加入</view>
   </view>
 
   <block wx:else>
-    <!-- 家人横幅卡:家族名 + 成员数 + 记的日子数 -->
+    <!-- 家人门牌卡：深松烟绿主视觉，与首页呼应 -->
     <view class="family-banner">
+      <view class="fb-sun"></view>
+      <view class="fb-seal display-font">家</view>
       <view class="fb-info">
-        <view class="fb-title">{{familyName}}</view>
+        <view class="fb-title display-font">{{familyName}}</view>
         <view class="fb-sub">{{memberCount}} 位家人 · 记了 {{dayCount}} 个日子</view>
       </view>
     </view>
 
-    <!-- 邀请卡:邀请码 + 复制 + 转发给家人(成员未满时显示) -->
+    <!-- 邀请卡：暖麦色纸条 + 书刻感邀请码 -->
     <view wx:if="{{memberCount < 8}}" class="invite-card">
       <view class="iv-left">
-        <view class="iv-kicker">邀请码</view>
-        <view class="iv-code" bindtap="copyInvite">{{inviteCode}}</view>
-        <view class="iv-sub" bindtap="copyInvite">点一下就复制，发微信告诉家人</view>
+        <view class="iv-kicker">家庭邀请码</view>
+        <view class="iv-code num-font" bindtap="copyInvite">{{inviteCode}}</view>
+        <view class="iv-sub" bindtap="copyInvite">点一下复制，发微信告诉家人</view>
       </view>
       <button class="iv-share" open-type="share">邀家人</button>
     </view>
@@ -59,8 +61,8 @@
       <text class="section-title">家人瞬间</text>
     </view>
     <view wx:if="{{!moments.length && !loading}}" class="moment-empty">
-      <view class="es-art">📷</view>
-      <view class="es-title">还没有家人瞬间</view>
+      <view class="es-mark display-font">影</view>
+      <view class="es-title display-font">还没有家人瞬间</view>
       <view class="es-sub">拍下此刻的家，发给家人们看看</view>
     </view>
     <view class="moment-feed">
@@ -83,10 +85,10 @@
         <view class="mc-text">{{item.text}}</view>
         <view class="mc-actions">
           <view class="mc-act {{item.likedByMe ? 'on' : ''}}" catchtap="onLike" data-id="{{item.id}}">
-            <text class="mc-ico">❤️</text>真好 {{item.likeCount}}
+            <text class="mc-ico">♥</text>真好 {{item.likeCount}}
           </view>
           <view class="mc-act {{item.collected ? 'on' : ''}}" catchtap="onCollect" data-id="{{item.id}}">
-            <text class="mc-ico">⭐</text>收藏进日子 {{item.collectedCount}}
+            <text class="mc-ico">★</text>收藏进日子 {{item.collectedCount}}
           </view>
         </view>
       </view>
@@ -103,10 +105,11 @@
   <!-- 发瞬间弹层 -->
   <view class="sheet-mask {{composer.show ? 'show' : ''}}" bindtap="closeComposer"></view>
   <view class="sheet {{composer.show ? 'show' : ''}}">
+    <view class="sheet-grabber"></view>
     <view class="sheet-title">发一条瞬间</view>
     <view class="cp-photo" bindtap="pickPhoto">
       <image wx:if="{{composer.photo}}" class="cp-img" src="{{composer.photo}}" mode="aspectFill" />
-      <view wx:else class="cp-add">📷 选一张照片</view>
+      <view wx:else class="cp-add">＋ 选一张照片</view>
       <view wx:if="{{composer.photo}}" class="cp-change">换一张</view>
     </view>
     <view class="f-label">说一句此刻的家<text class="f-small">（1-60 字）</text></view>
@@ -119,7 +122,7 @@
       disabled="{{composer.publishing}}"
     ></textarea>
     <view class="cp-count">{{composer.text.length}}/60</view>
-    <button class="btn-main cp-publish" bindtap="publish">
+    <button class="btn-main cp-publish" bindtap="publish" disabled="{{composer.publishing}}">
       {{composer.publishing ? '发布中…' : '发布给家人'}}
     </button>
     <button class="sheet-cancel" bindtap="closeComposer">先不发了</button>

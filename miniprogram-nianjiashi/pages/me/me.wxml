@@ -2,7 +2,7 @@
   <view class="me-hero">
     <view class="mh-ava">{{initial}}</view>
     <view class="mh-info">
-      <view class="mh-name">{{nickname}}</view>
+      <view class="mh-name display-font">{{nickname}}</view>
       <view class="mh-sub">把日子、排班和心意，都放在这里</view>
     </view>
   </view>
@@ -22,43 +22,53 @@
     </view>
   </view>
 
+  <view class="me-section-title">我的创作</view>
+  <view class="me-rows creation-rows">
+    <view class="mr" bindtap="goTpl">
+      <view class="mr-left">
+        <view class="mr-title">模板馆</view>
+        <view class="mr-desc">挑一份心意，送给家人</view>
+      </view>
+      <view class="mr-right"><text>→</text></view>
+    </view>
+    <view class="mr" bindtap="goMyCards">
+      <view class="mr-left">
+        <view class="mr-title">我的卡片</view>
+        <view class="mr-desc">每一份心意，都收在这里</view>
+      </view>
+      <view class="mr-right">{{cardCount}} 张 <text>→</text></view>
+    </view>
+    <view class="mr" bindtap="goCapsules">
+      <view class="mr-left">
+        <view class="mr-title">我的时光胶囊</view>
+        <view class="mr-desc">把今天的话，留给未来</view>
+      </view>
+      <view class="mr-right"><block wx:if="{{capsuleDue > 0}}">{{capsuleDue}} 个待开 </block><text>→</text></view>
+    </view>
+  </view>
+
   <view class="me-invite">
-    <view class="mi-title">让家人也少错过一个重要日子</view>
+    <view class="mi-stamp display-font">家</view>
+    <view class="mi-title display-font">让家人也少错过一个重要日子</view>
     <view class="mi-sub">分享念家时，邀请他们一起记录</view>
     <button class="mi-button" open-type="share">分享给家人 <text>→</text></button>
   </view>
 
-  <view class="me-section-title">我的创作</view>
-  <view class="me-rows">
-    <view class="mr" bindtap="goTpl">
-      <view class="mr-left">模板馆</view>
-      <view class="mr-right">做张卡片送给家人 <text>→</text></view>
-    </view>
-    <view class="mr" bindtap="goMyCards">
-      <view class="mr-left">我的卡片</view>
-      <view class="mr-right">{{cardCount}} 张 <text>→</text></view>
-    </view>
-    <view class="mr" bindtap="goCapsules">
-      <view class="mr-left">我的时光胶囊</view>
-      <view class="mr-right"><block wx:if="{{capsuleDue > 0}}">{{capsuleDue}} 个待开 · </block>去看看 <text>→</text></view>
-    </view>
-  </view>
-
   <view class="me-section-title">偏好与关于</view>
-  <view class="me-rows">
+  <view class="me-rows preference-rows">
     <view class="mr" bindtap="toastReminder">
-      <view class="mr-left">提醒说明</view>
-      <view class="mr-right">每天最多 3 条 · 查看 <text>→</text></view>
+      <view class="mr-left"><view class="mr-title">提醒说明</view></view>
+      <view class="mr-right">每天最多 3 条 <text>→</text></view>
     </view>
     <view class="mr" bindtap="toastPrivacy">
-      <view class="mr-left">隐私说明</view>
-      <view class="mr-right">查看 <text>→</text></view>
+      <view class="mr-left"><view class="mr-title">隐私说明</view></view>
+      <view class="mr-right"><text>→</text></view>
     </view>
     <view class="mr" bindtap="toastAbout">
-      <view class="mr-left">关于念家时</view>
-      <view class="mr-right">查看 <text>→</text></view>
+      <view class="mr-left"><view class="mr-title">关于念家时</view></view>
+      <view class="mr-right"><text>→</text></view>
     </view>
   </view>
 
-  <view class="me-foot">念家时 · 把重要的日子，记在心上</view>
+  <view class="me-foot display-font">念家时 · 把重要的日子，记在心上</view>
 </view>

@@ -6,14 +6,14 @@
 
   <!-- ① 来自谁的值班表 -->
   <view class="owner-card">
-    <view class="owner-kicker">来自</view>
-    <view class="owner-name">{{ownerName}} 的值班表</view>
+    <view class="owner-kicker">家人的值班表</view>
+    <view class="owner-name display-font">{{ownerName}} 的值班表</view>
   </view>
 
   <!-- scene 无效兜底 -->
   <view wx:if="{{invalid}}" class="invalid-card">
-    <view class="invalid-main">这份值班表暂时打不开</view>
-    <view class="invalid-sub">可能分享已失效,让您家人重新分享一次</view>
+    <view class="invalid-main display-font">这份值班表暂时打不开</view>
+    <view class="invalid-sub">可能分享已失效，请让家人重新分享一次</view>
     <button class="btn-main" bindtap="goDuty">我也记值班</button>
   </view>
 
@@ -21,7 +21,7 @@
   <view wx:else class="calendar-card">
     <view class="cal-head">
       <view class="cal-arrow" bindtap="prevMonth">‹</view>
-      <view class="cal-title">{{monthTitle}}</view>
+      <view class="cal-title display-font">{{monthTitle}}</view>
       <view class="cal-arrow" bindtap="nextMonth">›</view>
     </view>
     <view class="week-row">

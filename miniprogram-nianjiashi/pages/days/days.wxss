@@ -2,7 +2,7 @@
   padding: 24rpx 32rpx 64rpx;
 }
 
-/* 页头:日期与品牌主张 */
+/* 页头：一枚朱砂小印 + 日期，像手账的落款式样 */
 .days-masthead {
   min-height: 64rpx;
   display: flex;
@@ -10,34 +10,50 @@
   justify-content: space-between;
 }
 .days-date {
+  display: flex;
+  align-items: center;
+  gap: 14rpx;
   font-size: 27rpx;
   color: var(--ink-3);
   font-weight: 600;
   letter-spacing: 1rpx;
 }
+.date-seal {
+  width: 42rpx;
+  height: 42rpx;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10rpx;
+  background: var(--rose);
+  color: #fffaf2;
+  font-family: "Songti SC", "STSong", serif;
+  font-size: 25rpx;
+  line-height: 1;
+  transform: rotate(-4deg);
+}
 .days-share {
   width: auto;
   min-height: 64rpx;
-  padding: 0 26rpx;
-  border: 1rpx solid var(--rose-line);
+  padding: 0 24rpx;
+  border: 1rpx solid var(--line);
   border-radius: 999rpx;
-  background: var(--card);
-  color: var(--rose-deep);
+  background: rgba(255, 255, 255, 0.72);
+  color: var(--ink-2);
   font-size: 27rpx;
   font-weight: 700;
   line-height: 64rpx;
 }
-.days-share text {
-  margin-left: 8rpx;
-}
-/* 页面主张用渐变填充字,对应参考图的品牌字 */
+.days-share:active { background: var(--pine-soft); }
+.days-share text { margin-left: 8rpx; color: var(--rose); }
 .days-title {
-  margin-top: 30rpx;
-  max-width: 650rpx;
-  font-size: 50rpx;
+  margin-top: 32rpx;
+  max-width: 680rpx;
+  color: var(--ink);
+  font-size: 54rpx;
   line-height: 1.35;
-  font-weight: 800;
-  letter-spacing: -1rpx;
+  font-weight: 700;
+  letter-spacing: 1rpx;
 }
 .days-subtitle {
   margin-top: 16rpx;
@@ -46,15 +62,31 @@
   line-height: 1.7;
 }
 
-/* 下一个日子:渐变细描边白卡,整页唯一强焦点 */
+/* 时光刻度盘：深松烟绿纸面 + 一圈暖日光，每页只保留这一处强视觉 */
 .hero-day {
   position: relative;
-  margin-top: 40rpx;
-  padding: 40rpx;
+  margin-top: 38rpx;
+  padding: 34rpx 34rpx 28rpx;
   overflow: hidden;
-  border: 2rpx solid transparent;
-  background: linear-gradient(var(--card), var(--card)) padding-box, var(--grad-line) border-box;
   border-radius: 36rpx;
+  background: linear-gradient(150deg, #365f52 0%, #203b34 100%);
+  box-shadow: 0 20rpx 44rpx rgba(32, 59, 52, 0.16);
+  animation: day-enter 0.45s ease-out;
+}
+.hd-sun {
+  position: absolute;
+  width: 280rpx;
+  height: 280rpx;
+  right: -50rpx;
+  top: 44rpx;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(231, 184, 95, 0.3) 0%, rgba(231, 184, 95, 0) 70%);
+}
+.hd-top,
+.hd-body,
+.hd-bottom {
+  position: relative;
+  z-index: 1;
 }
 .hd-top {
   display: flex;
@@ -62,92 +94,116 @@
   justify-content: space-between;
 }
 .hd-kicker {
-  font-size: 26rpx;
-  color: var(--ink-3);
+  font-size: 25rpx;
+  color: rgba(255, 255, 255, 0.72);
   font-weight: 600;
-  letter-spacing: 2rpx;
+  letter-spacing: 3rpx;
 }
 .hd-kind {
   padding: 6rpx 18rpx;
-  background: #f4f2ec;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1rpx solid rgba(255, 255, 255, 0.16);
   border-radius: 999rpx;
-  color: var(--ink-2);
+  color: #fff8e8;
   font-size: 24rpx;
 }
+.hd-body {
+  margin-top: 32rpx;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20rpx;
+}
+.hd-copy {
+  flex: 1;
+  min-width: 0;
+}
 .hd-title {
-  margin-top: 28rpx;
-  font-size: 44rpx;
+  color: #ffffff;
+  font-family: "Songti SC", "STSong", serif;
+  font-size: 46rpx;
   line-height: 1.35;
-  font-weight: 800;
-  color: var(--ink);
+  font-weight: 700;
 }
 .hd-date {
-  margin-top: 10rpx;
-  font-size: 28rpx;
-  color: var(--ink-3);
+  margin-top: 12rpx;
+  font-size: 27rpx;
+  color: rgba(255, 255, 255, 0.7);
 }
-.hd-bottom {
-  margin-top: 36rpx;
-  padding-top: 30rpx;
-  border-top: 1rpx solid var(--line);
+.hd-count-wrap {
+  position: relative;
+  width: 184rpx;
+  height: 184rpx;
+  flex-shrink: 0;
   display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 2rpx solid rgba(255, 244, 213, 0.4);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.07);
+  box-sizing: border-box;
 }
-.hd-days {
-  display: flex;
-  align-items: baseline;
+.hd-count-wrap::before {
+  content: "";
+  position: absolute;
+  top: -10rpx;
+  left: -10rpx;
+  right: -10rpx;
+  bottom: -10rpx;
+  border: 1rpx solid rgba(255, 244, 213, 0.13);
+  border-radius: 50%;
 }
 .hd-num {
-  font-size: 92rpx;
+  color: #fff2c9;
+  font-size: 82rpx;
   font-weight: 700;
-  line-height: 1;
+  line-height: 0.95;
 }
 .hd-num.hd-today {
-  font-size: 52rpx;
-  font-family: -apple-system, "PingFang SC", sans-serif;
-  font-weight: 800;
+  font-family: "Songti SC", "STSong", serif;
+  font-size: 34rpx;
+  line-height: 1.25;
+  font-weight: 700;
 }
 .hd-unit {
-  margin-left: 12rpx;
-  font-size: 28rpx;
-  color: var(--ink-3);
+  margin-top: 10rpx;
+  font-size: 23rpx;
+  color: rgba(255, 255, 255, 0.68);
+  letter-spacing: 3rpx;
+}
+.hd-bottom {
+  margin-top: 24rpx;
+  display: flex;
+  justify-content: flex-end;
 }
 .hd-open {
-  min-height: 72rpx;
-  padding: 0 24rpx;
+  min-height: 64rpx;
+  padding: 0 22rpx;
   display: flex;
   align-items: center;
   border-radius: 999rpx;
-  background: var(--rose-soft);
-  font-size: 27rpx;
+  background: #fff8e8;
+  font-size: 26rpx;
   font-weight: 700;
-  color: var(--rose-deep);
+  color: var(--pine);
 }
-.hd-open text {
-  margin-left: 10rpx;
-}
-.hd-open:active {
-  opacity: 0.65;
-}
+.hd-open text { margin-left: 10rpx; }
+.hd-open:active { opacity: 0.72; }
 
-/* 家人入口:浅底横条 */
+/* 家人入口：白纸上的一条轻量书签 */
 .family-entry {
   margin-top: 24rpx;
-  padding: 26rpx 28rpx;
+  padding: 26rpx 26rpx;
   display: flex;
   align-items: center;
   gap: 20rpx;
-  border-radius: 28rpx;
-  background: #fdeee6;
+  border: 1rpx solid var(--line);
+  border-radius: 26rpx;
+  background: rgba(255, 255, 255, 0.78);
 }
-.family-entry:active {
-  opacity: 0.72;
-}
-.fe-avatars {
-  display: flex;
-  flex-shrink: 0;
-}
+.family-entry:active { background: var(--pine-soft); }
+.fe-avatars { display: flex; flex-shrink: 0; }
 .fe-ava {
   width: 56rpx;
   height: 56rpx;
@@ -158,31 +214,22 @@
   font-weight: 700;
   color: #ffffff;
   background: var(--rose);
-  border: 2rpx solid #fdeee6;
+  border: 2rpx solid #ffffff;
   box-sizing: border-box;
   margin-left: -12rpx;
 }
-.fe-ava:first-child {
-  margin-left: 0;
-}
+.fe-ava:first-child { margin-left: 0; }
 .fe-ava:nth-child(2) { background: var(--teal); }
 .fe-ava:nth-child(3) { background: var(--violet); }
 .fe-ava:nth-child(4) { background: var(--coral); }
 .fe-ava:nth-child(5) { background: var(--teal); }
 .fe-ava-empty {
-  background: transparent;
-  color: var(--rose-deep);
-  border: 2rpx dashed rgba(215, 54, 92, 0.45);
+  background: var(--pine-soft);
+  color: var(--pine);
+  border: 2rpx dashed rgba(41, 77, 67, 0.35);
 }
-.fe-info {
-  flex: 1;
-  min-width: 0;
-}
-.fe-title {
-  font-size: 30rpx;
-  font-weight: 700;
-  color: var(--ink);
-}
+.fe-info { flex: 1; min-width: 0; }
+.fe-title { font-size: 30rpx; font-weight: 700; color: var(--ink); }
 .fe-sub {
   font-size: 25rpx;
   color: var(--ink-2);
@@ -192,20 +239,25 @@
   text-overflow: ellipsis;
 }
 .fe-arrow {
-  font-size: 32rpx;
-  color: var(--rose-deep);
+  width: 52rpx;
+  height: 52rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--pine-soft);
+  font-size: 28rpx;
+  color: var(--pine);
   flex-shrink: 0;
 }
 
-/* 日子时间线:渐变描边白卡,行间细线 */
-.page-days .section-head {
-  padding: 48rpx 8rpx 22rpx;
-}
+/* 往后的日子：一张时间线，而不是一摞卡片 */
+.page-days .section-head { padding: 50rpx 8rpx 22rpx; }
 .day-feed {
   padding: 0 28rpx;
-  border: 2rpx solid transparent;
-  background: linear-gradient(var(--card), var(--card)) padding-box, var(--grad-line) border-box;
-  border-radius: 32rpx;
+  border: 1rpx solid var(--line);
+  background: rgba(255, 255, 255, 0.86);
+  border-radius: 28rpx;
   overflow: hidden;
 }
 .day-row {
@@ -216,46 +268,26 @@
   gap: 24rpx;
   box-sizing: border-box;
 }
-.day-row + .day-row {
-  border-top: 1rpx solid var(--line);
-}
-.day-row:active {
-  background: var(--bg);
-}
+.day-row + .day-row { border-top: 1rpx solid var(--line); }
+.day-row:active { background: var(--bg); }
 .dr-date-block {
   width: 82rpx;
-  min-height: 88rpx;
+  min-height: 92rpx;
   flex-shrink: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  border-radius: 999rpx;
-  background: #f5f2ed;
+  border-radius: 20rpx;
+  background: var(--surface-2);
 }
 .dr-date-block.tag-hot { background: var(--rose-soft); color: var(--rose); }
-.dr-date-block.tag-teal { background: #eaf7f4; color: #0c897d; }
-.dr-date-block.tag-violet { background: #f0eefb; color: var(--violet); }
-.dr-month {
-  font-size: 22rpx;
-  line-height: 1.2;
-}
-.dr-day {
-  margin-top: 5rpx;
-  font-size: 36rpx;
-  line-height: 1;
-  font-weight: 700;
-}
-.dr-info {
-  flex: 1;
-  min-width: 0;
-}
-.dr-name {
-  font-size: 32rpx;
-  line-height: 1.4;
-  font-weight: 700;
-  color: var(--ink);
-}
+.dr-date-block.tag-teal { background: var(--pine-soft); color: var(--pine); }
+.dr-date-block.tag-violet { background: #f6eddc; color: #8a5d1c; }
+.dr-month { font-size: 22rpx; line-height: 1.2; }
+.dr-day { margin-top: 5rpx; font-size: 38rpx; line-height: 1; font-weight: 700; }
+.dr-info { flex: 1; min-width: 0; }
+.dr-name { font-size: 32rpx; line-height: 1.4; font-weight: 700; color: var(--ink); }
 .dr-date {
   font-size: 24rpx;
   color: var(--ink-3);
@@ -266,17 +298,8 @@
   -webkit-line-clamp: 2;
   overflow: hidden;
 }
-.dr-right {
-  flex-shrink: 0;
-  padding-left: 8rpx;
-  text-align: right;
-}
-.dr-count {
-  font-size: 38rpx;
-  font-weight: 700;
-  color: var(--ink);
-  white-space: nowrap;
-}
+.dr-right { flex-shrink: 0; padding-left: 8rpx; text-align: right; }
+.dr-count { font-size: 40rpx; font-weight: 700; color: var(--ink); white-space: nowrap; }
 .dr-count.tog { color: var(--rose); }
 .dr-count.today { color: var(--teal); font-size: 30rpx; }
 .dr-unit {
@@ -286,14 +309,14 @@
   font-weight: 500;
 }
 
-/* 空状态 */
+/* 空状态：一张等待落笔的手账纸 */
 .empty-state {
   margin-top: 40rpx;
   padding: 52rpx 40rpx 32rpx;
   text-align: center;
-  border: 2rpx solid transparent;
-  background: linear-gradient(var(--card), var(--card)) padding-box, var(--grad-line) border-box;
-  border-radius: 36rpx;
+  border: 1rpx solid var(--line);
+  background: rgba(255, 255, 255, 0.88);
+  border-radius: 32rpx;
 }
 .empty-mark {
   width: 112rpx;
@@ -302,28 +325,16 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 50%;
-  background: var(--rose-soft);
-  color: var(--rose-deep);
+  border-radius: 30rpx;
+  background: var(--pine-soft);
+  color: var(--pine);
   font-size: 58rpx;
   font-weight: 300;
+  transform: rotate(-4deg);
 }
-.es-title {
-  margin-top: 32rpx;
-  font-size: 38rpx;
-  font-weight: 800;
-  color: var(--ink);
-}
-.es-sub {
-  margin-top: 14rpx;
-  font-size: 28rpx;
-  color: var(--ink-2);
-  line-height: 1.7;
-}
-.es-primary {
-  margin-top: 36rpx;
-  width: 100%;
-}
+.es-title { margin-top: 32rpx; font-size: 40rpx; font-weight: 700; color: var(--ink); }
+.es-sub { margin-top: 14rpx; font-size: 28rpx; color: var(--ink-2); line-height: 1.7; }
+.es-primary { margin-top: 36rpx; width: 100%; }
 .es-secondary {
   width: 100%;
   min-height: 88rpx;
@@ -334,32 +345,39 @@
   line-height: 88rpx;
 }
 
-/* 底部双次动作:胶囊 */
-.add-fab-row {
-  padding-top: 28rpx;
-  display: flex;
-  gap: 18rpx;
-}
+/* 主动作只有一个；心意卡使用安静的二级面 */
+.add-fab-row { padding-top: 28rpx; display: flex; gap: 18rpx; }
 .add-fab,
 .card-fab {
   flex: 1;
-  min-height: 92rpx;
-  line-height: 92rpx;
+  min-height: 96rpx;
+  line-height: 96rpx;
   border-radius: 999rpx;
   font-size: 30rpx;
   font-weight: 700;
 }
 .add-fab {
-  border: 2rpx solid transparent;
-  background: linear-gradient(var(--card), var(--card)) padding-box, var(--grad-line) border-box;
-  color: var(--rose-deep);
+  border: none;
+  background: var(--grad-sunset);
+  color: #ffffff;
+  box-shadow: 0 10rpx 24rpx rgba(199, 85, 78, 0.16);
 }
-.card-fab {
-  border: 1rpx solid var(--line);
-  background: var(--card);
-  color: var(--ink-2);
-}
+.card-fab { border: 1rpx solid var(--line); background: var(--surface-2); color: var(--ink-2); }
 .add-fab:active,
-.card-fab:active {
-  background: var(--rose-soft);
+.card-fab:active { opacity: 0.82; transform: scale(0.985); }
+.days-colophon {
+  padding: 48rpx 0 8rpx;
+  text-align: center;
+  color: var(--ink-3);
+  font-family: "Songti SC", "STSong", serif;
+  font-size: 25rpx;
+  letter-spacing: 2rpx;
+}
+
+@keyframes day-enter {
+  from { opacity: 0; transform: translateY(14rpx); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-day { animation: none; }
 }

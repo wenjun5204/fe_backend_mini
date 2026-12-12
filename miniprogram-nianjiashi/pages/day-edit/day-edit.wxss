@@ -1,9 +1,9 @@
 .page-edit {
-  padding-bottom: 60rpx;
+  padding-bottom: calc(64rpx + env(safe-area-inset-bottom));
 }
 
 .form-block {
-  padding: 12rpx 32rpx 8rpx;
+  padding: 16rpx 32rpx 8rpx;
 }
 
 /* 自定义称呼输入兜底(全页唯一键盘输入) */
@@ -11,13 +11,14 @@
   margin-top: 20rpx;
 }
 .custom-input {
-  min-height: 88rpx;
-  border: 1rpx solid var(--line);
+  min-height: 92rpx;
+  border: 2rpx solid var(--line-strong);
   border-radius: 999rpx;
   background: var(--card);
   padding: 0 32rpx;
-  font-size: 32rpx;
+  font-size: 31rpx;
   color: var(--ink);
+  box-sizing: border-box;
 }
 .custom-ph {
   color: var(--ink-3);
@@ -35,8 +36,8 @@
 }
 .chip-grid .chip {
   width: 100%;
-  min-height: 72rpx;
-  line-height: 72rpx;
+  min-height: 76rpx;
+  line-height: 76rpx;
   padding: 0 8rpx;
   font-size: 27rpx;
   border-radius: 999rpx;
@@ -45,52 +46,67 @@
 /* 谁可以看到:两项等宽并排 */
 .vis-chips .chip {
   flex: 1;
-  min-height: 76rpx;
-  line-height: 76rpx;
+  min-height: 80rpx;
+  line-height: 80rpx;
 }
 
-/* 月日/年份选择:渐变描边胶囊行(对齐参考图表单行) */
+/* 月日/年份选择:宣纸白纸胶囊 + 下拉指示 */
 .pick-box {
-  flex: 1;
+  position: relative;
+  display: block;
+  width: 100%;
   min-height: 92rpx;
-  line-height: 92rpx;
+  line-height: 88rpx;
+  padding: 0 64rpx;
   text-align: center;
-  border: 2rpx solid transparent;
+  border: 2rpx solid var(--line-strong);
   border-radius: 999rpx;
-  background: linear-gradient(var(--card), var(--card)) padding-box, var(--grad-line) border-box;
+  background: rgba(255, 255, 255, 0.92);
   font-size: 32rpx;
-  font-weight: 600;
-  color: var(--ink);
-}
-
-/* 实时换算卡:白卡 + 渐变主数字,不再用独立的金黄色系 */
-.conv-card {
-  margin-top: 24rpx;
-  padding: 28rpx 32rpx;
-  border: 1rpx solid var(--line);
-  border-radius: 28rpx;
-  background: var(--card);
-}
-.conv-kicker {
-  font-size: 23rpx;
   font-weight: 700;
-  color: var(--ink-3);
-  letter-spacing: 1rpx;
+  color: var(--ink);
+  box-sizing: border-box;
 }
-.conv-main {
-  margin-top: 8rpx;
-  font-size: 40rpx;
-  font-weight: 800;
-}
-.conv-sub {
-  margin-top: 6rpx;
+.pick-box::after {
+  content: "▾";
+  position: absolute;
+  right: 32rpx;
+  top: 0;
   font-size: 24rpx;
   color: var(--ink-3);
 }
 
+/* 实时换算卡:松烟浅绿便签纸 + 书刻感主数字 */
+.conv-card {
+  margin-top: 24rpx;
+  padding: 28rpx 30rpx;
+  border: 1rpx solid rgba(41, 77, 67, 0.1);
+  border-radius: 26rpx;
+  background: var(--pine-soft);
+}
+.conv-kicker {
+  font-size: 23rpx;
+  font-weight: 700;
+  color: var(--ink-2);
+  letter-spacing: 2rpx;
+}
+.conv-main {
+  margin-top: 10rpx;
+  font-size: 40rpx;
+  font-weight: 700;
+  color: var(--pine);
+  line-height: 1.35;
+}
+.conv-sub {
+  margin-top: 8rpx;
+  font-size: 25rpx;
+  color: var(--ink-2);
+  line-height: 1.5;
+}
+
 /* 保存按钮 */
 .save-row {
-  margin: 40rpx 32rpx 0;
+  margin: 44rpx 32rpx 0;
 }
 .save-row .btn-main {
   width: 100%;

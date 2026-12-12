@@ -1,58 +1,73 @@
-/* 时光胶囊封存页,视觉对齐原型 .gen-head(grad-teal)/.counter-preview */
-.bg-teal {
-  background: var(--grad-teal);
-}
-
+/* 时光胶囊封存页 · 时光手账风格 */
 .page-capsule-edit {
-  padding-bottom: 220rpx;
+  padding: 20rpx 0 40rpx;
 }
 
-/* ===== 头部(青金渐变) ===== */
+/* ===== 扉页眉签 ===== */
 .gen-head {
-  margin: 8rpx 32rpx 0;
-  border-radius: var(--radius);
-  padding: 40rpx;
-  color: #fff;
-  position: relative;
-  overflow: hidden;
+  margin: 0 32rpx;
+  border: 1rpx solid rgba(41, 77, 67, 0.08);
+  border-radius: 30rpx;
+  padding: 30rpx 32rpx;
+  background: var(--pine-soft);
 }
 .g-kicker {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
   font-size: 24rpx;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: 2rpx;
-  opacity: 0.85;
+  color: var(--pine);
+}
+.g-seal {
+  width: 36rpx;
+  height: 36rpx;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9rpx;
+  background: var(--rose);
+  color: #fffaf2;
+  font-family: "Songti SC", "STSong", serif;
+  font-size: 22rpx;
+  line-height: 1;
+  transform: rotate(-4deg);
 }
 .g-title {
-  font-size: 46rpx;
-  font-weight: 900;
-  margin-top: 10rpx;
+  font-size: 44rpx;
+  font-weight: 700;
+  color: var(--ink);
+  margin-top: 14rpx;
+  line-height: 1.3;
 }
 .g-sub {
   font-size: 26rpx;
-  margin-top: 12rpx;
-  opacity: 0.88;
-  line-height: 1.5;
+  margin-top: 10rpx;
+  color: var(--ink-2);
+  line-height: 1.6;
 }
 
 .form-block {
-  padding: 12rpx 32rpx 0;
+  padding: 8rpx 32rpx 0;
 }
 
-/* ===== 开箱日选择(仅非「一年后」规则显示) ===== */
+/* ===== 开箱日选择 ===== */
 .date-box {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  min-height: 96rpx;
+  min-height: 92rpx;
   margin-top: 20rpx;
   padding: 0 32rpx;
-  border: 3rpx solid var(--line);
-  border-radius: 26rpx;
-  background: var(--card);
+  border: 2rpx solid var(--line-strong);
+  border-radius: 999rpx;
+  background: rgba(255, 255, 255, 0.92);
+  box-sizing: border-box;
 }
 .date-text {
-  font-size: 34rpx;
-  font-weight: 800;
+  font-size: 32rpx;
+  font-weight: 700;
   color: var(--ink);
   letter-spacing: 2rpx;
 }
@@ -65,17 +80,17 @@
 .content-input {
   width: 100%;
   box-sizing: border-box;
-  min-height: 240rpx;
-  padding: 28rpx;
-  border: 3rpx solid var(--line);
-  border-radius: 26rpx;
-  background: var(--card);
+  min-height: 230rpx;
+  padding: 26rpx 28rpx;
+  border: 2rpx solid var(--line-strong);
+  border-radius: 24rpx;
+  background: rgba(255, 255, 255, 0.92);
   font-size: 30rpx;
   line-height: 1.7;
   color: var(--ink);
 }
 
-/* ===== 可选照片(仅本机预览标记,不上传) ===== */
+/* ===== 可选照片 ===== */
 .photo-row {
   display: flex;
 }
@@ -85,6 +100,7 @@
   height: 200rpx;
   border-radius: 24rpx;
   overflow: hidden;
+  border: 1rpx solid var(--line);
 }
 .photo-img {
   width: 100%;
@@ -94,9 +110,9 @@
   position: absolute;
   top: 0;
   right: 0;
-  width: 48rpx;
-  height: 48rpx;
-  background: rgba(14, 14, 22, 0.55);
+  width: 52rpx;
+  height: 52rpx;
+  background: rgba(32, 51, 46, 0.65);
   color: #fff;
   font-size: 24rpx;
   display: flex;
@@ -107,62 +123,93 @@
 .photo-add {
   width: 200rpx;
   height: 200rpx;
-  border: 3rpx dashed var(--line);
+  border: 2rpx dashed var(--line-strong);
   border-radius: 24rpx;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  font-size: 56rpx;
+  gap: 8rpx;
+  color: var(--ink-2);
+  background: rgba(255, 255, 255, 0.85);
+}
+.photo-add:active {
+  background: var(--pine-soft);
+}
+.pa-plus {
+  font-size: 48rpx;
+  font-weight: 300;
+  color: var(--pine);
+  line-height: 1;
+}
+.pa-txt {
+  font-size: 23rpx;
   color: var(--ink-3);
-  background: var(--card);
 }
 
-/* ===== 深色预览(封存倒计时) ===== */
+/* ===== 深松烟绿预览卡(封存倒计时) ===== */
 .counter-preview {
-  margin: 32rpx 32rpx 0;
-  padding: 36rpx;
-  border-radius: 36rpx;
+  margin: 34rpx 32rpx 0;
+  padding: 40rpx 36rpx 38rpx;
+  border-radius: 34rpx;
   background: var(--grad-night);
-  color: #fff;
+  color: #ffffff;
   text-align: center;
   position: relative;
   overflow: hidden;
+  box-shadow: 0 20rpx 44rpx rgba(32, 59, 52, 0.16);
+}
+.cp-sun {
+  position: absolute;
+  width: 260rpx;
+  height: 260rpx;
+  right: -50rpx;
+  top: -50rpx;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(231, 184, 95, 0.28) 0%, rgba(231, 184, 95, 0) 70%);
+}
+.cp-kicker,
+.cp-days,
+.cp-line {
+  position: relative;
+  z-index: 1;
 }
 .cp-kicker {
-  font-size: 24rpx;
-  letter-spacing: 4rpx;
-  color: rgba(255, 255, 255, 0.6);
-  font-weight: 700;
+  display: inline-block;
+  padding: 6rpx 20rpx;
+  border-radius: 999rpx;
+  background: rgba(255, 255, 255, 0.12);
+  font-size: 22rpx;
+  letter-spacing: 3rpx;
+  color: #fff8e8;
+  font-weight: 600;
 }
 .cp-days {
-  font-size: 88rpx;
-  font-weight: 900;
-  margin-top: 12rpx;
-  background: linear-gradient(135deg, #ffd9a0, #ff9d76);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: #ff9d76;
-  -webkit-text-fill-color: transparent;
+  font-size: 86rpx;
+  font-weight: 700;
+  margin-top: 20rpx;
+  color: #fff2c9;
   line-height: 1.1;
 }
 .cp-unit {
-  font-size: 32rpx;
-  color: #fff;
-  -webkit-text-fill-color: #fff;
+  font-family: -apple-system, "PingFang SC", sans-serif;
+  font-size: 30rpx;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.82);
 }
 .cp-line {
   font-size: 30rpx;
   margin-top: 24rpx;
-  color: rgba(255, 255, 255, 0.9);
-  line-height: 1.6;
+  padding-top: 20rpx;
+  border-top: 1rpx solid rgba(255, 255, 255, 0.14);
+  color: rgba(255, 255, 255, 0.94);
+  line-height: 1.65;
 }
 
-/* ===== 底部主按钮(吸底,safe-area 兜底) ===== */
+/* ===== 底部主按钮（融入文档流，避免编辑时遮压输入框） ===== */
 .next-row {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  padding: 20rpx 32rpx calc(28rpx + env(safe-area-inset-bottom));
-  background: rgba(251, 250, 247, 0.92);
+  padding: 36rpx 32rpx calc(28rpx + env(safe-area-inset-bottom));
+}
+.next-row .btn-main {
+  width: 100%;
 }

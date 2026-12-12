@@ -85,12 +85,12 @@ const BG_CLASS = {
   WEDDING: 'bg-wedding',
 }
 
-/** canvas 海报渐变起止色(与 app.wxss 令牌同表;750×1200 画布;WARM=福卡暖橘,v1.8.0) */
+/** canvas 海报渐变起止色(与 app.wxss v4.0 时光手账令牌同表;750×1200 画布) */
 const POSTER_GRADS = {
-  SUNSET: ['#ee7a52', '#d7365c'],
-  NIGHT: ['#23233a', '#12121f'],
-  MINT: ['#4fb3a5', '#2a9d8f'],
-  WARM: ['#ff9a56', '#ff5e3a'],
+  SUNSET: ['#dd7965', '#c7554e'],
+  NIGHT: ['#365f52', '#1d362f'],
+  MINT: ['#5e9c8c', '#357466'],
+  WARM: ['#e39652', '#c86043'],
 }
 
 // ===== 小工具 =====

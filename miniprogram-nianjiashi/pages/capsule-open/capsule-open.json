@@ -1,8 +1,8 @@
 {
   "navigationBarTitleText": "时光胶囊 · 开箱日",
-  "navigationBarBackgroundColor": "#12121f",
+  "navigationBarBackgroundColor": "#152420",
   "navigationBarTextStyle": "white",
-  "backgroundColor": "#12121f",
+  "backgroundColor": "#152420",
   "usingComponents": {
     "poster": "/components/poster/poster"
   }

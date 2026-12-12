@@ -1,60 +1,54 @@
 /**
- * 念家时 · 视觉令牌与公共样式 v3.1
- * 参考「轻盈渐变」体系:柔和纵向背景 + 渐变细描边白卡 + 全胶囊按钮/标签 + 渐变标题字,几乎无阴影。
- * 品牌色:陶土橘 #e8815a → 覆盆子红 #d7365c;底色暖砂 #faf8f5,辅色降饱和的鸢尾紫/灰青。
- * 层级规则:白底弹层内的控件一律用 --surface-2 底 + --line-strong 边;选中态只用 --rose-soft/--rose-line/--rose-deep 三件套;
- * 分隔线用 --line,控件描边用 --line-strong;弱文字 --ink-3 满足 AA,--ink-4 仅作装饰。
+ * 念家时 · 视觉令牌与公共样式 v4.0「时光手账」
+ * 宣纸灰绿底 + 松烟墨字 + 朱砂主色；标题与核心数字采用书刻感字体。
+ * 主卡只允许一个视觉焦点，普通内容卡用细灰线分层，不再重复渐变描边。
  */
 page {
-  /* 暖砂 + 覆盆子体系:底色带砂感衬托白卡,主色降饱和提质感,辅色一律压灰 */
-  --bg: #faf8f5;
-  --bg-grad: linear-gradient(180deg, #faf8f5 0%, #f6efe9 100%);
+  --bg: #f5f6f2;
+  --bg-grad: linear-gradient(180deg, #f7f8f4 0%, #eef2ed 100%);
   --card: #ffffff;
-  /* 二级面:白底弹层里的输入框 / 次按钮 / 选项底色,比页面底色深一档,避免「白上画白」 */
-  --surface-2: #f4eee8;
-  --ink: #1f1b24;
-  --ink-2: #5c5560;
-  /* 弱文字:白底对比度 ≥ 4.5:1(AA),承载说明 / 次要标签 / 「至」这类连接词 */
-  --ink-3: #756d79;
-  /* 装饰性文字:禁用态、纯点缀,不承载必读信息 */
-  --ink-4: #a69ea9;
-  --line: #ebe5df;
-  /* 控件描边:白底上清晰可辨,用于输入框 / 次按钮 / 选项卡边框(--line 只做分隔线) */
-  --line-strong: #cfc5bb;
-  --coral: #e8815a;
-  --rose: #d7365c;
-  --rose-deep: #b8244a;
-  /* 选中态三件套:浅玫红底 + 玫红描边 + 深玫红字;底色约 8% 着色,白底上肉眼可辨 */
-  --rose-soft: #fbe9ee;
-  --rose-line: #f0b6c2;
-  --violet: #6f63b8;
-  --teal: #2a9d8f;
-  /* 语义色:危险(清空 / 删除)与提醒(夜班建议),各配浅底 */
-  --danger: #c2413a;
-  --danger-soft: #fdecea;
-  --warn: #b4690e;
-  --warn-soft: #fdf1e3;
-  /* 班次语义色:图例 / 月历标签 / 规则预览 / 单日弹层共用一源 */
-  --shift-early: #d7365c;
-  --shift-mid: #e8943a;
-  --shift-night: #3d4a5c;
-  --shift-rest: #c8cdd3;
-  --shift-rest-ink: #55555f;
-  /* 班次浅底 / 同色系描边:白底弹层里的班次卡、图例底色用;文字一律配深色版(--shift-*-deep) */
-  --shift-early-soft: #fbe9ee;
-  --shift-early-line: #f0b6c2;
-  --shift-mid-soft: #fdf0df;
-  --shift-mid-line: #f2cf9f;
-  --shift-mid-deep: #a35d0c;
-  --shift-night-soft: #edf0f4;
-  --shift-night-line: #c9d2dc;
-  --shift-rest-soft: #f2f1f4;
-  --shift-rest-line: #dddbe2;
-  --grad-sunset: linear-gradient(90deg, #ee7a52, #d7365c);
-  --grad-violet: linear-gradient(135deg, #8f84c9, #6f63b8);
-  --grad-teal: linear-gradient(135deg, #4fb3a5, #2a9d8f);
-  --grad-night: linear-gradient(160deg, #2a2433 0%, #171420 100%);
-  --grad-line: linear-gradient(135deg, #f0a58a 0%, #d7365c 100%);
+  --surface-2: #eef1ec;
+  --ink: #20332e;
+  --ink-2: #596861;
+  --ink-3: #6b7770;
+  --ink-4: #a3aca6;
+  --line: #e2e7e0;
+  --line-strong: #c7d0c8;
+  --coral: #dd7965;
+  --rose: #c7554e;
+  --rose-deep: #a5413c;
+  --rose-soft: #f9eae6;
+  --rose-line: #eab6ac;
+  --pine: #294d43;
+  --pine-soft: #e7efea;
+  --sun: #e7b85f;
+  --violet: #716a9b;
+  --teal: #3d8374;
+  --danger: #bd4840;
+  --danger-soft: #fbeae6;
+  --warn: #9b641c;
+  --warn-soft: #faf0dc;
+  /* 班次语义色：图例 / 月历 / 规则预览 / 单日弹层共用一源 */
+  --shift-early: #c7554e;
+  --shift-mid: #d78a36;
+  --shift-night: #3e5262;
+  --shift-rest: #c8cfc9;
+  --shift-rest-ink: #59645e;
+  --shift-early-soft: #f9eae6;
+  --shift-early-line: #eab6ac;
+  --shift-mid-soft: #faf0df;
+  --shift-mid-line: #ebcf9f;
+  --shift-mid-deep: #99601b;
+  --shift-night-soft: #ebf0f2;
+  --shift-night-line: #c5d0d5;
+  --shift-rest-soft: #f0f2ef;
+  --shift-rest-line: #dce1dc;
+  --grad-sunset: linear-gradient(135deg, #dd7965 0%, #c7554e 100%);
+  --grad-warm: linear-gradient(135deg, #e39652 0%, #c86043 100%);
+  --grad-violet: linear-gradient(135deg, #8b82ad 0%, #635b8a 100%);
+  --grad-teal: linear-gradient(135deg, #5e9c8c 0%, #357466 100%);
+  --grad-night: linear-gradient(150deg, #365f52 0%, #1d362f 100%);
+  --grad-line: linear-gradient(135deg, #e2e7e0 0%, #e2e7e0 100%);
   --radius: 28rpx;
   --radius-sm: 18rpx;
   --radius-pill: 999rpx;
@@ -66,24 +60,29 @@ page {
   font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
 }
 
-/* 倒计时等核心数字用衬线大字重 */
+/* 书刻感标题与等宽感数字，克制地用于核心信息 */
+.display-font {
+  font-family: "Songti SC", "STSong", "Times New Roman", serif;
+}
 .num-font {
-  font-family: Georgia, "Songti SC", "Times New Roman", serif;
+  font-family: "DIN Alternate", Georgia, "Times New Roman", serif;
+  font-variant-numeric: tabular-nums;
 }
 
-/* 渐变填充文字(页面主张/关键数字),与描边同一套渐变 */
+/* 仅用于少量关键数字，不再作为整页标题的默认样式 */
 .grad-text {
-  background: var(--grad-line);
+  background: var(--grad-sunset);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   color: transparent;
 }
 
-/* 渐变细描边白卡:参考图的识别元素,替代阴影浮卡 */
+/* 普通内容卡：细灰线 + 极轻投影，不与主视觉争焦点 */
 .g-card {
-  border: 2rpx solid transparent;
-  background: linear-gradient(var(--card), var(--card)) padding-box, var(--grad-line) border-box;
-  border-radius: 32rpx;
+  border: 1rpx solid var(--line);
+  background: var(--card);
+  border-radius: 28rpx;
+  box-shadow: 0 10rpx 30rpx rgba(32, 51, 46, 0.04);
 }
 
 /* 去掉原生按钮边框 */
@@ -104,9 +103,11 @@ button {
   align-items: baseline;
 }
 .section-title {
-  font-size: 36rpx;
-  font-weight: 800;
+  font-family: "Songti SC", "STSong", serif;
+  font-size: 38rpx;
+  font-weight: 700;
   color: var(--ink);
+  letter-spacing: 1rpx;
 }
 .section-more {
   font-size: 26rpx;
@@ -168,7 +169,7 @@ button {
 .seg {
   display: flex;
   padding: 8rpx;
-  background: rgba(255, 255, 255, 0.7);
+  background: rgba(255, 255, 255, 0.8);
   border: 1rpx solid var(--line);
   border-radius: 999rpx;
 }
@@ -184,13 +185,14 @@ button {
   font-size: 29rpx;
   /* view 承载时默认左对齐(button 原生居中),统一居中 */
   text-align: center;
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 .seg-btn.on {
-  background: var(--ink);
+  background: var(--pine);
   color: #fff;
 }
 
-/* 主按钮:全胶囊霞橘渐变,无阴影,高≥88rpx,一屏仅一个 */
+/* 主按钮:全胶囊朱砂渐变,轻投影,高≥96rpx,一屏仅一个 */
 .btn-main {
   min-height: 96rpx;
   line-height: 96rpx;
@@ -201,6 +203,15 @@ button {
   font-size: 34rpx;
   font-weight: 700;
   letter-spacing: 0;
+  box-shadow: 0 10rpx 24rpx rgba(199, 85, 78, 0.16);
+}
+.btn-main:active {
+  opacity: 0.88;
+  transform: scale(0.985);
+}
+.btn-main[disabled] {
+  opacity: 0.52;
+  box-shadow: none;
 }
 
 /* 提醒三选:胶囊 */
@@ -255,20 +266,21 @@ button {
   right: 0;
   bottom: 0;
   z-index: 61;
-  padding: 44rpx 40rpx 52rpx;
-  border-radius: 44rpx 44rpx 0 0;
-  background: #fff;
-  box-shadow: 0 -30rpx 70rpx rgba(14, 14, 22, 0.18);
+  padding: 24rpx 40rpx calc(48rpx + env(safe-area-inset-bottom));
+  border-radius: 40rpx 40rpx 0 0;
+  background: var(--card);
+  box-shadow: 0 -24rpx 60rpx rgba(32, 51, 46, 0.14);
   transform: translateY(100%);
-  transition: transform 0.3s ease;
+  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 .sheet.show {
   transform: translateY(0);
 }
 .sheet-title {
   color: var(--ink);
+  font-family: "Songti SC", "STSong", serif;
   font-size: 38rpx;
-  font-weight: 800;
+  font-weight: 700;
   margin-bottom: 20rpx;
 }
 .sheet-cancel {

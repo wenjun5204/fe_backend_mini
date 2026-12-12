@@ -5,6 +5,8 @@ const { viewOf, pad2 } = require('../../utils/days-data')
 Page({
   data: {
     view: 'list',
+    loading: true,
+    loadFailed: false,
     groups: [],
     // 日历视图
     calTitle: '',
@@ -30,6 +32,7 @@ Page({
   },
 
   load() {
+    this.setData({ loadFailed: false })
     ensureLogin()
       .catch(() => {})
       .then(() => listDays())
@@ -38,10 +41,13 @@ Page({
         const user = getUser()
         this.myUserId = user ? user.userId : null
         this.records = items
+        this.setData({ loading: false, loadFailed: false })
         this.buildTimeline(items)
         this.buildCalendar()
       })
-      .catch(() => {})
+      .catch(() => {
+        this.setData({ loading: false, loadFailed: true })
+      })
   },
 
   /* ===== 时间线视图(按落点月分组;TOGETHER 归「每天 · 相伴中」组) ===== */

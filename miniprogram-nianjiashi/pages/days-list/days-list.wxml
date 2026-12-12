@@ -4,11 +4,18 @@
     <button class="seg-btn {{view === 'calendar' ? 'on' : ''}}" data-view="calendar" bindtap="switchView">按日历看</button>
   </view>
 
+  <!-- 加载失败重试（不伪装为空态） -->
+  <view wx:if="{{loadFailed}}" class="list-state">
+    <view class="ls-title display-font">日子暂时没刷出来</view>
+    <view class="ls-sub">网络稍微开了小差，再试一次就好</view>
+    <button class="ls-retry" bindtap="load">重新加载</button>
+  </view>
+
   <!-- 时间线视图 -->
-  <view wx:if="{{view === 'list'}}">
+  <view wx:elif="{{view === 'list'}}">
     <view wx:for="{{groups}}" wx:key="key" wx:for-item="group">
       <view class="tl-month">
-        <text class="tl-name">{{group.name}}</text>
+        <text class="tl-name display-font">{{group.name}}</text>
         <text class="tl-cnt">{{group.count}}</text>
       </view>
       <view class="day-feed">
@@ -28,24 +35,25 @@
             <view class="dr-date">{{item.isTogether ? '每一个普通日子，都值得记下来' : item.dateText}}</view>
           </view>
           <view class="dr-right">
-            <view wx:if="{{item.isTogether}}" class="dr-count tog">{{item.togetherDays}}<text class="dr-unit"> 天</text></view>
+            <view wx:if="{{item.isTogether}}" class="dr-count tog num-font">{{item.togetherDays}}<text class="dr-unit"> 天</text></view>
             <view wx:elif="{{item.isToday}}" class="dr-count today">今天</view>
-            <view wx:else class="dr-count">{{item.daysUntil}}<text class="dr-unit"> 天后</text></view>
+            <view wx:else class="dr-count num-font">{{item.daysUntil}}<text class="dr-unit"> 天后</text></view>
           </view>
         </view>
       </view>
     </view>
-    <view wx:if="{{!groups.length}}" class="list-empty">
-      还没有记着的日子
+    <view wx:if="{{!groups.length && !loading}}" class="list-state">
+      <view class="ls-title display-font">还没有记着的日子</view>
+      <view class="ls-sub">把重要的生日和纪念日记下来，这里就会排成一本时间线</view>
     </view>
   </view>
 
-  <!-- 日历视图(视觉对齐 duty 值班日历的白卡容器) -->
-  <view wx:if="{{view === 'calendar'}}" class="cal-card">
+  <!-- 日历视图(与值班日历完全同源的纸张白卡) -->
+  <view wx:elif="{{view === 'calendar'}}" class="cal-card">
     <view class="cal-nav">
-      <button class="cbtn" data-delta="-1" bindtap="calMove">‹</button>
-      <view class="cm num-font">{{calTitle}}</view>
-      <button class="cbtn" data-delta="1" bindtap="calMove">›</button>
+      <view class="cbtn" data-delta="-1" bindtap="calMove">‹</view>
+      <view class="cm display-font">{{calTitle}}</view>
+      <view class="cbtn" data-delta="1" bindtap="calMove">›</view>
     </view>
     <view class="cal-week">
       <text wx:for="{{weekLabels}}" wx:key="*this" class="cal-wd">{{item}}</text>
@@ -70,6 +78,7 @@
   <!-- 当日事件弹层 -->
   <view class="sheet-mask {{sheetShow ? 'show' : ''}}" bindtap="closeSheet"></view>
   <view class="sheet {{sheetShow ? 'show' : ''}}">
+    <view class="sheet-grabber"></view>
     <view class="sheet-title">{{sheetTitle}}</view>
     <view
       wx:for="{{sheetRows}}"
@@ -82,6 +91,7 @@
         <view class="ds-name">{{item.name}}</view>
         <view class="ds-sub">{{item.dateText}}{{item.isToday ? ' · 就是今天' : ''}}</view>
       </view>
+      <text class="ds-arrow">→</text>
     </view>
     <button class="sheet-cancel" bindtap="closeSheet">关闭</button>
   </view>

@@ -1,31 +1,36 @@
 <view class="page-days">
   <view class="days-masthead">
-    <view class="days-date">{{todayText}}</view>
+    <view class="days-date"><text class="date-seal">念</text>{{todayText}}</view>
     <button class="days-share" open-type="share">邀请家人 <text>↗</text></button>
   </view>
-  <view class="days-title grad-text">把重要的日子，记在心上</view>
+  <view class="days-title display-font">把重要的日子，记在心上</view>
   <view class="days-subtitle">
     {{greeting}}，{{nickname}}。{{isEmpty ? '从第一个值得记住的日子开始' : '家里已有 ' + totalCount + ' 个被记住的日子'}}
   </view>
 
-  <!-- 唯一视觉焦点：下一个重要日子 -->
+  <!-- 唯一视觉焦点：时光刻度盘里的下一个重要日子 -->
   <view wx:if="{{hero}}" class="hero-day">
+    <view class="hd-sun"></view>
     <view class="hd-top">
       <text class="hd-kicker">下一个重要日子</text>
       <text class="hd-kind">{{hero.tagText}}</text>
     </view>
-    <view class="hd-title">{{hero.shortName}}</view>
-    <view class="hd-date">{{hero.nextYear}} 年 {{hero.shortDate}}</view>
-    <view class="hd-bottom">
-      <view class="hd-days">
+    <view class="hd-body">
+      <view class="hd-copy">
+        <view class="hd-title">{{hero.shortName}}</view>
+        <view class="hd-date">{{hero.nextYear}}年{{hero.shortDate}}</view>
+      </view>
+      <view class="hd-count-wrap">
         <block wx:if="{{hero.isToday}}">
           <text class="hd-num hd-today">就是今天</text>
         </block>
         <block wx:else>
-          <text class="hd-num num-font grad-text">{{hero.daysUntil}}</text>
+          <text class="hd-num num-font">{{hero.daysUntil}}</text>
           <text class="hd-unit">天后</text>
         </block>
       </view>
+    </view>
+    <view class="hd-bottom">
       <view class="hd-open" bindtap="openDetail" data-id="{{hero.id}}">看看这个日子 <text>→</text></view>
     </view>
   </view>
@@ -33,7 +38,7 @@
   <!-- 新用户：只保留一个主动作 -->
   <view wx:if="{{isEmpty && !loading}}" class="empty-state">
     <view class="empty-mark"><text>＋</text></view>
-    <view class="es-title">先记下一个重要的日子</view>
+    <view class="es-title display-font">先记下一个重要的日子</view>
     <view class="es-sub">家人的生日、相遇的那天、结婚纪念日</view>
     <view class="es-sub">点一点就能记好，到了时间会提醒您</view>
     <button class="btn-main es-primary" bindtap="goAdd">记第一个日子</button>
@@ -86,4 +91,5 @@
     <button class="add-fab" bindtap="goAdd">＋ 记一个日子</button>
     <button class="card-fab" bindtap="goTpl">做张心意卡</button>
   </view>
+  <view wx:if="{{!isEmpty}}" class="days-colophon">每一个被记住的日子，都是家的坐标</view>
 </view>

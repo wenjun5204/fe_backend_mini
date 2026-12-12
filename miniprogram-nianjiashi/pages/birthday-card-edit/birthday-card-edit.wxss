@@ -1,48 +1,62 @@
-/* 生日福卡生成页,视觉对齐原型 .gen-head/.counter-preview(暖橘 WARM 令牌,v1.8.0) */
-.bg-warm {
-  background: linear-gradient(135deg, #ff9a56, #ff5e3a);
-}
-
+/* 生日福卡生成页 · 时光手账风格 */
 .page-bce {
-  padding-bottom: 220rpx;
+  padding: 20rpx 0 calc(200rpx + env(safe-area-inset-bottom));
 }
 
-/* ===== 头部(暖橘渐变) ===== */
+/* ===== 扉页眉签（暖麦轻底，呼应「我的」页邀请卡） ===== */
 .gen-head {
-  margin: 8rpx 32rpx 0;
-  border-radius: var(--radius);
-  padding: 40rpx;
-  color: #fff;
-  position: relative;
-  overflow: hidden;
+  margin: 0 32rpx;
+  border: 1rpx solid rgba(199, 85, 78, 0.12);
+  border-radius: 30rpx;
+  padding: 30rpx 32rpx;
+  background: #f6eddc;
 }
 .g-kicker {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
   font-size: 24rpx;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: 2rpx;
-  opacity: 0.85;
+  color: var(--rose-deep);
+}
+.g-seal {
+  width: 36rpx;
+  height: 36rpx;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9rpx;
+  background: var(--rose);
+  color: #fffaf2;
+  font-family: "Songti SC", "STSong", serif;
+  font-size: 22rpx;
+  line-height: 1;
+  transform: rotate(-4deg);
 }
 .g-title {
-  font-size: 46rpx;
-  font-weight: 900;
-  margin-top: 10rpx;
+  font-size: 44rpx;
+  font-weight: 700;
+  color: var(--ink);
+  margin-top: 14rpx;
+  line-height: 1.3;
 }
 .g-sub {
   font-size: 26rpx;
-  margin-top: 12rpx;
-  opacity: 0.88;
-  line-height: 1.5;
+  margin-top: 10rpx;
+  color: var(--ink-2);
+  line-height: 1.6;
 }
 
 .form-block {
-  padding: 12rpx 32rpx 0;
+  padding: 8rpx 32rpx 0;
 }
 
 .bce-loading {
   padding: 80rpx 0;
   text-align: center;
   color: var(--ink-3);
-  font-size: 30rpx;
+  font-size: 29rpx;
 }
 
 /* ===== 祝福语输入 ===== */
@@ -50,14 +64,14 @@
   width: 100%;
   box-sizing: border-box;
   min-height: 150rpx;
-  margin-top: 24rpx;
-  padding: 28rpx 32rpx;
-  border: 3rpx solid var(--line);
-  border-radius: 26rpx;
-  background: var(--card);
-  font-size: 32rpx;
+  margin-top: 22rpx;
+  padding: 26rpx 28rpx;
+  border: 2rpx solid var(--line-strong);
+  border-radius: 24rpx;
+  background: rgba(255, 255, 255, 0.92);
+  font-size: 31rpx;
   color: var(--ink);
-  line-height: 1.6;
+  line-height: 1.65;
 }
 .bless-count {
   margin-top: 10rpx;
@@ -76,7 +90,7 @@
   position: relative;
   width: 212rpx;
   height: 212rpx;
-  border-radius: 24rpx;
+  border-radius: 22rpx;
   overflow: hidden;
   border: 4rpx solid transparent;
   box-sizing: border-box;
@@ -98,10 +112,10 @@
   line-height: 48rpx;
   text-align: center;
   border-radius: 50%;
-  background: rgba(28, 28, 40, 0.5);
+  background: rgba(32, 51, 46, 0.52);
   color: #fff;
-  font-size: 28rpx;
-  font-weight: 900;
+  font-size: 26rpx;
+  font-weight: 800;
 }
 .pg-cell.on .pg-check {
   background: var(--rose);
@@ -109,80 +123,99 @@
 
 /* ===== 空态(素材池为空) ===== */
 .bce-empty {
-  margin: 40rpx 48rpx 16rpx;
+  margin: 32rpx 32rpx 16rpx;
   text-align: center;
-  padding: 68rpx 32rpx 60rpx;
-  background: var(--card);
-  border: 3rpx dashed #e3ddce;
-  border-radius: 52rpx;
+  padding: 56rpx 36rpx 48rpx;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1rpx solid var(--line);
+  border-radius: 32rpx;
 }
-.es-art {
-  font-size: 110rpx;
+.es-mark {
+  width: 104rpx;
+  height: 104rpx;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 28rpx;
+  background: var(--pine-soft);
+  color: var(--pine);
+  font-size: 48rpx;
+  transform: rotate(-4deg);
 }
 .es-title {
   margin-top: 28rpx;
   font-size: 38rpx;
-  font-weight: 900;
+  font-weight: 700;
   color: var(--ink);
 }
 .es-sub {
-  margin-top: 14rpx;
-  font-size: 28rpx;
-  color: var(--ink-3);
+  margin-top: 12rpx;
+  font-size: 27rpx;
+  color: var(--ink-2);
   line-height: 1.7;
 }
 .es-go {
-  margin-top: 44rpx;
+  margin-top: 40rpx;
+  width: 100%;
 }
 
-/* ===== 暖橘实时预览卡 ===== */
+/* ===== 暖柿金橘实时预览卡（雅致替代旧荧光橘） ===== */
 .bce-preview {
-  margin: 32rpx 32rpx 0;
-  padding: 44rpx 36rpx 48rpx;
-  border-radius: 36rpx;
-  background: linear-gradient(135deg, #ff9a56, #ff5e3a);
-  color: #fff;
+  margin: 34rpx 32rpx 0;
+  padding: 44rpx 36rpx 44rpx;
+  border-radius: 34rpx;
+  background: var(--grad-warm);
+  color: #ffffff;
   text-align: center;
-  box-shadow: 0 20rpx 48rpx rgba(255, 122, 89, 0.35);
+  box-shadow: 0 20rpx 44rpx rgba(200, 96, 67, 0.22);
 }
 .bp-kicker {
-  font-size: 24rpx;
+  display: inline-block;
+  padding: 6rpx 20rpx;
+  border-radius: 999rpx;
+  background: rgba(255, 255, 255, 0.16);
+  font-size: 22rpx;
   letter-spacing: 4rpx;
-  color: rgba(255, 255, 255, 0.8);
-  font-weight: 800;
+  color: #fff8e8;
+  font-weight: 600;
 }
 .bp-title {
-  font-size: 88rpx;
-  font-weight: 900;
-  margin-top: 16rpx;
+  font-size: 82rpx;
+  font-weight: 700;
+  margin-top: 18rpx;
   letter-spacing: 6rpx;
+  color: #fff8e8;
 }
 .bp-sub {
-  font-size: 32rpx;
-  margin-top: 12rpx;
-  color: rgba(255, 255, 255, 0.92);
+  font-size: 30rpx;
+  margin-top: 10rpx;
+  color: rgba(255, 255, 255, 0.9);
 }
 .bp-photo {
   width: 420rpx;
   height: 420rpx;
-  margin-top: 36rpx;
-  border-radius: 28rpx;
-  border: 6rpx solid rgba(255, 255, 255, 0.92);
+  margin-top: 32rpx;
+  border-radius: 26rpx;
+  border: 6rpx solid rgba(255, 248, 232, 0.92);
 }
 .bp-text {
-  margin-top: 36rpx;
+  margin-top: 30rpx;
   font-size: 32rpx;
   line-height: 1.7;
-  color: rgba(255, 255, 255, 0.95);
+  color: #ffffff;
   word-break: break-all;
 }
 
-/* ===== 底部主按钮(吸底,safe-area 兜底) ===== */
+/* ===== 底部主按钮 ===== */
 .next-row {
   position: fixed;
   left: 0;
   right: 0;
   bottom: 0;
-  padding: 20rpx 32rpx calc(28rpx + env(safe-area-inset-bottom));
-  background: rgba(251, 250, 247, 0.92);
+  padding: 20rpx 32rpx calc(26rpx + env(safe-area-inset-bottom));
+  background: linear-gradient(180deg, rgba(245, 246, 242, 0) 0%, rgba(245, 246, 242, 0.96) 28%);
+}
+.next-row .btn-main {
+  width: 100%;
 }
